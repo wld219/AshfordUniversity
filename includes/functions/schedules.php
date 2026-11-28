@@ -26,7 +26,7 @@ function schedule_section_rows(PDO $pdo, int $semesterID): array
 			cs.faculty_ID,
 			CONCAT(u.first_Name, ' ', u.last_Name) AS faculty_Name,
 			f.faculty_Type,
-            'In-Person' AS instruction_Mode,
+			CASE WHEN COALESCE(cs.lecture_ID, cs.lab_ID) IS NOT NULL THEN 'In-Person' ELSE '—' END AS instruction_Mode,
 			cs.time_Slot_ID,
 			cs.lecture_ID,
 			cs.lab_ID,
@@ -39,6 +39,7 @@ function schedule_section_rows(PDO $pdo, int $semesterID): array
                 cs.available_Seats
             ) AS capacity, bd.Bldg_Name AS building_Name, rm.room_Number AS room_Number,
             bd.Bldg_Name AS building_Code,
+            bd.Bldg_ID AS building_Abbreviation,
 			(SELECT COUNT(*) FROM Enrollment e WHERE e.CRN = cs.CRN) AS enrolled
 		FROM Course_Section cs
 		JOIN Course c ON c.course_ID = cs.course_ID

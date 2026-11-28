@@ -1,0 +1,8 @@
+QA DB: ashford_university_admin_stress_qa_20261128
+Source Course_Section.course_ID type: varchar(10); Course.course_ID type: varchar(10); declared FK Course_Section.course_ID → Course.course_ID: 1
+Course rows: 922
+Course_Section rows: 3882
+Prerequisite rows: 202
+Spring 2027 Saturday section rows: 0
+Exported rows: {"orphan_sections":1723,"orphan_summary":781,"over_capacity":2,"faculty_department_mismatch":3,"faculty_overlap_pairs":35,"faculty_overlap_term_summary":5,"orphan_distinct_course_ids":232,"orphan_numeric_course_ids":232,"credits_out_of_range":4,"duplicate_sections":6,"missing_login":72,"admin_flag_mismatch":3,"integrity_relation":1,"course_count":922,"prerequisite_count":202,"course_section_count":3882,"spring27_saturday":0}
+This script is read-only. It does not store names, emails, or other end-user PII except course names.

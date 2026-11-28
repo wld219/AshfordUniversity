@@ -1,0 +1,91 @@
+/* Course Sections page only. */
+body.admin-portal-shell .sections-workspace { display:grid; gap:14px; min-width:0; max-width:1500px; }
+body.admin-portal-shell .sections-page-heading { display:flex; justify-content:flex-end; align-items:center; min-height:28px; }
+body.admin-portal-shell .sections-access-badge { border-color:#b8d4ef; background:#eef5fd; color:#173b68; }
+body.admin-portal-shell .sections-page-error { margin:0; }
+body.admin-portal-shell .sections-tabs { display:flex; align-items:flex-end; gap:8px; border-bottom:1px solid #c9d8ea; }
+body.admin-portal-shell .sections-tabs button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:46px; padding:0 19px; border:1px solid #d5e1ef; border-bottom:0; border-radius:10px 10px 0 0; background:#fff; color:#17365e; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+body.admin-portal-shell .sections-tabs button.active,body.admin-portal-shell .sections-tabs button[aria-selected="true"] { border-color:#123968; background:#123968; color:#fff; }
+body.admin-portal-shell .sections-tabs svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+body.admin-portal-shell .sections-tabs button:focus-visible,body.admin-portal-shell .sections-filter-row :is(input,select,button,a):focus-visible,body.admin-portal-shell .section-create-form :is(input,select,button):focus-visible,body.admin-portal-shell .sections-table :is(th,button):focus-visible { outline:3px solid #7eb5ef; outline-offset:2px; }
+body.admin-portal-shell .sections-tab-panel[hidden] { display:none!important; }
+body.admin-portal-shell .sections-tab-panel { display:grid; gap:12px; min-width:0; }
+body.admin-portal-shell .sections-list-tools { padding:14px; border:1px solid #d8e3f0; border-radius:12px; background:#fff; box-shadow:0 2px 8px rgba(18,47,85,.035); }
+body.admin-portal-shell .sections-filter-row { display:grid; grid-template-columns:minmax(140px, .72fr) minmax(180px,1fr) minmax(260px,1.7fr) auto; align-items:end; gap:11px; margin:0; }
+body.admin-portal-shell .section-filter-field { display:grid; gap:5px; min-width:0; }
+body.admin-portal-shell .section-filter-field label,body.admin-portal-shell .section-field label { margin:0; color:#203b60; font-size:12px; font-weight:700; line-height:1.25; }
+body.admin-portal-shell .section-filter-field :is(input,select),body.admin-portal-shell .section-field :is(input:not([type=checkbox]),select) { box-sizing:border-box!important; width:100%!important; min-width:0; min-height:42px!important; height:42px!important; padding:8px 12px!important; border:1px solid #b9cbe0!important; border-radius:8px!important; background:#fff!important; color:#162f53!important; box-shadow:none!important; font:inherit; font-size:14px!important; }
+body.admin-portal-shell .section-filter-actions { display:flex; align-items:center; gap:7px; }
+body.admin-portal-shell .section-filter-actions :is(.btn,button) { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 14px; border-radius:8px; white-space:nowrap; }
+body.admin-portal-shell .section-lock-note { display:flex; align-items:center; gap:8px; margin:11px 0 0; padding:8px 11px; border:1px solid #eed59a; border-radius:8px; background:#fff8e8; color:#78520b; font-size:13px; }
+body.admin-portal-shell .sections-table-wrap { width:100%; max-width:100%; overflow:auto; border:1px solid #d7e2ef; border-radius:11px; background:#fff; }
+body.admin-portal-shell .sections-table { width:100%; min-width:1080px; border-collapse:separate; border-spacing:0; background:#fff; font-size:13px; }
+body.admin-portal-shell .sections-table thead th { padding:11px 12px; border-bottom:1px solid #cddbeb; background:#eaf1f9; color:#17365e; font-size:12px; font-weight:750; text-align:left; white-space:nowrap; }
+body.admin-portal-shell .sections-sort-link { color:inherit; text-decoration:none; }
+body.admin-portal-shell .sections-sort-link:hover { text-decoration:underline; }
+body.admin-portal-shell .sections-table tbody td { height:48px; padding:9px 12px; border-bottom:1px solid #e5ebf3; color:#213b5d; vertical-align:middle; }
+body.admin-portal-shell .sections-table tbody tr:nth-child(even) { background:#f7f9fc; }
+body.admin-portal-shell .sections-table tbody tr:last-child td { border-bottom:0; }
+body.admin-portal-shell .sections-table tbody tr[hidden] { display:none; }
+body.admin-portal-shell .sections-table td small { display:inline-block; margin-top:2px; color:#64758d; font-size:11px; }
+body.admin-portal-shell .sections-table .sections-empty-cell { padding:24px 12px; color:#61748d; text-align:center; }
+body.admin-portal-shell .section-manage-button { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:5px 9px; border:1px solid #c7d8ec; border-radius:7px; background:#eff5fc; color:#174878; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+body.admin-portal-shell .section-manage-button:hover { background:#e1edfb; }
+body.admin-portal-shell .section-manage-button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+body.admin-portal-shell .sections-row-locked { display:inline-flex; align-items:center; padding:5px 8px; border-radius:7px; background:#fff5df; color:#795516; font-size:11px; font-weight:700; }
+body.admin-portal-shell .sections-pagination { display:flex; justify-content:space-between; align-items:center; gap:12px; color:#4d6482; font-size:13px; }
+body.admin-portal-shell .sections-page-buttons { display:flex; align-items:center; gap:5px; }
+body.admin-portal-shell .sections-page-buttons a { display:inline-flex; align-items:center; justify-content:center; min-width:36px; height:36px; padding:0 10px; border:1px solid #cfdaea; border-radius:8px; background:#fff; color:#17365e; font:inherit; font-weight:650; text-decoration:none; }
+body.admin-portal-shell .sections-page-buttons a.current { border-color:#123968; background:#123968; color:#fff; }
+body.admin-portal-shell .sections-page-buttons a[aria-disabled="true"] { opacity:.45; pointer-events:none; }
+body.admin-portal-shell .sections-create-card { padding:16px; border:1px solid #d8e3f0; border-radius:12px; background:#fff; box-shadow:0 2px 8px rgba(18,47,85,.035); }
+body.admin-portal-shell .sections-create-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:0 0 12px; }
+body.admin-portal-shell .sections-create-heading h2 { margin:0; color:#14355e; font-size:19px; }
+body.admin-portal-shell .sections-create-heading span { color:#60738d; font-size:12px; }
+body.admin-portal-shell .section-create-form.form-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:11px; margin:0; }
+body.admin-portal-shell .section-form-group { min-width:0; margin:0; padding:12px 14px 14px; border:1px solid #dce5f0; border-radius:10px; background:#fbfcfe; }
+body.admin-portal-shell .section-form-group legend { display:flex; align-items:center; gap:7px; padding:0 6px; color:#173b68; font-size:13px; font-weight:750; }
+body.admin-portal-shell .section-form-group legend svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+body.admin-portal-shell .section-group-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:11px 14px; }
+body.admin-portal-shell .section-course-grid { grid-template-columns:minmax(150px,.7fr) minmax(300px,1.5fr) minmax(180px,.8fr); }
+body.admin-portal-shell .section-instructor-grid { grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr); }
+body.admin-portal-shell .section-location-grid { grid-template-columns:minmax(180px,.65fr) minmax(260px,1.2fr) minmax(250px,1fr); }
+body.admin-portal-shell .section-field { display:grid; align-content:start; gap:5px; min-width:0; }
+body.admin-portal-shell .section-field-note { min-height:15px; color:#657891; font-size:11px; line-height:1.35; }
+body.admin-portal-shell .section-auto-control { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; }
+body.admin-portal-shell .section-auto-control .btn { min-height:42px; padding:7px 13px; border-radius:8px; }
+body.admin-portal-shell .section-course-meta { position:relative; display:flex; flex-wrap:wrap; gap:14px; width:100%; min-width:0; height:auto; box-sizing:border-box; justify-self:stretch; padding:7px 9px; margin:0; overflow:visible; clip:auto; border-radius:7px; background:#eef4fb; color:#526884; font-size:11px; }
+body.admin-portal-shell .section-course-meta strong { margin-left:4px; color:#183a65; font-size:12px; }
+body.admin-portal-shell .section-instructor-grid .faculty-workload-preview { position:relative; grid-column:1/-1; width:100%; min-width:0; height:auto; box-sizing:border-box; justify-self:stretch; padding:10px 12px; margin:0; overflow:visible; clip:auto; }
+body.admin-portal-shell .section-instructor-grid .faculty-workload-preview h3 { margin-bottom:6px; font-size:13px; }
+body.admin-portal-shell .section-instructor-grid .faculty-workload-values { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 12px; }
+body.admin-portal-shell .section-instructor-grid .faculty-workload-values>div:not(:nth-child(5)):not(:nth-child(6)) { display:none; }
+body.admin-portal-shell .section-instructor-grid .faculty-workload-values dt { font-size:10px; }
+body.admin-portal-shell .section-instructor-grid .faculty-workload-values dd { font-size:12px; }
+body.admin-portal-shell .section-instructor-grid .faculty-workload-notice { margin-top:6px; padding:6px 8px; font-size:11px; }
+body.admin-portal-shell .section-capacity-summary { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-content:start; width:100%; min-width:0; height:auto; box-sizing:border-box; justify-self:stretch; padding:9px 11px; margin:0; overflow:visible; clip:auto; border:1px solid #dce6f2; border-radius:9px; background:#f2f6fb; }
+body.admin-portal-shell .section-capacity-summary>span { display:flex; flex-direction:column; gap:2px; }
+body.admin-portal-shell .section-capacity-summary>span small { color:#5b708b; font-size:10px; }
+body.admin-portal-shell .section-capacity-summary>span strong { color:#163861; font-size:16px; }
+body.admin-portal-shell .section-capacity-note { grid-column:1/-1; color:#63758d; font-size:10px; }
+body.admin-portal-shell .section-create-actions { display:flex; justify-content:flex-end; gap:8px; padding-top:5px; }
+body.admin-portal-shell .section-create-actions .btn { min-width:145px; min-height:42px; padding:8px 14px; border-radius:8px; }
+body.admin-portal-shell .section-create-actions .btn:disabled { opacity:.5; cursor:not-allowed; }
+@media(max-width:1000px) { body.admin-portal-shell .sections-filter-row { grid-template-columns:repeat(2,minmax(0,1fr)); } body.admin-portal-shell .section-filter-search { grid-column:1/-1; } body.admin-portal-shell .section-filter-actions { justify-content:flex-end; } body.admin-portal-shell .section-course-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } body.admin-portal-shell .section-number-field { grid-column:1/-1; } body.admin-portal-shell .section-location-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } body.admin-portal-shell .section-capacity-summary { grid-column:1/-1; } }
+@media(max-width:620px) { body.admin-portal-shell .sections-tabs button { flex:1; min-width:0; padding:0 9px; font-size:13px; } body.admin-portal-shell .sections-filter-row,body.admin-portal-shell .section-course-grid,body.admin-portal-shell .section-instructor-grid,body.admin-portal-shell .section-location-grid { grid-template-columns:minmax(0,1fr); } body.admin-portal-shell .section-filter-search,body.admin-portal-shell .section-number-field,body.admin-portal-shell .section-capacity-summary { grid-column:auto; } body.admin-portal-shell .section-filter-actions { display:grid; grid-template-columns:1fr 1fr; } body.admin-portal-shell .sections-pagination { align-items:flex-start; flex-direction:column; } body.admin-portal-shell .sections-page-buttons { max-width:100%; overflow-x:auto; } body.admin-portal-shell .section-create-actions { flex-direction:column-reverse; } body.admin-portal-shell .section-create-actions .btn { width:100%; } body.admin-portal-shell .sections-create-heading { align-items:flex-start; flex-direction:column; gap:3px; } }
+@media(prefers-reduced-motion:reduce) { body.admin-portal-shell .sections-tabs button,body.admin-portal-shell .section-manage-button { transition:none!important; } }
+
+/* Create Section scheduling flow: scoped to this form only. */
+body.admin-portal-shell .section-schedule-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+body.admin-portal-shell .section-day-options { display:flex; flex-wrap:wrap; gap:7px; }
+body.admin-portal-shell .section-day-options button { min-height:42px; padding:8px 12px; border:1px solid #b9cbe0; border-radius:8px; background:#fff; color:#17365e; font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+body.admin-portal-shell .section-day-options button[aria-pressed="true"] { border-color:#123968; background:#123968; color:#fff; }
+body.admin-portal-shell .section-day-options button:disabled { opacity:.52; cursor:not-allowed; }
+body.admin-portal-shell .section-field select:disabled { background:#f2f5f9!important; color:#73839a!important; cursor:not-allowed; }
+@media(max-width:620px) { body.admin-portal-shell .section-schedule-grid { grid-template-columns:minmax(0,1fr); } body.admin-portal-shell .section-day-options { display:grid; grid-template-columns:1fr; } }
+body.admin-portal-shell .section-day-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+body.admin-portal-shell .section-day-options button { box-sizing:border-box!important; width:100%!important; min-width:0; min-height:42px!important; height:42px!important; padding:7px 6px!important; border:1px solid #b9cbe0!important; border-radius:8px!important; background:#fff!important; color:#17365e!important; box-shadow:none!important; font:inherit; font-size:12px!important; font-weight:650!important; line-height:1.2!important; white-space:nowrap; }
+body.admin-portal-shell .section-day-options button[aria-pressed="true"] { border-color:#123968!important; background:#123968!important; color:#fff!important; }
+body.admin-portal-shell .section-auto-control .btn { min-height:42px!important; height:42px!important; padding:7px 13px!important; border-radius:8px!important; box-shadow:none!important; }
+body.admin-portal-shell .section-create-actions .btn { min-height:42px!important; height:42px!important; padding:8px 14px!important; border-radius:8px!important; box-shadow:none!important; }
+@media(max-width:620px) { body.admin-portal-shell .section-day-options { grid-template-columns:minmax(0,1fr); } }

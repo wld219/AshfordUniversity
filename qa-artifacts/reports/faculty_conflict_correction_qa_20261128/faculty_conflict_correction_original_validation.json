@@ -1,0 +1,93 @@
+{
+  "status": "original database update committed and validated",
+  "database": "ashford_university_demo",
+  "backup": {
+    "path": "/Users/mohammad/Library/Application Support/Ashford University/faculty_redistribution_20261128/backups/ashford_university_demo_before_faculty_conflict_correction_20261128_142355.sql.gz",
+    "sha256": "8822d0e2a942f9689d1fd47638084febcc4c638d96706b6ecab9da0bdc1a6fc4",
+    "gzip_integrity_verified": true
+  },
+  "source_revalidation": {
+    "approved_plan_rows": 167,
+    "old_assignments_revalidated": 167,
+    "mismatches_before_update": 0
+  },
+  "transaction": {
+    "updates_committed": 167,
+    "fall_2026": 107,
+    "spring_2027": 60,
+    "write_scope": "Course_Section.faculty_ID only; active sections in semester_ID 1 and 2"
+  },
+  "before_conflicts": {
+    "Fall_2026_faculty": 17,
+    "Spring_2027_faculty": 14
+  },
+  "after": {
+    "Fall_2026": {
+      "active_sections": 667,
+      "credits": 2668,
+      "FT": 166,
+      "PT": 166,
+      "unassigned": 90,
+      "faculty_conflicts_sql": 0,
+      "room_conflicts_sql": 0,
+      "application_validator": {
+        "sections": 667,
+        "scheduled": 667,
+        "faculty_conflicts": 0,
+        "room_conflicts": 0,
+        "validation_errors": 0
+      }
+    },
+    "Spring_2027": {
+      "active_sections": 667,
+      "credits": 2660,
+      "FT": 166,
+      "PT": 166,
+      "unassigned": 90,
+      "faculty_conflicts_sql": 0,
+      "room_conflicts_sql": 0,
+      "application_validator": {
+        "sections": 667,
+        "scheduled": 665,
+        "faculty_conflicts": 0,
+        "room_conflicts": 0,
+        "validation_errors": 4
+      }
+    }
+  },
+  "preservation": {
+    "all_76_table_row_counts_unchanged": true,
+    "schema_unchanged": true,
+    "department_eligibility_errors": 0,
+    "meeting_times_unchanged": true,
+    "classrooms_unchanged": true,
+    "enrollments_unchanged": true,
+    "protected_academic_records_unchanged": true,
+    "stored_faculty_classifications_unchanged": true,
+    "master_schedule_rows_unchanged": true,
+    "master_schedule_row_count": 0,
+    "fall_2026_lock_active_before_and_after": true
+  },
+  "capacity_issues_unchanged": [
+    {
+      "CRN": 20069,
+      "course_ID": "BU1002",
+      "issues": [
+        "Enrollment exceeds physical room capacity (10).",
+        "Enrollment exceeds 10-student section limit."
+      ]
+    },
+    {
+      "CRN": 20012,
+      "course_ID": "CS2007",
+      "issues": [
+        "Enrollment exceeds physical room capacity (10).",
+        "Enrollment exceeds 10-student section limit."
+      ]
+    }
+  ],
+  "files": {
+    "approved_mapping": "/Users/mohammad/Downloads/Ashford-TestV2-demo/qa-artifacts/reports/faculty_conflict_correction_qa_20261128/faculty_conflict_correction_plan.csv",
+    "backup": "/Users/mohammad/Library/Application Support/Ashford University/faculty_redistribution_20261128/backups/ashford_university_demo_before_faculty_conflict_correction_20261128_142355.sql.gz"
+  }
+}

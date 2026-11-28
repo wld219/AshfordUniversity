@@ -21,6 +21,7 @@ $securityLevel = one(
 $isFullAccess = $securityLevel === 'Full-Access';
 
 $error = '';
+$action = '';
 
 // Reference data for the forms
 require_once __DIR__ . '/sections_data.php';
@@ -50,6 +51,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         require_once __DIR__ . '/actions/sections_update.php';
     }
 }
+
+$createSectionDraft = [];
+if ($action === 'create' && $error !== '') {
+	$createSectionDraft = [
+		'semester_id' => post_int('semester_id') ?? 0,
+		'course_id' => post_str('course_id', 10),
+		'section_no' => post_int('section_no') ?? 0,
+		'faculty_id' => post_int('faculty_id') ?? 0,
+		'time_slot_id' => post_int('time_slot_id') ?? 0,
+		'meeting_days' => post_str('meeting_days', 10),
+		'room_type' => post_str('room_type', 10),
+		'room_id' => post_int('room_id') ?? 0,
+	];
+}
+$activeSectionsTab = $action === 'create' && $error !== '' ? 'create' : 'list';
 
 // Filters and listing data
 require_once __DIR__ . '/sections_query.php';
@@ -200,6 +216,9 @@ page_start(
 <?php
 flash();
 
+?>
+<link rel="stylesheet" href="../assets/css/admin-sections-page.css">
+<?php
 require_once __DIR__ . '/partials/sections_view.php';
 
 page_end();

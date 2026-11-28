@@ -1,0 +1,3 @@
+CRN,course_ID,course_Name,semester_Name,section_No,lecture_ID,lab_ID,room_capacity,enrolled,section_available_seats,derived_seats_remaining
+20012,CS2007,"Introduction to Computing","Spring 2027",1,3101,,10,11,0,0
+20069,BU1002,"Financial Accounting","Spring 2027",4,4105,,10,11,0,0

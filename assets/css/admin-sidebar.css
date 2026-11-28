@@ -137,3 +137,51 @@ body.faculty-portal-shell.admin-sidebar-collapsed .faculty-sidebar-icon-open { o
     body.faculty-portal-shell .faculty-sidebar-toggle,
     body.faculty-portal-shell .faculty-sidebar-icon { transition:none; }
 }
+
+/* Admin-only navigation shell */
+body.admin-portal-shell .shell { display:flex; align-items:stretch; min-height:calc(100vh - 76px); gap:0; }
+body.admin-portal-shell .sidebar { position:sticky; top:76px; z-index:5; display:flex; flex:0 0 280px; flex-direction:column; width:280px; min-width:0; height:calc(100vh - 76px); max-height:calc(100vh - 76px); overflow:hidden; padding:0; border:0; border-radius:0; background:#142b4d; color:#f3f7ff; box-shadow:none; transition:width .18s ease,flex-basis .18s ease; }
+body.admin-portal-shell .admin-sidebar-brand { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:92px; padding:16px 16px 14px; border-bottom:1px solid rgba(220,234,255,.18); }
+body.admin-portal-shell .admin-sidebar-identity { display:flex; align-items:center; min-width:0; gap:10px; color:#f7f9ff; text-decoration:none; }
+body.admin-portal-shell .admin-sidebar-cap { display:flex; flex:0 0 48px; width:48px; height:48px; color:#e8b944; }
+body.admin-portal-shell .admin-sidebar-cap svg { display:block; width:100%; height:100%; }
+body.admin-portal-shell .admin-sidebar-brand-copy,body.admin-portal-shell .admin-sidebar-account-copy { display:flex; flex-direction:column; min-width:0; }
+body.admin-portal-shell .admin-sidebar-brand-copy strong { color:#fff; font-size:15px; font-weight:700; line-height:1.25; white-space:nowrap; }
+body.admin-portal-shell .admin-sidebar-brand-copy small { margin-top:3px; color:#b8c8df; font-size:13px; line-height:1.2; white-space:nowrap; }
+body.admin-portal-shell .admin-sidebar-toggle { position:static!important; display:flex; flex:0 0 36px; align-items:center; justify-content:center; width:36px; height:36px; padding:0; border:1px solid rgba(226,238,255,.28); border-radius:8px; background:transparent; color:#dce8f9; box-shadow:none; cursor:pointer; }
+body.admin-portal-shell .admin-sidebar-toggle:hover { background:rgba(218,232,252,.12); }
+body.admin-portal-shell .admin-sidebar-toggle svg { transition:transform .14s ease; }
+body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-toggle svg { transform:rotate(180deg); }
+body.admin-portal-shell .admin-sidebar-nav { flex:1 1 auto; min-height:0; overflow-x:hidden; overflow-y:auto; padding:8px 10px 12px; scrollbar-color:#496284 transparent; scrollbar-width:thin; }
+body.admin-portal-shell .admin-nav-section { margin:17px 9px 7px; padding:0 0 8px; border-bottom:1px solid rgba(220,234,255,.15); color:#aebfd7; font-size:10px; font-weight:750; line-height:1.2; letter-spacing:.11em; text-transform:uppercase; }
+body.admin-portal-shell .admin-nav-section:first-child { margin-top:9px; }
+body.admin-portal-shell .sidebar .admin-sidebar-nav a { position:relative; display:flex; align-items:center; gap:11px; min-width:0; min-height:46px; margin:2px 0; padding:0 12px; overflow:visible; border:1px solid transparent; border-radius:8px; background:transparent; color:#e4ecf8; font-size:14px; font-weight:560; line-height:1.2; text-decoration:none; white-space:nowrap; transition:background-color .14s ease,color .14s ease; }
+body.admin-portal-shell .sidebar .admin-sidebar-nav a:hover { transform:none; background:#203b60; color:#fff; }
+body.admin-portal-shell .sidebar .admin-sidebar-nav a.active,body.admin-portal-shell .sidebar .admin-sidebar-nav a[aria-current="page"] { border-color:#dce9fa; background:#e4eefb; color:#17395f; font-weight:700; box-shadow:none; }
+body.admin-portal-shell .sidebar .admin-sidebar-nav a.active::before,body.admin-portal-shell .sidebar .admin-sidebar-nav a[aria-current="page"]::before { top:9px; right:0; bottom:9px; left:auto; width:4px; border-radius:4px 0 0 4px; background:#e7b522; content:""; }
+body.admin-portal-shell .sidebar .admin-nav-icon { display:inline-flex; flex:0 0 24px; align-items:center; justify-content:center; width:24px; min-width:24px; color:currentColor; }
+body.admin-portal-shell .sidebar .admin-nav-icon svg { width:22px; height:22px; }
+body.admin-portal-shell .sidebar .admin-nav-label { display:block; min-width:0; overflow:visible; color:inherit; text-overflow:clip; white-space:nowrap; }
+body.admin-portal-shell .admin-sidebar-account { display:flex; flex:0 0 auto; align-items:center; gap:10px; min-height:78px; margin:0 16px; padding:11px 8px; border-top:1px solid rgba(220,234,255,.18); }
+body.admin-portal-shell .admin-sidebar-avatar { display:flex; flex:0 0 38px; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; background:#29466c; color:#f4f8ff; }
+body.admin-portal-shell .admin-sidebar-account-copy strong { overflow:hidden; color:#fff; font-size:13px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+body.admin-portal-shell .admin-sidebar-account-copy small { margin-top:2px; color:#a9d7ae; font-size:12px; line-height:1.2; }
+body.admin-portal-shell .content { flex:1 1 auto; min-width:0; max-width:none; overflow-x:auto; }
+body.admin-portal-shell.admin-sidebar-collapsed .sidebar { flex-basis:72px; width:72px; min-width:72px; }
+body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-brand { min-height:72px; justify-content:center; padding:10px 6px; }
+body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-identity,body.admin-portal-shell.admin-sidebar-collapsed .admin-nav-section,body.admin-portal-shell.admin-sidebar-collapsed .admin-nav-label,body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-account-copy { display:none; }
+body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-toggle { flex-basis:38px; width:38px; height:38px; }
+body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-nav { padding:8px 7px; }
+body.admin-portal-shell.admin-sidebar-collapsed .sidebar .admin-sidebar-nav a { justify-content:center; gap:0; min-height:46px; padding:0; }
+body.admin-portal-shell.admin-sidebar-collapsed .sidebar .admin-nav-icon { width:24px; min-width:24px; }
+body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-account { justify-content:center; margin:0 7px; padding:10px 0; }
+body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-avatar { flex-basis:38px; }
+@media(max-width:760px) {
+ body.admin-portal-shell .shell { display:flex; min-height:calc(100vh - 68px); }
+ body.admin-portal-shell .sidebar { position:sticky; top:68px; flex-basis:260px; width:260px; height:calc(100vh - 68px); max-height:calc(100vh - 68px); }
+ body.admin-portal-shell.admin-sidebar-collapsed .sidebar { flex-basis:64px; width:64px; min-width:64px; padding:0; }
+ body.admin-portal-shell .content { padding:20px 14px 32px; }
+ body.admin-portal-shell.admin-sidebar-collapsed .admin-sidebar-brand { padding:8px 5px; }
+}
+@media(max-width:420px) { body.admin-portal-shell .sidebar { flex-basis:248px; width:248px; } body.admin-portal-shell .admin-sidebar-brand { padding-right:10px; padding-left:10px; } }
+@media(prefers-reduced-motion:reduce) { body.admin-portal-shell .sidebar,body.admin-portal-shell .sidebar a { transition:none!important; } }

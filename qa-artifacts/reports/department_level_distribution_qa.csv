@@ -1,0 +1,60 @@
+semester,dept_ID,department,course_Type,before_active,moved_out,moved_in,after_active
+Fall 2026,1,Computer Science,Undergraduate,181,80,0,101
+Fall 2026,2,Business,Undergraduate,171,79,0,92
+Fall 2026,3,Mathematics,Undergraduate,92,37,0,55
+Fall 2026,4,Natural Sciences,Graduate,5,0,0,5
+Fall 2026,4,Natural Sciences,Undergraduate,88,31,0,57
+Fall 2026,5,Engineering,Undergraduate,98,37,0,61
+Fall 2026,6,English,Graduate,3,0,0,3
+Fall 2026,6,English,Undergraduate,86,36,0,50
+Fall 2026,7,Social Sciences,Graduate,7,0,0,7
+Fall 2026,7,Social Sciences,Undergraduate,89,41,0,48
+Fall 2026,8,Education,Graduate,1,0,0,1
+Fall 2026,8,Education,Undergraduate,89,38,0,51
+Fall 2026,9,Health Sciences,Graduate,4,0,0,4
+Fall 2026,9,Health Sciences,Undergraduate,99,44,0,55
+Fall 2026,10,Arts and Media,Graduate,5,0,0,5
+Fall 2026,10,Arts and Media,Undergraduate,90,36,0,54
+Fall 2026,11,"Accounting, Taxation & Business Law",Undergraduate,11,1,0,10
+Fall 2026,12,Adolescence Education,Undergraduate,1,1,0,0
+Fall 2026,13,Biological Sciences,Undergraduate,1,0,0,1
+Fall 2026,14,Chemistry & Physics,Undergraduate,1,0,0,1
+Fall 2026,15,Childhood Education & Literacy,Undergraduate,1,1,0,0
+Fall 2026,16,Exceptional Education & Learning,Undergraduate,1,1,0,0
+Fall 2026,17,History & Philosophy,Undergraduate,1,1,0,0
+Fall 2026,18,"Management, Marketing & Finance",Undergraduate,1,1,0,0
+Fall 2026,19,"Mathematics, Computer & Information Science",Undergraduate,1,1,0,0
+Fall 2026,20,Media & American Studies,Undergraduate,1,1,0,0
+Fall 2026,21,Modern Languages,Undergraduate,1,1,0,0
+Fall 2026,22,"Politics, Economics & Law",Undergraduate,1,1,0,0
+Fall 2026,23,Psychology,Undergraduate,1,0,0,1
+Fall 2026,24,Public Health,Undergraduate,1,0,0,1
+Fall 2026,25,School of Business Graduate Programs,Graduate,1,0,0,1
+Fall 2026,26,Sociology,Undergraduate,1,0,0,1
+Fall 2026,27,Visual Arts,Undergraduate,1,0,0,1
+Fall 2026,28,"Women's, Gender, and Sexuality Studies",Undergraduate,1,0,0,1
+Spring 2027,1,Computer Science,Graduate,15,0,0,15
+Spring 2027,1,Computer Science,Undergraduate,33,0,80,113
+Spring 2027,2,Business,Graduate,17,0,0,17
+Spring 2027,2,Business,Undergraduate,30,0,79,109
+Spring 2027,3,Mathematics,Graduate,13,0,0,13
+Spring 2027,3,Mathematics,Undergraduate,31,0,37,68
+Spring 2027,4,Natural Sciences,Graduate,3,0,0,3
+Spring 2027,4,Natural Sciences,Undergraduate,28,0,31,59
+Spring 2027,5,Engineering,Undergraduate,11,0,37,48
+Spring 2027,6,English,Undergraduate,6,0,36,42
+Spring 2027,7,Social Sciences,Undergraduate,4,0,41,45
+Spring 2027,8,Education,Undergraduate,0,0,38,38
+Spring 2027,9,Health Sciences,Undergraduate,0,0,44,44
+Spring 2027,10,Arts and Media,Undergraduate,1,0,36,37
+Spring 2027,11,"Accounting, Taxation & Business Law",Graduate,1,0,0,1
+Spring 2027,11,"Accounting, Taxation & Business Law",Undergraduate,4,0,1,5
+Spring 2027,12,Adolescence Education,Undergraduate,1,0,1,2
+Spring 2027,15,Childhood Education & Literacy,Undergraduate,0,0,1,1
+Spring 2027,16,Exceptional Education & Learning,Undergraduate,0,0,1,1
+Spring 2027,17,History & Philosophy,Undergraduate,0,0,1,1
+Spring 2027,18,"Management, Marketing & Finance",Undergraduate,0,0,1,1
+Spring 2027,19,"Mathematics, Computer & Information Science",Undergraduate,0,0,1,1
+Spring 2027,20,Media & American Studies,Undergraduate,0,0,1,1
+Spring 2027,21,Modern Languages,Undergraduate,0,0,1,1
+Spring 2027,22,"Politics, Economics & Law",Undergraduate,0,0,1,1

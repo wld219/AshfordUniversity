@@ -1,0 +1,2783 @@
+{
+  "timestamp": "2026-11-28T12:48:10",
+  "database": "ashford_university_demo",
+  "backup_manifest": "/Users/mohammad/Library/Application Support/Ashford University/course_section_redistribution_20261128/original_apply_backup_manifest.txt",
+  "selected_CRNs": 469,
+  "updated_rows": 469,
+  "before_terms": {
+    "1": [
+      1137,
+      1136,
+      1
+    ],
+    "2": [
+      201,
+      198,
+      3
+    ],
+    "3": [
+      40,
+      40,
+      0
+    ],
+    "4": [
+      88,
+      88,
+      0
+    ],
+    "5": [
+      215,
+      215,
+      0
+    ],
+    "6": [
+      221,
+      221,
+      0
+    ],
+    "7": [
+      349,
+      349,
+      0
+    ],
+    "8": [
+      370,
+      370,
+      0
+    ],
+    "9": [
+      544,
+      544,
+      0
+    ],
+    "10": [
+      541,
+      541,
+      0
+    ],
+    "11": [
+      44,
+      44,
+      0
+    ],
+    "12": [
+      44,
+      44,
+      0
+    ],
+    "13": [
+      44,
+      44,
+      0
+    ],
+    "14": [
+      44,
+      43,
+      1
+    ]
+  },
+  "after_terms": {
+    "1": [
+      668,
+      667,
+      1
+    ],
+    "2": [
+      670,
+      667,
+      3
+    ],
+    "3": [
+      40,
+      40,
+      0
+    ],
+    "4": [
+      88,
+      88,
+      0
+    ],
+    "5": [
+      215,
+      215,
+      0
+    ],
+    "6": [
+      221,
+      221,
+      0
+    ],
+    "7": [
+      349,
+      349,
+      0
+    ],
+    "8": [
+      370,
+      370,
+      0
+    ],
+    "9": [
+      544,
+      544,
+      0
+    ],
+    "10": [
+      541,
+      541,
+      0
+    ],
+    "11": [
+      44,
+      44,
+      0
+    ],
+    "12": [
+      44,
+      44,
+      0
+    ],
+    "13": [
+      44,
+      44,
+      0
+    ],
+    "14": [
+      44,
+      43,
+      1
+    ]
+  },
+  "before_all": {
+    "total": 3882,
+    "active": "3877",
+    "cancelled": "5"
+  },
+  "after_all": {
+    "total": 3882,
+    "active": "3877",
+    "cancelled": "5"
+  },
+  "dependent_reference_counts_before": {
+    "Enrollment": 0,
+    "Course_Section_Demo_Enrollment": 0,
+    "Attendance": 0,
+    "Final_Grade": 0,
+    "Midterm_Grade": 0,
+    "Overall_Grade": 0,
+    "Grade_Exception": 0,
+    "Final_Grade_Correction_Request": 0,
+    "Student_History": 0,
+    "Faculty_History": 0,
+    "Waitlist": 0,
+    "Section_Cancellation": 0,
+    "Enrollment_backup_20261117_085820": 0,
+    "Demo_Enrollment_Backup_20261119": 0,
+    "Enrollment_Overload_Backup_20261119": 0,
+    "Demo_Attendance_Backup_20261119": 0
+  },
+  "dependent_reference_counts_after": {
+    "Enrollment": 0,
+    "Course_Section_Demo_Enrollment": 0,
+    "Attendance": 0,
+    "Final_Grade": 0,
+    "Midterm_Grade": 0,
+    "Overall_Grade": 0,
+    "Grade_Exception": 0,
+    "Final_Grade_Correction_Request": 0,
+    "Student_History": 0,
+    "Faculty_History": 0,
+    "Waitlist": 0,
+    "Section_Cancellation": 0,
+    "Enrollment_backup_20261117_085820": 0,
+    "Demo_Enrollment_Backup_20261119": 0,
+    "Enrollment_Overload_Backup_20261119": 0,
+    "Demo_Attendance_Backup_20261119": 0
+  },
+  "duplicates_after": 0,
+  "preexisting_fall_schedule_conflicts": 0,
+  "preexisting_spring_schedule_conflicts": 0,
+  "post_spring_schedule_conflicts": 0,
+  "source_base_tables": 76,
+  "table_row_counts_unchanged": true,
+  "master_schedule_before": [],
+  "master_schedule_after": [],
+  "checks": [
+    {
+      "check": "Connected to expected original demo database",
+      "passed": true,
+      "details": "{'db': 'ashford_university_demo', 'fk': 1, 'ac': 0}"
+    },
+    {
+      "check": "Foreign key checks enabled",
+      "passed": true,
+      "details": "{'db': 'ashford_university_demo', 'fk': 1, 'ac': 0}"
+    },
+    {
+      "check": "Focus semester identities",
+      "passed": true,
+      "details": "{'Fall 2026': 1, 'Spring 2027': 2}"
+    },
+    {
+      "check": "Focus rows locked for transaction",
+      "passed": true,
+      "details": "1338"
+    },
+    {
+      "check": "76 source base tables present",
+      "passed": true,
+      "details": "76"
+    },
+    {
+      "check": "Current Fall 2026 counts before write",
+      "passed": true,
+      "details": "(1137, 1136, 1)"
+    },
+    {
+      "check": "Current Spring 2027 counts before write",
+      "passed": true,
+      "details": "(201, 198, 3)"
+    },
+    {
+      "check": "Current all-semester totals",
+      "passed": true,
+      "details": "{'total': 3882, 'active': Decimal('3877'), 'cancelled': Decimal('5')}"
+    },
+    {
+      "check": "All plan CRNs present exactly once",
+      "passed": true,
+      "details": "469"
+    },
+    {
+      "check": "Plan row current state 140108",
+      "passed": true,
+      "details": "course=BU3502 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140112",
+      "passed": true,
+      "details": "course=CS1004 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140113",
+      "passed": true,
+      "details": "course=CS1004 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140114",
+      "passed": true,
+      "details": "course=CS1004 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140115",
+      "passed": true,
+      "details": "course=CS1004 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140116",
+      "passed": true,
+      "details": "course=CS1004 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140117",
+      "passed": true,
+      "details": "course=CS1004 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140118",
+      "passed": true,
+      "details": "course=CS1004 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140119",
+      "passed": true,
+      "details": "course=CS1004 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140120",
+      "passed": true,
+      "details": "course=CS1004 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140121",
+      "passed": true,
+      "details": "course=CS1004 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140122",
+      "passed": true,
+      "details": "course=CS1004 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140141",
+      "passed": true,
+      "details": "course=CS4018 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140142",
+      "passed": true,
+      "details": "course=CS4018 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140143",
+      "passed": true,
+      "details": "course=CS4018 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140146",
+      "passed": true,
+      "details": "course=CS4018 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140147",
+      "passed": true,
+      "details": "course=CS4018 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140148",
+      "passed": true,
+      "details": "course=CS4018 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140150",
+      "passed": true,
+      "details": "course=CS4018 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140152",
+      "passed": true,
+      "details": "course=CS4018 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140153",
+      "passed": true,
+      "details": "course=CS4018 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140154",
+      "passed": true,
+      "details": "course=CS4018 section=16 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140176",
+      "passed": true,
+      "details": "course=CS1005 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140177",
+      "passed": true,
+      "details": "course=CS1005 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140178",
+      "passed": true,
+      "details": "course=CS1005 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140179",
+      "passed": true,
+      "details": "course=CS1005 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140180",
+      "passed": true,
+      "details": "course=CS1005 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140181",
+      "passed": true,
+      "details": "course=CS1005 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140182",
+      "passed": true,
+      "details": "course=CS1005 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140183",
+      "passed": true,
+      "details": "course=CS1005 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140184",
+      "passed": true,
+      "details": "course=CS1005 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140185",
+      "passed": true,
+      "details": "course=CS1005 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140186",
+      "passed": true,
+      "details": "course=CS1005 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140199",
+      "passed": true,
+      "details": "course=BU3011 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140200",
+      "passed": true,
+      "details": "course=BU3011 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140201",
+      "passed": true,
+      "details": "course=BU3011 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140202",
+      "passed": true,
+      "details": "course=BU3011 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140203",
+      "passed": true,
+      "details": "course=BU3011 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140204",
+      "passed": true,
+      "details": "course=BU3011 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140205",
+      "passed": true,
+      "details": "course=BU3011 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140206",
+      "passed": true,
+      "details": "course=BU3011 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140207",
+      "passed": true,
+      "details": "course=BU3011 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140208",
+      "passed": true,
+      "details": "course=BU3011 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140209",
+      "passed": true,
+      "details": "course=BU3011 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140235",
+      "passed": true,
+      "details": "course=BU3013 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140236",
+      "passed": true,
+      "details": "course=BU3013 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140237",
+      "passed": true,
+      "details": "course=BU3013 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140238",
+      "passed": true,
+      "details": "course=BU3013 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140239",
+      "passed": true,
+      "details": "course=BU3013 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140240",
+      "passed": true,
+      "details": "course=BU3013 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140241",
+      "passed": true,
+      "details": "course=BU3013 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140242",
+      "passed": true,
+      "details": "course=BU3013 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140243",
+      "passed": true,
+      "details": "course=BU3013 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140244",
+      "passed": true,
+      "details": "course=BU3013 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140245",
+      "passed": true,
+      "details": "course=BU3013 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140265",
+      "passed": true,
+      "details": "course=CS3011 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140266",
+      "passed": true,
+      "details": "course=CS3011 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140267",
+      "passed": true,
+      "details": "course=CS3011 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140268",
+      "passed": true,
+      "details": "course=CS3011 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140269",
+      "passed": true,
+      "details": "course=CS3011 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140270",
+      "passed": true,
+      "details": "course=CS3011 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140271",
+      "passed": true,
+      "details": "course=CS3011 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140272",
+      "passed": true,
+      "details": "course=CS3011 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140273",
+      "passed": true,
+      "details": "course=CS3011 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140274",
+      "passed": true,
+      "details": "course=CS3011 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140283",
+      "passed": true,
+      "details": "course=CS2006 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140285",
+      "passed": true,
+      "details": "course=CS2006 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140286",
+      "passed": true,
+      "details": "course=CS2006 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140287",
+      "passed": true,
+      "details": "course=CS2006 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140288",
+      "passed": true,
+      "details": "course=CS2006 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140289",
+      "passed": true,
+      "details": "course=CS2006 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140290",
+      "passed": true,
+      "details": "course=CS2006 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140291",
+      "passed": true,
+      "details": "course=CS2006 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140292",
+      "passed": true,
+      "details": "course=CS2006 section=16 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140293",
+      "passed": true,
+      "details": "course=CS2006 section=17 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140306",
+      "passed": true,
+      "details": "course=MA4018 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140307",
+      "passed": true,
+      "details": "course=MA4018 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140308",
+      "passed": true,
+      "details": "course=MA4018 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140309",
+      "passed": true,
+      "details": "course=MA4018 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140310",
+      "passed": true,
+      "details": "course=MA4018 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140311",
+      "passed": true,
+      "details": "course=MA4018 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140312",
+      "passed": true,
+      "details": "course=MA4018 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140326",
+      "passed": true,
+      "details": "course=SS2006 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140327",
+      "passed": true,
+      "details": "course=SS2006 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140328",
+      "passed": true,
+      "details": "course=SS2006 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140329",
+      "passed": true,
+      "details": "course=SS2006 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140330",
+      "passed": true,
+      "details": "course=SS2006 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140331",
+      "passed": true,
+      "details": "course=SS2006 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140332",
+      "passed": true,
+      "details": "course=SS2006 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140333",
+      "passed": true,
+      "details": "course=SS2006 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140334",
+      "passed": true,
+      "details": "course=SS2006 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140355",
+      "passed": true,
+      "details": "course=CS2007 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140356",
+      "passed": true,
+      "details": "course=CS2007 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140357",
+      "passed": true,
+      "details": "course=CS2007 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140358",
+      "passed": true,
+      "details": "course=CS2007 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140359",
+      "passed": true,
+      "details": "course=CS2007 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140360",
+      "passed": true,
+      "details": "course=CS2007 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140361",
+      "passed": true,
+      "details": "course=CS2007 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140362",
+      "passed": true,
+      "details": "course=CS2007 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140366",
+      "passed": true,
+      "details": "course=CS2009 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140367",
+      "passed": true,
+      "details": "course=CS2009 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140368",
+      "passed": true,
+      "details": "course=CS2009 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140371",
+      "passed": true,
+      "details": "course=CS2009 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140372",
+      "passed": true,
+      "details": "course=CS2009 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140373",
+      "passed": true,
+      "details": "course=CS2009 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140380",
+      "passed": true,
+      "details": "course=BU4014 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140381",
+      "passed": true,
+      "details": "course=BU4014 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140382",
+      "passed": true,
+      "details": "course=BU4014 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140383",
+      "passed": true,
+      "details": "course=BU4014 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140384",
+      "passed": true,
+      "details": "course=BU4014 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140385",
+      "passed": true,
+      "details": "course=BU4014 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140386",
+      "passed": true,
+      "details": "course=BU4014 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140387",
+      "passed": true,
+      "details": "course=BU4014 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140388",
+      "passed": true,
+      "details": "course=BU4014 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140389",
+      "passed": true,
+      "details": "course=BU4014 section=16 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140393",
+      "passed": true,
+      "details": "course=BU1002 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140394",
+      "passed": true,
+      "details": "course=BU1002 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140395",
+      "passed": true,
+      "details": "course=BU1002 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140396",
+      "passed": true,
+      "details": "course=BU1002 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140398",
+      "passed": true,
+      "details": "course=BU1002 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140399",
+      "passed": true,
+      "details": "course=BU1002 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140400",
+      "passed": true,
+      "details": "course=BU1002 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140401",
+      "passed": true,
+      "details": "course=BU1002 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140402",
+      "passed": true,
+      "details": "course=BU1002 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140403",
+      "passed": true,
+      "details": "course=BU1002 section=16 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140410",
+      "passed": true,
+      "details": "course=BU1003 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140411",
+      "passed": true,
+      "details": "course=BU1003 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140412",
+      "passed": true,
+      "details": "course=BU1003 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140413",
+      "passed": true,
+      "details": "course=BU1003 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140414",
+      "passed": true,
+      "details": "course=BU1003 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140415",
+      "passed": true,
+      "details": "course=BU1003 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140416",
+      "passed": true,
+      "details": "course=BU1003 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140417",
+      "passed": true,
+      "details": "course=BU1003 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140418",
+      "passed": true,
+      "details": "course=BU1003 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140419",
+      "passed": true,
+      "details": "course=BU1003 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140420",
+      "passed": true,
+      "details": "course=BU1003 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140422",
+      "passed": true,
+      "details": "course=EG1002 section=2 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140423",
+      "passed": true,
+      "details": "course=EG1002 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140424",
+      "passed": true,
+      "details": "course=EG1002 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140425",
+      "passed": true,
+      "details": "course=EG1002 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140426",
+      "passed": true,
+      "details": "course=EG1002 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140427",
+      "passed": true,
+      "details": "course=EG1002 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140428",
+      "passed": true,
+      "details": "course=EG1002 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140429",
+      "passed": true,
+      "details": "course=EG1002 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140444",
+      "passed": true,
+      "details": "course=MA1002 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140445",
+      "passed": true,
+      "details": "course=MA1002 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140446",
+      "passed": true,
+      "details": "course=MA1002 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140447",
+      "passed": true,
+      "details": "course=MA1002 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140448",
+      "passed": true,
+      "details": "course=MA1002 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140450",
+      "passed": true,
+      "details": "course=MA1002 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140451",
+      "passed": true,
+      "details": "course=MA1002 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140458",
+      "passed": true,
+      "details": "course=MA1001 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140459",
+      "passed": true,
+      "details": "course=MA1001 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140460",
+      "passed": true,
+      "details": "course=MA1001 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140461",
+      "passed": true,
+      "details": "course=MA1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140462",
+      "passed": true,
+      "details": "course=MA1001 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140463",
+      "passed": true,
+      "details": "course=MA1001 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140464",
+      "passed": true,
+      "details": "course=MA1001 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140465",
+      "passed": true,
+      "details": "course=EG2009 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140466",
+      "passed": true,
+      "details": "course=EG2009 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140467",
+      "passed": true,
+      "details": "course=EG2009 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140468",
+      "passed": true,
+      "details": "course=EG2009 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140469",
+      "passed": true,
+      "details": "course=EG2009 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140471",
+      "passed": true,
+      "details": "course=EG2009 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140472",
+      "passed": true,
+      "details": "course=EG2009 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140478",
+      "passed": true,
+      "details": "course=EG1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140479",
+      "passed": true,
+      "details": "course=EG1001 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140480",
+      "passed": true,
+      "details": "course=EG1001 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140481",
+      "passed": true,
+      "details": "course=EG1001 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140482",
+      "passed": true,
+      "details": "course=EG1001 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140483",
+      "passed": true,
+      "details": "course=EG1001 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140484",
+      "passed": true,
+      "details": "course=HS1001 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140485",
+      "passed": true,
+      "details": "course=HS1001 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140486",
+      "passed": true,
+      "details": "course=HS1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140487",
+      "passed": true,
+      "details": "course=HS1001 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140488",
+      "passed": true,
+      "details": "course=HS1001 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140489",
+      "passed": true,
+      "details": "course=HS1001 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140490",
+      "passed": true,
+      "details": "course=HS1001 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140491",
+      "passed": true,
+      "details": "course=HS1001 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140492",
+      "passed": true,
+      "details": "course=HS1001 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140493",
+      "passed": true,
+      "details": "course=HS1001 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140494",
+      "passed": true,
+      "details": "course=HS1001 section=16 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140495",
+      "passed": true,
+      "details": "course=HS1001 section=17 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140496",
+      "passed": true,
+      "details": "course=HS1001 section=18 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140497",
+      "passed": true,
+      "details": "course=HS1001 section=19 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140498",
+      "passed": true,
+      "details": "course=HS1001 section=20 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140502",
+      "passed": true,
+      "details": "course=VD1004 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140503",
+      "passed": true,
+      "details": "course=VD1004 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140504",
+      "passed": true,
+      "details": "course=VD1004 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140505",
+      "passed": true,
+      "details": "course=EG2007 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140506",
+      "passed": true,
+      "details": "course=EG2007 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140507",
+      "passed": true,
+      "details": "course=BU2006 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140508",
+      "passed": true,
+      "details": "course=BU2006 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140510",
+      "passed": true,
+      "details": "course=BU2006 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140511",
+      "passed": true,
+      "details": "course=BU2006 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140512",
+      "passed": true,
+      "details": "course=BU2006 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140513",
+      "passed": true,
+      "details": "course=BU2006 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140514",
+      "passed": true,
+      "details": "course=BU2006 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140515",
+      "passed": true,
+      "details": "course=BU2006 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140516",
+      "passed": true,
+      "details": "course=BU2006 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140517",
+      "passed": true,
+      "details": "course=BU2006 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140518",
+      "passed": true,
+      "details": "course=BU2006 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140536",
+      "passed": true,
+      "details": "course=CS1002 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140537",
+      "passed": true,
+      "details": "course=CS1002 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140538",
+      "passed": true,
+      "details": "course=CS1002 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140539",
+      "passed": true,
+      "details": "course=CS1002 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140540",
+      "passed": true,
+      "details": "course=CS1002 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140541",
+      "passed": true,
+      "details": "course=CS1002 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140542",
+      "passed": true,
+      "details": "course=CS1002 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140543",
+      "passed": true,
+      "details": "course=CS1002 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140544",
+      "passed": true,
+      "details": "course=CS1002 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140545",
+      "passed": true,
+      "details": "course=CS1002 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140546",
+      "passed": true,
+      "details": "course=CS1002 section=16 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140556",
+      "passed": true,
+      "details": "course=BU3012 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140557",
+      "passed": true,
+      "details": "course=BU3012 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140558",
+      "passed": true,
+      "details": "course=BU3012 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140559",
+      "passed": true,
+      "details": "course=BU3012 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140560",
+      "passed": true,
+      "details": "course=BU3012 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140561",
+      "passed": true,
+      "details": "course=BU3012 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140562",
+      "passed": true,
+      "details": "course=BU3012 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140563",
+      "passed": true,
+      "details": "course=BU3012 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140564",
+      "passed": true,
+      "details": "course=BU3012 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140565",
+      "passed": true,
+      "details": "course=BU3012 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140566",
+      "passed": true,
+      "details": "course=BU3012 section=15 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140576",
+      "passed": true,
+      "details": "course=ED4017 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140577",
+      "passed": true,
+      "details": "course=ED4017 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140578",
+      "passed": true,
+      "details": "course=ED4017 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140579",
+      "passed": true,
+      "details": "course=ED4017 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140580",
+      "passed": true,
+      "details": "course=ED4017 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140581",
+      "passed": true,
+      "details": "course=ED4017 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140582",
+      "passed": true,
+      "details": "course=ED4017 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140598",
+      "passed": true,
+      "details": "course=VD2006 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140599",
+      "passed": true,
+      "details": "course=VD2006 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140600",
+      "passed": true,
+      "details": "course=VD2006 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140601",
+      "passed": true,
+      "details": "course=VD2006 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140603",
+      "passed": true,
+      "details": "course=VD2006 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140604",
+      "passed": true,
+      "details": "course=VD2006 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140605",
+      "passed": true,
+      "details": "course=VD2006 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140616",
+      "passed": true,
+      "details": "course=VD4018 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140617",
+      "passed": true,
+      "details": "course=VD4018 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140618",
+      "passed": true,
+      "details": "course=VD4018 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140619",
+      "passed": true,
+      "details": "course=VD4018 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140620",
+      "passed": true,
+      "details": "course=VD4018 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140621",
+      "passed": true,
+      "details": "course=VD4018 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140622",
+      "passed": true,
+      "details": "course=VD4018 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140634",
+      "passed": true,
+      "details": "course=SS3010 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140635",
+      "passed": true,
+      "details": "course=SS3010 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140636",
+      "passed": true,
+      "details": "course=SS3010 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140637",
+      "passed": true,
+      "details": "course=SS3010 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140638",
+      "passed": true,
+      "details": "course=SS3010 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140639",
+      "passed": true,
+      "details": "course=SS3010 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140640",
+      "passed": true,
+      "details": "course=SS3010 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140641",
+      "passed": true,
+      "details": "course=SS3010 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140642",
+      "passed": true,
+      "details": "course=SS3010 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140656",
+      "passed": true,
+      "details": "course=ED1004 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140657",
+      "passed": true,
+      "details": "course=ED1004 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140658",
+      "passed": true,
+      "details": "course=ED1004 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140659",
+      "passed": true,
+      "details": "course=ED1004 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140660",
+      "passed": true,
+      "details": "course=ED1004 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140661",
+      "passed": true,
+      "details": "course=ED1004 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140662",
+      "passed": true,
+      "details": "course=ED1004 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140663",
+      "passed": true,
+      "details": "course=ED1004 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140676",
+      "passed": true,
+      "details": "course=VD1005 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140677",
+      "passed": true,
+      "details": "course=VD1005 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140678",
+      "passed": true,
+      "details": "course=VD1005 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140679",
+      "passed": true,
+      "details": "course=VD1005 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140680",
+      "passed": true,
+      "details": "course=VD1005 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140681",
+      "passed": true,
+      "details": "course=VD1005 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140682",
+      "passed": true,
+      "details": "course=VD1005 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140695",
+      "passed": true,
+      "details": "course=MA3013 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140696",
+      "passed": true,
+      "details": "course=MA3013 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140697",
+      "passed": true,
+      "details": "course=MA3013 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140698",
+      "passed": true,
+      "details": "course=MA3013 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140699",
+      "passed": true,
+      "details": "course=MA3013 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140700",
+      "passed": true,
+      "details": "course=MA3013 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140701",
+      "passed": true,
+      "details": "course=MA3013 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140709",
+      "passed": true,
+      "details": "course=NS4018 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140712",
+      "passed": true,
+      "details": "course=NS4018 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140713",
+      "passed": true,
+      "details": "course=NS4018 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140720",
+      "passed": true,
+      "details": "course=EN4017 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140721",
+      "passed": true,
+      "details": "course=EN4017 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140722",
+      "passed": true,
+      "details": "course=EN4017 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140723",
+      "passed": true,
+      "details": "course=EN4017 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140724",
+      "passed": true,
+      "details": "course=EN4017 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140725",
+      "passed": true,
+      "details": "course=EN4017 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140726",
+      "passed": true,
+      "details": "course=EN4017 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140744",
+      "passed": true,
+      "details": "course=EG3011 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140745",
+      "passed": true,
+      "details": "course=EG3011 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140746",
+      "passed": true,
+      "details": "course=EG3011 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140747",
+      "passed": true,
+      "details": "course=EG3011 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140748",
+      "passed": true,
+      "details": "course=EG3011 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140749",
+      "passed": true,
+      "details": "course=EG3011 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140750",
+      "passed": true,
+      "details": "course=EG3011 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140763",
+      "passed": true,
+      "details": "course=NS3010 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140764",
+      "passed": true,
+      "details": "course=NS3010 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140765",
+      "passed": true,
+      "details": "course=NS3010 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140766",
+      "passed": true,
+      "details": "course=NS3010 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140774",
+      "passed": true,
+      "details": "course=EN3013 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140775",
+      "passed": true,
+      "details": "course=EN3013 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140776",
+      "passed": true,
+      "details": "course=EN3013 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140777",
+      "passed": true,
+      "details": "course=EN3013 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140778",
+      "passed": true,
+      "details": "course=EN3013 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140779",
+      "passed": true,
+      "details": "course=EN3013 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140780",
+      "passed": true,
+      "details": "course=EN3013 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140793",
+      "passed": true,
+      "details": "course=NS2006 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140794",
+      "passed": true,
+      "details": "course=NS2006 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140795",
+      "passed": true,
+      "details": "course=NS2006 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140796",
+      "passed": true,
+      "details": "course=NS2006 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140802",
+      "passed": true,
+      "details": "course=MA3012 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140803",
+      "passed": true,
+      "details": "course=MA3012 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140804",
+      "passed": true,
+      "details": "course=MA3012 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140805",
+      "passed": true,
+      "details": "course=MA3012 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140806",
+      "passed": true,
+      "details": "course=MA3012 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140807",
+      "passed": true,
+      "details": "course=MA3012 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140808",
+      "passed": true,
+      "details": "course=MA3012 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140817",
+      "passed": true,
+      "details": "course=NS1001 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140818",
+      "passed": true,
+      "details": "course=NS1001 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140819",
+      "passed": true,
+      "details": "course=NS1001 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140820",
+      "passed": true,
+      "details": "course=NS1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140826",
+      "passed": true,
+      "details": "course=NS2007 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140827",
+      "passed": true,
+      "details": "course=NS2007 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140828",
+      "passed": true,
+      "details": "course=NS2007 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140829",
+      "passed": true,
+      "details": "course=NS2007 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140830",
+      "passed": true,
+      "details": "course=NS3013 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140831",
+      "passed": true,
+      "details": "course=NS3013 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140832",
+      "passed": true,
+      "details": "course=NS3013 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140837",
+      "passed": true,
+      "details": "course=SS2009 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140838",
+      "passed": true,
+      "details": "course=SS2009 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140839",
+      "passed": true,
+      "details": "course=SS2009 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140840",
+      "passed": true,
+      "details": "course=SS2009 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140841",
+      "passed": true,
+      "details": "course=SS2009 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140842",
+      "passed": true,
+      "details": "course=SS2009 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140843",
+      "passed": true,
+      "details": "course=SS2009 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140844",
+      "passed": true,
+      "details": "course=SS2009 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140845",
+      "passed": true,
+      "details": "course=SS2009 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140848",
+      "passed": true,
+      "details": "course=HS3011 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140849",
+      "passed": true,
+      "details": "course=HS3011 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140850",
+      "passed": true,
+      "details": "course=HS3011 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140851",
+      "passed": true,
+      "details": "course=HS3011 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140852",
+      "passed": true,
+      "details": "course=HS3011 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140853",
+      "passed": true,
+      "details": "course=HS3011 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140854",
+      "passed": true,
+      "details": "course=HS3011 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140855",
+      "passed": true,
+      "details": "course=HS3011 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140856",
+      "passed": true,
+      "details": "course=HS3011 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140857",
+      "passed": true,
+      "details": "course=HS3011 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140858",
+      "passed": true,
+      "details": "course=HS3011 section=14 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140860",
+      "passed": true,
+      "details": "course=HS3011 section=16 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140861",
+      "passed": true,
+      "details": "course=HS3011 section=17 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140862",
+      "passed": true,
+      "details": "course=HS3011 section=18 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140882",
+      "passed": true,
+      "details": "course=VD1001 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140883",
+      "passed": true,
+      "details": "course=VD1001 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140884",
+      "passed": true,
+      "details": "course=VD1001 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140885",
+      "passed": true,
+      "details": "course=VD1001 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140886",
+      "passed": true,
+      "details": "course=VD1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140887",
+      "passed": true,
+      "details": "course=VD1001 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140888",
+      "passed": true,
+      "details": "course=VD1001 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140889",
+      "passed": true,
+      "details": "course=VD1001 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140891",
+      "passed": true,
+      "details": "course=NS3011 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140892",
+      "passed": true,
+      "details": "course=NS3011 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140893",
+      "passed": true,
+      "details": "course=NS3011 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140894",
+      "passed": true,
+      "details": "course=NS3011 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140898",
+      "passed": true,
+      "details": "course=EG3010 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140901",
+      "passed": true,
+      "details": "course=EG3010 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140902",
+      "passed": true,
+      "details": "course=EG3010 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140903",
+      "passed": true,
+      "details": "course=EG3010 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140904",
+      "passed": true,
+      "details": "course=EG3010 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140905",
+      "passed": true,
+      "details": "course=EG3010 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140906",
+      "passed": true,
+      "details": "course=EG3010 section=13 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140909",
+      "passed": true,
+      "details": "course=SS3011 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140910",
+      "passed": true,
+      "details": "course=SS3011 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140911",
+      "passed": true,
+      "details": "course=SS3011 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140912",
+      "passed": true,
+      "details": "course=SS3011 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140913",
+      "passed": true,
+      "details": "course=SS3011 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140914",
+      "passed": true,
+      "details": "course=SS3011 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140915",
+      "passed": true,
+      "details": "course=SS3011 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140916",
+      "passed": true,
+      "details": "course=SS3011 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140923",
+      "passed": true,
+      "details": "course=CS1001 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140924",
+      "passed": true,
+      "details": "course=CS1001 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140925",
+      "passed": true,
+      "details": "course=CS1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140931",
+      "passed": true,
+      "details": "course=NS1003 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140932",
+      "passed": true,
+      "details": "course=HS1003 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140933",
+      "passed": true,
+      "details": "course=HS1003 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140934",
+      "passed": true,
+      "details": "course=HS1003 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140935",
+      "passed": true,
+      "details": "course=HS1003 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140936",
+      "passed": true,
+      "details": "course=HS1003 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140937",
+      "passed": true,
+      "details": "course=HS1003 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140938",
+      "passed": true,
+      "details": "course=HS1003 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140939",
+      "passed": true,
+      "details": "course=HS1003 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140940",
+      "passed": true,
+      "details": "course=HS1003 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140941",
+      "passed": true,
+      "details": "course=HS1003 section=12 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140947",
+      "passed": true,
+      "details": "course=HS1003 section=18 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140948",
+      "passed": true,
+      "details": "course=HS1003 section=19 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140949",
+      "passed": true,
+      "details": "course=HS1003 section=20 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140950",
+      "passed": true,
+      "details": "course=HS1003 section=21 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140951",
+      "passed": true,
+      "details": "course=HS1003 section=22 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140965",
+      "passed": true,
+      "details": "course=NS1002 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140966",
+      "passed": true,
+      "details": "course=NS1002 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140967",
+      "passed": true,
+      "details": "course=NS1002 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140968",
+      "passed": true,
+      "details": "course=NS1002 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140969",
+      "passed": true,
+      "details": "course=ED2006 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140970",
+      "passed": true,
+      "details": "course=ED2006 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140971",
+      "passed": true,
+      "details": "course=ED2006 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140972",
+      "passed": true,
+      "details": "course=ED2006 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140973",
+      "passed": true,
+      "details": "course=ED2006 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140974",
+      "passed": true,
+      "details": "course=ED2006 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140975",
+      "passed": true,
+      "details": "course=ED2006 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140976",
+      "passed": true,
+      "details": "course=ED2006 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140978",
+      "passed": true,
+      "details": "course=ED2009 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140979",
+      "passed": true,
+      "details": "course=ED2009 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140980",
+      "passed": true,
+      "details": "course=ED2009 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140981",
+      "passed": true,
+      "details": "course=ED2009 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140982",
+      "passed": true,
+      "details": "course=ED2009 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140983",
+      "passed": true,
+      "details": "course=ED2009 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140984",
+      "passed": true,
+      "details": "course=ED2009 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140992",
+      "passed": true,
+      "details": "course=MA2009 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140993",
+      "passed": true,
+      "details": "course=MA2009 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140995",
+      "passed": true,
+      "details": "course=EN3012 section=2 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140996",
+      "passed": true,
+      "details": "course=EN3012 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140997",
+      "passed": true,
+      "details": "course=EN3012 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 140999",
+      "passed": true,
+      "details": "course=EN3012 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141002",
+      "passed": true,
+      "details": "course=EN3012 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141003",
+      "passed": true,
+      "details": "course=EN3012 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141004",
+      "passed": true,
+      "details": "course=EN3012 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141008",
+      "passed": true,
+      "details": "course=BU2009 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141009",
+      "passed": true,
+      "details": "course=BU2009 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141010",
+      "passed": true,
+      "details": "course=BU2009 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141011",
+      "passed": true,
+      "details": "course=BU2009 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141013",
+      "passed": true,
+      "details": "course=SS1004 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141014",
+      "passed": true,
+      "details": "course=SS1004 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141015",
+      "passed": true,
+      "details": "course=SS1004 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141016",
+      "passed": true,
+      "details": "course=SS1004 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141017",
+      "passed": true,
+      "details": "course=SS1004 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141018",
+      "passed": true,
+      "details": "course=SS1004 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141019",
+      "passed": true,
+      "details": "course=ED1001 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141020",
+      "passed": true,
+      "details": "course=ED1001 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141021",
+      "passed": true,
+      "details": "course=ED1001 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141022",
+      "passed": true,
+      "details": "course=ED1001 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141023",
+      "passed": true,
+      "details": "course=ED1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141024",
+      "passed": true,
+      "details": "course=ED1001 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141025",
+      "passed": true,
+      "details": "course=ED1001 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141026",
+      "passed": true,
+      "details": "course=EN1002 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141027",
+      "passed": true,
+      "details": "course=EN1002 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141028",
+      "passed": true,
+      "details": "course=EN1002 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141029",
+      "passed": true,
+      "details": "course=EN1002 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141030",
+      "passed": true,
+      "details": "course=EN1002 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141031",
+      "passed": true,
+      "details": "course=EN1002 section=10 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141032",
+      "passed": true,
+      "details": "course=EN1002 section=11 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141033",
+      "passed": true,
+      "details": "course=VD1003 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141034",
+      "passed": true,
+      "details": "course=VD1003 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141035",
+      "passed": true,
+      "details": "course=VD1003 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141036",
+      "passed": true,
+      "details": "course=VD1003 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141037",
+      "passed": true,
+      "details": "course=EN2006 section=3 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141038",
+      "passed": true,
+      "details": "course=EN2006 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141039",
+      "passed": true,
+      "details": "course=EN2006 section=5 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141040",
+      "passed": true,
+      "details": "course=EN2006 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141041",
+      "passed": true,
+      "details": "course=EN1001 section=6 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141042",
+      "passed": true,
+      "details": "course=EN1001 section=7 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141043",
+      "passed": true,
+      "details": "course=EN1001 section=8 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141044",
+      "passed": true,
+      "details": "course=EN1001 section=9 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141046",
+      "passed": true,
+      "details": "course=ED2007 section=4 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141047",
+      "passed": true,
+      "details": "course=ED3900 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141050",
+      "passed": true,
+      "details": "course=CE1001 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141051",
+      "passed": true,
+      "details": "course=EE1001 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141052",
+      "passed": true,
+      "details": "course=AS2112 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141053",
+      "passed": true,
+      "details": "course=BU4120 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141054",
+      "passed": true,
+      "details": "course=CS3611 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141055",
+      "passed": true,
+      "details": "course=AS3745 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141056",
+      "passed": true,
+      "details": "course=ML1400 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "Plan row current state 141057",
+      "passed": true,
+      "details": "course=BU4780 section=1 term=1 cancelled=0"
+    },
+    {
+      "check": "No dependent academic/attendance/history references",
+      "passed": true,
+      "details": "{'Enrollment': 0, 'Course_Section_Demo_Enrollment': 0, 'Attendance': 0, 'Final_Grade': 0, 'Midterm_Grade': 0, 'Overall_Grade': 0, 'Grade_Exception': 0, 'Final_Grade_Correction_Request': 0, 'Student_History': 0, 'Faculty_History': 0, 'Waitlist': 0, 'Section_Cancellation': 0, 'Enrollment_backup_20261117_085820': 0, 'Demo_Enrollment_Backup_20261119': 0, 'Enrollment_Overload_Backup_20261119': 0, 'Demo_Attendance_Backup_20261119': 0}"
+    },
+    {
+      "check": "No target duplicate section numbers",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "check": "All plan course types still match",
+      "passed": true,
+      "details": "469"
+    },
+    {
+      "check": "Faculty accounts active and department-eligible",
+      "passed": true,
+      "details": "0"
+    },
+    {
+      "check": "Assigned room capacity is sufficient",
+      "passed": true,
+      "details": "0"
+    },
+    {
+      "check": "No pre-existing focus-term schedule conflicts",
+      "passed": true,
+      "details": "{'fall': [], 'spring': []}"
+    },
+    {
+      "check": "No proposed instructor conflicts",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "check": "No proposed room conflicts",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "check": "Fall 2026 lock guard remains in admin/actions/sections_create.php",
+      "passed": true,
+      "details": "admin/actions/sections_create.php"
+    },
+    {
+      "check": "Fall 2026 lock guard remains in admin/actions/sections_update.php",
+      "passed": true,
+      "details": "admin/actions/sections_update.php"
+    },
+    {
+      "check": "Fall 2026 lock guard remains in admin/actions/sections_cancel.php",
+      "passed": true,
+      "details": "admin/actions/sections_cancel.php"
+    },
+    {
+      "check": "Exactly 469 planned rows updated",
+      "passed": true,
+      "details": "469"
+    },
+    {
+      "check": "Fall active/total/canceled after",
+      "passed": true,
+      "details": "(668, 667, 1)"
+    },
+    {
+      "check": "Spring active/total/canceled after",
+      "passed": true,
+      "details": "(670, 667, 3)"
+    },
+    {
+      "check": "All-semester totals preserved",
+      "passed": true,
+      "details": "{'total': 3882, 'active': Decimal('3877'), 'cancelled': Decimal('5')}"
+    },
+    {
+      "check": "All 76 table row counts unchanged",
+      "passed": true,
+      "details": "{'tables': 76, 'diff': {}}"
+    },
+    {
+      "check": "No duplicate Spring course/section keys after",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "check": "No instructor or room conflicts after",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "check": "Only semester_ID changed for planned CRNs",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "check": "No dependent academic records appeared for moved CRNs",
+      "passed": true,
+      "details": "{'Enrollment': 0, 'Course_Section_Demo_Enrollment': 0, 'Attendance': 0, 'Final_Grade': 0, 'Midterm_Grade': 0, 'Overall_Grade': 0, 'Grade_Exception': 0, 'Final_Grade_Correction_Request': 0, 'Student_History': 0, 'Faculty_History': 0, 'Waitlist': 0, 'Section_Cancellation': 0, 'Enrollment_backup_20261117_085820': 0, 'Demo_Enrollment_Backup_20261119': 0, 'Enrollment_Overload_Backup_20261119': 0, 'Demo_Attendance_Backup_20261119': 0}"
+    },
+    {
+      "check": "Master Schedule version rows untouched",
+      "passed": true,
+      "details": "{'before': [], 'after': []}"
+    },
+    {
+      "check": "Post-commit source counts correct",
+      "passed": true,
+      "details": "{1: (668, 667, 1), 2: (670, 667, 3), 3: (40, 40, 0), 4: (88, 88, 0), 5: (215, 215, 0), 6: (221, 221, 0), 7: (349, 349, 0), 8: (370, 370, 0), 9: (544, 544, 0), 10: (541, 541, 0), 11: (44, 44, 0), 12: (44, 44, 0), 13: (44, 44, 0), 14: (44, 43, 1)}"
+    },
+    {
+      "check": "Post-commit all 76 table counts unchanged",
+      "passed": true,
+      "details": "76"
+    }
+  ],
+  "result": "COMMITTED",
+  "master_schedule_validation": {
+    "Fall 2026": {
+      "table_rows": 667,
+      "scheduled": 667,
+      "unscheduled": 0,
+      "issues": 0,
+      "faculty_conflicts": 0,
+      "room_conflicts": 0,
+      "version_record_exists": false
+    },
+    "Spring 2027": {
+      "table_rows": 667,
+      "scheduled": 665,
+      "unscheduled": 2,
+      "issues": 4,
+      "faculty_conflicts": 0,
+      "room_conflicts": 0,
+      "version_record_exists": false,
+      "issues_by_crn": {
+        "20012": "enrollment exceeds physical room capacity (10) and 10-student section limit",
+        "20069": "enrollment exceeds physical room capacity (10) and 10-student section limit"
+      }
+    },
+    "master_schedule_rows_before_after": {
+      "Fall 2026": null,
+      "Spring 2027": null
+    }
+  },
+  "fresh_backup_manifest": "/Users/mohammad/Library/Application Support/Ashford University/course_section_redistribution_20261128/original_apply_backup_manifest.txt",
+  "original_database_applied": true,
+  "master_schedule_investigation": {
+    "table_rows_total": 0,
+    "focus_semester_rows": {
+      "Fall 2026": 0,
+      "Spring 2027": 0
+    },
+    "audit_log_entries_for_entity_type": 0,
+    "section_count_source": "schedule_section_rows() / validate_semester_schedule() over Course_Section",
+    "header_status": "No schedule",
+    "cause": "Not established from database/audit evidence",
+    "changes_made": false,
+    "current_validation": {
+      "Fall 2026": {
+        "table_rows": 667,
+        "scheduled": 667,
+        "unscheduled": 0,
+        "issues": 0,
+        "faculty_conflicts": 0,
+        "room_conflicts": 0,
+        "version_record_exists": false
+      },
+      "Spring 2027": {
+        "table_rows": 667,
+        "scheduled": 665,
+        "unscheduled": 2,
+        "issues": 4,
+        "faculty_conflicts": 0,
+        "room_conflicts": 0,
+        "version_record_exists": false,
+        "issues_by_crn": {
+          "20012": "enrollment exceeds physical room capacity (10) and 10-student section limit",
+          "20069": "enrollment exceeds physical room capacity (10) and 10-student section limit"
+        }
+      },
+      "master_schedule_rows_before_after": {
+        "Fall 2026": null,
+        "Spring 2027": null
+      }
+    }
+  }
+}

@@ -29,12 +29,6 @@ unset($_SESSION['flash']);
 		content="Sign in to the Ashford University portal. Students, faculty, administrators, and statistics staff all use this page."
 	>
 	<title>Sign in | Ashford University</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link
-		rel="stylesheet"
-		href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap"
-	>
 	<link rel="stylesheet" href="<?= e(url('assets/css/login.css')) ?>">
 
 <style>

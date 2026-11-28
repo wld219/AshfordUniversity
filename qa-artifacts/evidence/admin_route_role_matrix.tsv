@@ -1,0 +1,8 @@
+role	dashboard.php	users.php	academic.php	sections.php	master-schedule.php	semesters.php	advisors.php	holds.php	exceptions.php	audit.php	degree-audit.php	faculty-activation.php	course-prerequisites.php?course_ID=acl601
+full	200	200	200	200	200	200	200	200	200	200	200	200	200
+readonly	200	200	200	200	200	200	200	200	200	200	200	403	200
+lockmanager	200	200	200	200	200	200	200	200	200	200	200	200	200
+student	403	403	403	403	403	403	403	403	403	403	403	403	403
+faculty	403	403	403	403	403	403	403	403	403	403	403	403	403
+stats	403	200	200	200	200	200	200	200	200	403	403	403	200
+none	302	302	302	302	302	302	302	302	302	302	302	302	302

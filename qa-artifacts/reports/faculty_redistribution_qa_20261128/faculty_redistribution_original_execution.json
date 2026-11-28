@@ -1,0 +1,110 @@
+{
+  "database": "ashford_university_demo",
+  "transaction": "committed",
+  "approved_transfer_rows": 468,
+  "updated_rows": 468,
+  "before": {
+    "1": {
+      "active_sections": 667,
+      "credits": 2668,
+      "FT": 55,
+      "PT": 329,
+      "Unassigned": 38,
+      "assigned_faculty": 384,
+      "max_load": 16,
+      "load_hist": {
+        "4": 159,
+        "8": 170,
+        "12": 52,
+        "16": 3
+      }
+    },
+    "2": {
+      "active_sections": 667,
+      "credits": 2660,
+      "FT": 81,
+      "PT": 280,
+      "Unassigned": 61,
+      "assigned_faculty": 361,
+      "max_load": 20,
+      "load_hist": {
+        "4": 157,
+        "5": 1,
+        "6": 1,
+        "8": 120,
+        "9": 1,
+        "12": 62,
+        "16": 18,
+        "20": 1
+      }
+    }
+  },
+  "after": {
+    "1": {
+      "active_sections": 667,
+      "credits": 2668,
+      "FT": 166,
+      "PT": 166,
+      "Unassigned": 90,
+      "assigned_faculty": 332,
+      "max_load": 16,
+      "load_hist": {
+        "4": 166,
+        "12": 163,
+        "16": 3
+      }
+    },
+    "2": {
+      "active_sections": 667,
+      "credits": 2660,
+      "FT": 166,
+      "PT": 166,
+      "Unassigned": 90,
+      "assigned_faculty": 332,
+      "max_load": 16,
+      "load_hist": {
+        "1": 1,
+        "3": 1,
+        "4": 162,
+        "6": 2,
+        "12": 165,
+        "16": 1
+      }
+    }
+  },
+  "validation": {
+    "1": {
+      "active_sections": 667,
+      "teaching_credits": 2668,
+      "FT": 166,
+      "PT": 166,
+      "Unassigned": 90,
+      "assigned_faculty": 332,
+      "instructor_conflicts": 0,
+      "classroom_conflicts": 0,
+      "department_eligibility_errors": 0,
+      "protected_sections_unchanged": 200
+    },
+    "2": {
+      "active_sections": 667,
+      "teaching_credits": 2660,
+      "FT": 166,
+      "PT": 166,
+      "Unassigned": 90,
+      "assigned_faculty": 332,
+      "instructor_conflicts": 0,
+      "classroom_conflicts": 0,
+      "department_eligibility_errors": 0,
+      "protected_sections_unchanged": 198
+    }
+  },
+  "all_76_table_counts_unchanged": true,
+  "schema_unchanged": true,
+  "faculty_Type_unchanged": true,
+  "Full_Time_Faculty_and_Part_Time_Faculty_rows_unchanged": true,
+  "Master_Schedule_unchanged": true,
+  "fall_2026_lock_active": true,
+  "fall_2026_lock_code_and_configuration_unchanged": true,
+  "source_sections_outside_terms_unchanged": true,
+  "only_Course_Section_faculty_ID_updated": true
+}

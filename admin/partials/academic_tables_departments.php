@@ -9,7 +9,7 @@ declare(strict_types=1);
 <section class="card">
 	<h2>Departments</h2>
 	<div class="table-wrap">
-		<table>
+		<table data-academic-sort-default="0">
 			<tr><th>ID</th><th>Department</th><th>Chair</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
 			<?php foreach ($departments as $department): ?>
 				<tr>

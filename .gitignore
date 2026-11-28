@@ -17,3 +17,19 @@ backup-*/
 academic_backup_*/
 academic_v2_backup_*/
 storage/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Database exports and backups
+*.sql
+*.sql.gz
+*.bak
+*.backup
+backups/
+
+# Logs and system files
+*.log
+.DS_Store

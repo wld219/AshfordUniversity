@@ -1,0 +1,1 @@
+PHP syntax check: 218 PHP files scanned; 0 parse errors.

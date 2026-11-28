@@ -1,0 +1,199 @@
+FK-0	PASS	0	Orphan FK Admin → User
+FK-1	PASS	0	Orphan FK Advising_Appointment → Faculty
+FK-2	PASS	0	Orphan FK Advising_Appointment → Student
+FK-3	PASS	0	Orphan FK Advisor → Faculty
+FK-4	PASS	0	Orphan FK Advisor → Student
+FK-5	PASS	0	Orphan FK Appointment → Student
+FK-6	PASS	0	Orphan FK Appointment → Faculty
+FK-7	PASS	0	Orphan FK Attendance → Student
+FK-8	PASS	0	Orphan FK Attendance → Course_Section
+FK-9	PASS	0	Orphan FK Attendance → Course
+FK-10	PASS	0	Orphan FK Audit_Log → User
+FK-11	PASS	0	Orphan FK Course → Department
+FK-12	PASS	0	Orphan FK Course_Prerequisite → Course
+FK-13	PASS	0	Orphan FK Course_Prerequisite → Course
+FK-14	FINDING	1723	Orphan FK Course_Section → Course
+FK-15	PASS	0	Orphan FK Course_Section → Faculty
+FK-16	PASS	0	Orphan FK Course_Section → Lecture
+FK-17	PASS	0	Orphan FK Course_Section → Lab
+FK-18	PASS	0	Orphan FK Course_Section → Time_Slot
+FK-19	PASS	0	Orphan FK Course_Section → Semester
+FK-20	PASS	0	Orphan FK Course_Section_Demo_Enrollment → Course_Section
+FK-21	PASS	0	Orphan FK Department → Office
+FK-22	PASS	0	Orphan FK Department → Faculty
+FK-23	PASS	0	Orphan FK Enrollment → Student
+FK-24	PASS	0	Orphan FK Enrollment → Course_Section
+FK-25	PASS	0	Orphan FK Enrollment → Semester
+FK-26	PASS	0	Orphan FK Faculty → User
+FK-27	PASS	0	Orphan FK Faculty → Office
+FK-28	PASS	0	Orphan FK Faculty_Availability → Faculty
+FK-29	PASS	0	Orphan FK Faculty_Availability → Day
+FK-30	PASS	0	Orphan FK Faculty_Availability → Semester
+FK-31	PASS	0	Orphan FK Faculty_Department → Faculty
+FK-32	PASS	0	Orphan FK Faculty_Department → Department
+FK-33	PASS	0	Orphan FK Faculty_History → Faculty
+FK-34	PASS	0	Orphan FK Faculty_History → Course_Section
+FK-35	PASS	0	Orphan FK Faculty_History → Course
+FK-36	PASS	0	Orphan FK Faculty_History → Semester
+FK-37	PASS	0	Orphan FK Full_Time_Faculty → Faculty
+FK-38	PASS	0	Orphan FK Full_Time_Graduate → Graduate_Student
+FK-39	PASS	0	Orphan FK Full_Time_Undergraduate → Undergraduate
+FK-40	PASS	0	Orphan FK Grade_Exception → Student
+FK-41	PASS	0	Orphan FK Grade_Exception → Course_Section
+FK-42	PASS	0	Orphan FK Grade_Exception → User
+FK-43	PASS	0	Orphan FK Graduate_Student → Student
+FK-44	PASS	0	Orphan FK Graduate_Student → Department
+FK-45	PASS	0	Orphan FK Lab → Room
+FK-46	PASS	0	Orphan FK Lecture → Room
+FK-47	PASS	0	Orphan FK Login → User
+FK-48	PASS	0	Orphan FK Login_Verification → Login
+FK-49	PASS	0	Orphan FK Major → Department
+FK-50	PASS	0	Orphan FK Major_Requirement → Major
+FK-51	PASS	0	Orphan FK Major_Requirement → Course
+FK-52	PASS	0	Orphan FK Master_Schedule → Semester
+FK-53	PASS	0	Orphan FK Master_Schedule → User
+FK-54	PASS	0	Orphan FK Master_Schedule → User
+FK-55	PASS	0	Orphan FK Master_Schedule → User
+FK-56	PASS	0	Orphan FK Midterm_Grade → Enrollment
+FK-57	PASS	0	Orphan FK Midterm_Grade → Faculty
+FK-58	PASS	0	Orphan FK Minor → Department
+FK-59	PASS	0	Orphan FK Minor_Requirement → Minor
+FK-60	PASS	0	Orphan FK Minor_Requirement → Course
+FK-61	PASS	0	Orphan FK Notification → User
+FK-62	PASS	0	Orphan FK Notification → User
+FK-63	PASS	0	Orphan FK Office → Room
+FK-64	PASS	0	Orphan FK Part_Time_Faculty → Faculty
+FK-65	PASS	0	Orphan FK Part_Time_Graduate → Graduate_Student
+FK-66	PASS	0	Orphan FK Part_Time_Undergraduate → Undergraduate
+FK-67	PASS	0	Orphan FK Password_History → User
+FK-68	PASS	0	Orphan FK Password_Reset → User
+FK-69	PASS	0	Orphan FK Room → Building
+FK-70	PASS	0	Orphan FK Section_Cancellation → Course_Section
+FK-71	PASS	0	Orphan FK Section_Cancellation → User
+FK-72	PASS	0	Orphan FK Stat_Aggregate → Semester
+FK-73	PASS	0	Orphan FK StatStaff → User
+FK-74	PASS	0	Orphan FK Student → User
+FK-75	PASS	0	Orphan FK Student → Major
+FK-76	PASS	0	Orphan FK Student_History → Student
+FK-77	PASS	0	Orphan FK Student_History → Course_Section
+FK-78	PASS	0	Orphan FK Student_History → Course
+FK-79	PASS	0	Orphan FK Student_History → Semester
+FK-80	PASS	0	Orphan FK Student_Hold → Student
+FK-81	PASS	0	Orphan FK Student_Hold → Hold
+FK-82	PASS	0	Orphan FK Student_Major → Student
+FK-83	PASS	0	Orphan FK Student_Major → Major
+FK-84	PASS	0	Orphan FK Student_Minor → Student
+FK-85	PASS	0	Orphan FK Student_Minor → Minor
+FK-86	PASS	0	Orphan FK Time_Slot_Day → Time_Slot
+FK-87	PASS	0	Orphan FK Time_Slot_Day → Day
+FK-88	PASS	0	Orphan FK Time_Slot_Period → Time_Slot
+FK-89	PASS	0	Orphan FK Time_Slot_Period → Period
+FK-90	PASS	0	Orphan FK Undergraduate → Student
+FK-91	PASS	0	Orphan FK Undergraduate → Department
+FK-92	PASS	0	Orphan FK User_Update_Log → User
+FK-93	PASS	0	Orphan FK User_Update_Log → User
+FK-94	PASS	0	Orphan FK Waitlist → Student
+FK-95	PASS	0	Orphan FK Waitlist → Course_Section
+FK-96	PASS	0	Orphan FK Waitlist → Semester
+UQ-97	PASS	0	Duplicate declared key Admin(user_ID)
+UQ-98	PASS	0	Duplicate declared key Advising_Activity(activity_ID)
+UQ-99	PASS	0	Duplicate declared key Advising_Appointment(appointment_ID)
+UQ-100	PASS	0	Duplicate declared key Advising_Reschedule_Proposal(proposal_ID)
+UQ-101	PASS	0	Duplicate declared key Advisor(faculty_ID,student_ID)
+UQ-102	PASS	0	Duplicate declared key Appointment(appointment_ID)
+UQ-103	PASS	0	Duplicate declared key Appointment_Activity(activity_ID)
+UQ-104	PASS	0	Duplicate declared key Appointment_Proposal(proposal_ID)
+UQ-105	PASS	0	Duplicate declared key Attendance(student_ID,CRN,attendance_Date)
+UQ-106	PASS	0	Duplicate declared key Audit_Log(log_ID)
+UQ-107	PASS	0	Duplicate declared key Building(Bldg_ID)
+UQ-108	PASS	0	Duplicate declared key Course(course_ID)
+UQ-109	PASS	0	Duplicate declared key Course_Prerequisite(course_ID,prerequisite_course_ID)
+UQ-110	PASS	0	Duplicate declared key Course_Section(CRN)
+UQ-111	PASS	0	Duplicate declared key Course_Section_Demo_Enrollment(CRN)
+UQ-112	PASS	0	Duplicate declared key Day(day_ID)
+UQ-113	PASS	0	Duplicate declared key Demo_Attendance_Backup_20261119(student_ID,CRN,attendance_Date)
+UQ-114	PASS	0	Duplicate declared key Demo_Enrollment_Backup_20261119(student_ID,CRN)
+UQ-115	PASS	0	Duplicate declared key Department(Email)
+UQ-116	PASS	0	Duplicate declared key Department(dept_ID)
+UQ-117	PASS	0	Duplicate declared key Enrollment(student_ID,CRN)
+UQ-118	PASS	0	Duplicate declared key Enrollment_backup_20261117_085820(student_ID,CRN)
+UQ-119	PASS	0	Duplicate declared key Enrollment_Overload_Backup_20261119(student_ID,CRN)
+UQ-120	PASS	0	Duplicate declared key Faculty(faculty_ID)
+UQ-121	PASS	0	Duplicate declared key Faculty_Availability(availability_ID)
+UQ-122	PASS	0	Duplicate declared key Faculty_Availability(faculty_ID,semester_ID,day_ID,start_Time)
+UQ-123	PASS	0	Duplicate declared key Faculty_Availability_backup_20261120_084344(availability_ID)
+UQ-124	PASS	0	Duplicate declared key Faculty_Availability_backup_20261120_084344(faculty_ID,day_ID,start_Time)
+UQ-125	PASS	0	Duplicate declared key Faculty_Department(faculty_ID,dept_ID)
+UQ-126	PASS	0	Duplicate declared key Faculty_History(faculty_ID,CRN)
+UQ-127	PASS	0	Duplicate declared key Final_Grade(student_ID,CRN)
+UQ-128	PASS	0	Duplicate declared key Final_Grade_Correction_Request(request_ID)
+UQ-129	PASS	0	Duplicate declared key Full_Time_Faculty(faculty_ID)
+UQ-130	PASS	0	Duplicate declared key Full_Time_Graduate(student_ID)
+UQ-131	PASS	0	Duplicate declared key Full_Time_Undergraduate(student_ID)
+UQ-132	PASS	0	Duplicate declared key Grade_Exception(exception_ID)
+UQ-133	PASS	0	Duplicate declared key Graduate_Student(student_ID)
+UQ-134	PASS	0	Duplicate declared key Hold(hold_ID)
+UQ-135	PASS	0	Duplicate declared key Lab(lab_ID)
+UQ-136	PASS	0	Duplicate declared key Lecture(lecture_ID)
+UQ-137	PASS	0	Duplicate declared key Login(user_ID)
+UQ-138	PASS	0	Duplicate declared key Login(user_Email)
+UQ-139	PASS	0	Duplicate declared key Login_Verification(user_ID)
+UQ-140	PASS	0	Duplicate declared key Mail_Account(user_ID)
+UQ-141	PASS	0	Duplicate declared key Major(major_ID)
+UQ-142	PASS	0	Duplicate declared key Major_Requirement(major_ID,course_ID)
+UQ-143	PASS	0	Duplicate declared key Master_Schedule(semester_ID)
+UQ-144	PASS	0	Duplicate declared key Midterm_Grade(student_ID,CRN)
+UQ-145	PASS	0	Duplicate declared key Minor(minor_ID)
+UQ-146	PASS	0	Duplicate declared key Minor_Requirement(minor_ID,course_ID)
+UQ-147	PASS	0	Duplicate declared key Notification(notification_ID)
+UQ-148	PASS	0	Duplicate declared key Office(office_ID)
+UQ-149	PASS	0	Duplicate declared key Overall_Grade(student_ID,CRN)
+UQ-150	PASS	0	Duplicate declared key Part_Time_Faculty(faculty_ID)
+UQ-151	PASS	0	Duplicate declared key Part_Time_Graduate(student_ID)
+UQ-152	PASS	0	Duplicate declared key Part_Time_Undergraduate(student_ID)
+UQ-153	PASS	0	Duplicate declared key Password_History(history_ID)
+UQ-154	PASS	0	Duplicate declared key Password_Reset(reset_ID)
+UQ-155	PASS	0	Duplicate declared key Password_Reset(token_Hash)
+UQ-156	PASS	0	Duplicate declared key Password_Reset_Code(user_ID)
+UQ-157	PASS	0	Duplicate declared key Period(period_ID)
+UQ-158	PASS	0	Duplicate declared key Prerequisite_Demo_Reserve(course_ID)
+UQ-159	PASS	0	Duplicate declared key Prerequisite_Review(course_ID,prerequisite_course_ID)
+UQ-160	PASS	0	Duplicate declared key Room(room_ID)
+UQ-161	PASS	0	Duplicate declared key Section_Cancellation(cancellation_ID)
+UQ-162	PASS	0	Duplicate declared key Semester(semester_ID)
+UQ-163	PASS	0	Duplicate declared key Stat_Aggregate(aggregate_ID)
+UQ-164	PASS	0	Duplicate declared key StatStaff(user_ID)
+UQ-165	PASS	0	Duplicate declared key Student(student_ID)
+UQ-166	PASS	0	Duplicate declared key Student_History(student_ID,CRN)
+UQ-167	PASS	0	Duplicate declared key Student_Hold(student_ID,hold_ID)
+UQ-168	PASS	0	Duplicate declared key Student_Major(student_ID,major_ID)
+UQ-169	PASS	0	Duplicate declared key Student_Minor(student_ID,minor_ID)
+UQ-170	PASS	0	Duplicate declared key System_Field_Restriction(restriction_ID)
+UQ-171	PASS	0	Duplicate declared key System_Field_Restriction(table_Name,column_Name)
+UQ-172	PASS	0	Duplicate declared key Time_Slot(time_Slot_ID)
+UQ-173	PASS	0	Duplicate declared key Time_Slot_Day(time_Slot_ID,day_ID)
+UQ-174	PASS	0	Duplicate declared key Time_Slot_Period(time_Slot_ID,period_ID)
+UQ-175	PASS	0	Duplicate declared key Undergraduate(student_ID)
+UQ-176	PASS	0	Duplicate declared key User(user_ID)
+UQ-177	PASS	0	Duplicate declared key User_Update_Log(update_ID)
+UQ-178	PASS	0	Duplicate declared key Waitlist(waitlist_ID)
+UQ-179	PASS	0	Duplicate declared key Waitlist(student_ID,CRN,semester_ID)
+DATA-CREDITS	FINDING	4	Course credit outside 1–4
+PR-SELF	PASS	0	Self prerequisite
+PR-CYCLE	PASS	0	Prerequisite cycles (DFS, cycles may count repeatedly)
+SEC-DUP	FINDING	3	Duplicate course/semester/section number
+SEC-SEATS-NEG	PASS	0	Negative section available seats
+SEC-SAT	FINDING	136	Saturday section records
+SEC-INACTIVE-FAC	PASS	0	Sections assigned to inactive/missing faculty
+SEC-DEPT-FAC	FINDING	3	Sections where faculty lacks course department membership
+SEC-ENROLL-OVER	FINDING	2	Enrollment count exceeds physical room capacity
+SEC-SEAT-AVAIL	FINDING	1725	available_Seats differs from capacity minus enrollment (review semantics)
+SEC-FAC-CONFLICT	FINDING	70	Overlapping active assignments for same instructor
+SEC-ROOM-CONFLICT	PASS	0	Overlapping active assignments for same physical room
+ENR-ORPHAN-ROLE	PASS	0	Enrollment student lacks Student role row
+USER-LOGIN	FINDING	72	Users missing Login row
+LOGIN-USER	PASS	0	Login rows without User
+LOGIN-ROLE	PASS	0	Login/User role mismatch
+USER-ROLE-ROW	PASS	0	Missing role-specific record
+USER-ROLE-MULTI	PASS	0	Users with multiple role-specific records
+ADMIN-PT	FINDING	3	Administrators not Full-Time per SRS

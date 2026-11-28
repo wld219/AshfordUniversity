@@ -96,7 +96,7 @@ Per section (`validate_schedule_row`):
 
 - room assigned (lecture room or lab, not both, must exist),
 - faculty assigned and a member of the course's department,
-- full-time faculty <= 2 sections, part-time <= 1 section,
+- workload is reviewed from distinct active assigned CRNs and course credits; a 12-credit calculated classification is informational and does not impose a section maximum,
 - `available_Seats` <= room capacity,
 - meeting interval exists and has positive length.
 
@@ -106,7 +106,7 @@ Per semester (`validate_semester_schedule`):
 - room conflicts across the semester,
 - faculty conflicts across the semester.
 
-Faculty overlap checks reuse `faculty_can_teach_section()` for create/update.
+Faculty overlap checks reuse `faculty_can_teach_section()` for create/update. Historical discrepancy: an earlier Admin interface disabled Full-Time faculty after two sections and Part-Time faculty after one, and older documentation described those counts as limits. The reviewed SRS and database schema do not establish an approved numerical teaching maximum. The restriction has been removed from create/edit selection. Admin forms show a nonblocking, semester-specific workload preview; stored employment type remains unchanged and calculated workload classification is displayed separately.
 
 ## Verification
 

@@ -1,0 +1,171 @@
+/* Master Schedule page only */
+.admin-portal-shell .content > h1:first-child { display: none; }
+.admin-portal-shell .content { min-width: 0; max-width: 100%; overflow-x: clip; }
+.admin-portal-shell .ms-page-heading {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 20px;
+    margin: 2px 0 16px; padding: 0 2px 14px; border-bottom: 1px solid #d7e1ef;
+}
+.admin-portal-shell .ms-page-heading h1 { margin: 0; color: #102c54; font-size: clamp(1.55rem, 2vw, 2rem); line-height: 1.2; }
+.admin-portal-shell .ms-page-heading p { margin: 4px 0 0; color: #536987; }
+.admin-portal-shell .ms-access { flex: 0 0 auto; border: 1px solid #9dcbb1; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: .82rem; background: #f2fbf5; color: #14532d; }
+.admin-portal-shell .ms-access.is-readonly { border-color: #cbd7e7; background: #f4f7fb; color: #334a68; }
+.admin-portal-shell .ms-status-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; min-width: 0;
+    margin: 0 0 12px; padding: 10px 14px; border: 1px solid #bfd4ed; border-radius: 12px;
+    background: #eaf3ff; box-shadow: 0 1px 3px rgb(13 43 82 / 5%);
+}
+.admin-portal-shell .ms-status-semester { display: flex; align-items: center; gap: 9px; color: #102c54; padding-right: 14px; border-right: 1px solid #bfd0e5; }
+.admin-portal-shell .ms-status-semester strong { font-size: 1.08rem; white-space: nowrap; }
+.admin-portal-shell .ms-calendar-icon { width: 28px; height: 28px; color: #064d93; flex: 0 0 auto; }
+.admin-portal-shell .ms-lock-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d8b46a; border-radius: 999px; padding: 3px 8px; background: #fff8e8; color: #76500a; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.admin-portal-shell .ms-lock-chip svg, .admin-portal-shell .ms-lock-note svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.admin-portal-shell .ms-status-chip { border-radius: 999px; padding: 4px 10px; background: #e8f0fb; color: #153a67; font-size: .8rem; font-weight: 700; }
+.admin-portal-shell .ms-status-chip.status-published { background: #e8f6ed; color: #176337; }
+.admin-portal-shell .ms-status-chip.status-draft { background: #e7f1ff; color: #155495; }
+.admin-portal-shell .ms-status-meta { color: #405875; font-size: .86rem; white-space: nowrap; }
+.admin-portal-shell .ms-status-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.admin-portal-shell .ms-status-actions form { margin: 0; }
+.admin-portal-shell .ms-status-actions .btn { min-height: 38px; padding: 7px 14px; }
+.admin-portal-shell .ms-status-actions .btn:disabled { opacity: .5; cursor: not-allowed; }
+.admin-portal-shell .ms-lock-note { display: flex; align-items: center; gap: 7px; margin: -3px 0 11px; color: #6b4a10; font-size: .84rem; }
+.admin-portal-shell .demo-schedule-notice { max-width: none; margin: 0 0 12px; padding: 8px 12px; gap: 2px; font-size: .81rem; line-height: 1.35; }
+.admin-portal-shell .demo-schedule-notice strong { font-size: .78rem; }
+
+.admin-portal-shell .ms-validation-card,
+.admin-portal-shell .ms-filter-card,
+.admin-portal-shell .ms-table-card {
+    border: 1px solid #c9d8ea; border-radius: 13px; background: #fff;
+    box-shadow: 0 2px 6px rgb(16 44 84 / 6%);
+}
+.admin-portal-shell .ms-validation-card { margin: 0 0 12px; padding: 0 !important; overflow: hidden; }
+.admin-portal-shell .ms-validation-card > summary { display: flex; align-items: center; gap: 11px; min-height: 45px; padding: 8px 14px; cursor: pointer; list-style: none; color: #102c54; }
+.admin-portal-shell .ms-validation-card > summary::-webkit-details-marker { display: none; }
+.admin-portal-shell .ms-disclosure { width: 16px; color: #174875; font-size: 1.2rem; transition: transform .12s ease; }
+.admin-portal-shell .ms-validation-card[open] .ms-disclosure { transform: rotate(180deg); }
+.admin-portal-shell .ms-issue-count { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; font-weight: 700; }
+.admin-portal-shell .ms-issue-count.is-clear { color: #18733c; }
+.admin-portal-shell .ms-issue-count.has-issues { color: #a12b27; }
+.admin-portal-shell .ms-validation-content { padding: 0 14px 14px; }
+.admin-portal-shell .ms-validation-content .alert { margin: 0; }
+.admin-portal-shell .ms-issue-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.admin-portal-shell .ms-issue-table th, .admin-portal-shell .ms-issue-table td { padding: 8px 10px; border-bottom: 1px solid #e1e8f1; text-align: left; }
+.admin-portal-shell .ms-issue-table th { background: #eaf0f8; color: #102c54; }
+
+.admin-portal-shell .ms-filter-card { margin: 0 0 14px; padding: 13px 15px 14px; }
+.admin-portal-shell .ms-filter-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; color: #102c54; font-size: 1.15rem; }
+.admin-portal-shell .ms-filter-mark { width: 19px; height: 19px; color: #07549c; flex: 0 0 auto; }
+.admin-portal-shell .ms-filter-form { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 14px; align-items: end; margin: 0; }
+.admin-portal-shell .ms-filter-field { min-width: 0; }
+.admin-portal-shell .ms-filter-field label, .admin-portal-shell .ms-filter-days legend { display: block; margin: 0 0 5px; color: #152f55; font-size: .81rem; font-weight: 700; }
+.admin-portal-shell .ms-filter-field select, .admin-portal-shell .ms-filter-field input { display: block; box-sizing: border-box; width: 100%; min-width: 0; height: 37px; padding: 7px 10px; border: 1px solid #b7c9df; border-radius: 8px; background: #fff; color: #142b4d; font: inherit; font-size: .9rem; }
+.admin-portal-shell .ms-filter-field input:focus, .admin-portal-shell .ms-filter-field select:focus { outline: 2px solid #8ab7ea; outline-offset: 1px; }
+.admin-portal-shell .ms-filter-days { display: flex; align-items: end; gap: 8px 12px; min-width: 0; grid-column: span 2; margin: 0; padding: 0; border: 0; }
+.admin-portal-shell .ms-filter-days legend { float: left; width: 100%; padding: 0; }
+.admin-portal-shell .ms-filter-days label { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin: 0; color: #314967; font-size: .85rem; white-space: nowrap; cursor: pointer; }
+.admin-portal-shell .ms-filter-days input[type="checkbox"] { display: inline-block !important; appearance: auto !important; width: 16px !important; min-width: 16px !important; height: 16px !important; min-height: 16px !important; margin: 0 !important; padding: 0 !important; accent-color: #14569a; }
+.admin-portal-shell .ms-filter-search { grid-column: span 2; }
+.admin-portal-shell .ms-filter-actions { display: flex; gap: 8px; align-items: end; }
+.admin-portal-shell .ms-filter-actions .btn { min-height: 37px; padding: 7px 16px; }
+.admin-portal-shell .ms-filter-actions .btn.light { color: #143d71; }
+
+.admin-portal-shell .ms-results { min-width: 0; }
+.admin-portal-shell .ms-table-card { padding: 0; overflow: hidden; }
+.admin-portal-shell .ms-table-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-bottom: 1px solid #d9e4f1; background: #f1f6fc; }
+.admin-portal-shell .ms-table-heading h2 { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: #102c54; font-size: 1.13rem; }
+.admin-portal-shell .ms-list-mark { width: 21px; height: 21px; color: #14569a; flex: 0 0 auto; }
+.admin-portal-shell .ms-semester-context { color: #4f6686; font-weight: 500; white-space: nowrap; }
+.admin-portal-shell .ms-record-total { flex: 0 0 auto; border: 1px solid #a9c6e7; border-radius: 999px; padding: 4px 10px; color: #214b7c; background: #edf5ff; font-size: .8rem; font-weight: 700; }
+.admin-portal-shell .ms-table-scroll { max-width: 100%; max-height: min(68vh, 760px); overflow: auto; overscroll-behavior-inline: contain; }
+.admin-portal-shell .ms-schedule-table { width: 100%; min-width: 1255px; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: #142a4b; font-size: .81rem; }
+.admin-portal-shell .ms-schedule-table .sort-crn { width: 75px; }
+.admin-portal-shell .ms-schedule-table .sort-course_id { width: 90px; }
+.admin-portal-shell .ms-schedule-table .sort-credits { width: 71px; }
+.admin-portal-shell .ms-schedule-table .sort-course_name { width: 125px; }
+.admin-portal-shell .ms-schedule-table .sort-section { width: 60px; }
+.admin-portal-shell .ms-schedule-table .sort-instructor { width: 108px; }
+.admin-portal-shell .ms-schedule-table .sort-room { width: 75px; }
+.admin-portal-shell .ms-schedule-table .sort-days { width: 75px; }
+.admin-portal-shell .ms-schedule-table .sort-time { width: 130px; }
+.admin-portal-shell .ms-schedule-table .sort-minimum { width: 85px; }
+.admin-portal-shell .ms-schedule-table .sort-capacity { width: 90px; }
+.admin-portal-shell .ms-schedule-table .sort-enrolled { width: 110px; }
+.admin-portal-shell .ms-schedule-table .sort-mode { width: 70px; }
+.admin-portal-shell .ms-schedule-table .sort-status { width: 90px; }
+.admin-portal-shell .ms-schedule-table th, .admin-portal-shell .ms-schedule-table td { padding: 8px 9px; border-bottom: 1px solid #dce5ef; text-align: left; vertical-align: middle; }
+.admin-portal-shell .ms-schedule-table thead th { position: sticky; top: 0; z-index: 2; background: #e6eef8; color: #112c52; font-size: .78rem; font-weight: 750; white-space: normal; line-height: 1.2; }
+.admin-portal-shell .ms-schedule-table thead th a { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
+.admin-portal-shell .ms-schedule-table thead th a { white-space: normal; }
+.admin-portal-shell .ms-schedule-table thead th a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.admin-portal-shell .ms-schedule-table thead th a:focus-visible { outline: 2px solid #14569a; outline-offset: 2px; border-radius: 2px; }
+.admin-portal-shell .ms-sort-arrow { color: #7187a5; font-size: .65rem; }
+.admin-portal-shell .ms-schedule-table tbody tr:nth-child(even) { background: #f7f9fc; }
+.admin-portal-shell .ms-schedule-table tbody tr:hover { background: #edf4fc; }
+.admin-portal-shell .ms-schedule-table tbody tr:last-child td { border-bottom: 0; }
+.admin-portal-shell .ms-schedule-table .ms-numeric { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-portal-shell .ms-nowrap, .admin-portal-shell .ms-crn-cell { white-space: nowrap; }
+.admin-portal-shell .ms-course-name { max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-portal-shell .ms-instructor { max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-portal-shell .ms-crn-cell { position: relative; display: table-cell; padding-right: 25px !important; }
+.admin-portal-shell .ms-copy-crn { position: absolute; top: 50%; right: 3px; display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; margin: 0; padding: 1px; border: 0; border-radius: 4px; background: transparent; color: #537296; cursor: pointer; transform: translateY(-50%); }
+.admin-portal-shell .ms-copy-crn:hover { background: #e7f0fb; color: #0e4e8d; }
+.admin-portal-shell .ms-copy-crn:focus-visible { outline: 2px solid #14569a; outline-offset: 1px; }
+.admin-portal-shell .ms-copy-crn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.admin-portal-shell .ash-course-prereq-link { border: 0; padding: 0; background: transparent; color: #07549c; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.admin-portal-shell .ms-section-status { display: inline-block; border: 1px solid; border-radius: 999px; padding: 2px 6px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.admin-portal-shell .ms-schedule-table td:nth-child(13) { font-size: .76rem; }
+.admin-portal-shell .ms-section-status.is-scheduled { border-color: #9bc7aa; background: #eef8f0; color: #1c6838; }
+.admin-portal-shell .ms-section-status.needs-attention { border-color: #e3b5a7; background: #fff2ed; color: #9a3923; }
+.admin-portal-shell .ms-empty-cell { height: 100px; text-align: center !important; color: #4c6380; }
+.admin-portal-shell .ms-empty-cell strong, .admin-portal-shell .ms-empty-cell span { display: block; }
+.admin-portal-shell .ms-empty-cell span { margin-top: 3px; font-size: .85rem; }
+.admin-portal-shell .ms-table-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 14px; border-top: 1px solid #dce5ef; color: #475f7d; font-size: .84rem; }
+.admin-portal-shell .ms-table-footer p { margin: 0; }
+.admin-portal-shell .ms-pagination-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 14px; }
+.admin-portal-shell .ms-page-size-form { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.admin-portal-shell .ms-page-size-form label { font-weight: 600; }
+.admin-portal-shell .ms-page-size-form select { height: 33px; padding: 4px 23px 4px 8px; border: 1px solid #bdcde0; border-radius: 7px; background: #fff; color: #17365e; font: inherit; }
+.admin-portal-shell .ms-pagination { display: flex; align-items: center; gap: 5px; }
+.admin-portal-shell .ms-pagination a { display: inline-flex; min-width: 33px; height: 33px; align-items: center; justify-content: center; padding: 0 8px; border: 1px solid #c6d5e7; border-radius: 7px; background: #fff; color: #16365e; font-weight: 700; text-decoration: none; }
+.admin-portal-shell .ms-pagination a:hover:not([aria-disabled="true"]) { border-color: #6e9aca; background: #f2f7fd; }
+.admin-portal-shell .ms-pagination a[aria-current="page"] { border-color: #0d4e91; background: #0d4e91; color: #fff; }
+.admin-portal-shell .ms-pagination a[aria-disabled="true"] { opacity: .42; cursor: default; }
+.admin-portal-shell .ms-pagination-ellipsis { padding: 0 2px; }
+.admin-portal-shell #ashford-schedule-results[aria-busy="true"] { opacity: .62; pointer-events: none; }
+.admin-portal-shell .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+
+@media (max-width: 1200px) {
+    .admin-portal-shell .ms-filter-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .admin-portal-shell .ms-filter-search { grid-column: span 2; }
+}
+@media (max-width: 760px) {
+    .admin-portal-shell .content { flex: 1 1 0%; width: 0; min-width: 0; max-width: none; box-sizing: border-box; }
+    .admin-portal-shell .ms-results, .admin-portal-shell .ms-filter-card, .admin-portal-shell .ms-table-card { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .admin-portal-shell .ms-page-heading { align-items: flex-start; flex-wrap: wrap; }
+    .admin-portal-shell .ms-status-bar { align-items: flex-start; width: 100%; box-sizing: border-box; }
+    .admin-portal-shell .ms-status-semester { width: 100%; padding: 0 0 8px; border-right: 0; border-bottom: 1px solid #bfd0e5; }
+    .admin-portal-shell .ms-status-meta { white-space: normal; }
+    .admin-portal-shell .ms-status-actions { width: 100%; margin-left: 0; }
+    .admin-portal-shell .ms-filter-form { grid-template-columns: minmax(0, 1fr); }
+    .admin-portal-shell .ms-filter-search, .admin-portal-shell .ms-filter-days { grid-column: 1; }
+    .admin-portal-shell .ms-status-actions { flex-direction: column; }
+    .admin-portal-shell .ms-status-actions form, .admin-portal-shell .ms-status-actions button { width: 100%; box-sizing: border-box; }
+    .admin-portal-shell .demo-schedule-notice { width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
+    .admin-portal-shell .ms-table-footer { align-items: flex-start; flex-direction: column; }
+    .admin-portal-shell .ms-pagination-tools { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 480px) {
+    .admin-portal-shell .ms-page-heading h1 { font-size: 1.42rem; }
+    .admin-portal-shell .ms-access { font-size: .72rem; padding: 4px 8px; }
+    .admin-portal-shell .ms-filter-form { grid-template-columns: minmax(0, 1fr); }
+    .admin-portal-shell .ms-filter-search, .admin-portal-shell .ms-filter-days { grid-column: 1; }
+    .admin-portal-shell .ms-filter-days { flex-wrap: wrap; }
+    .admin-portal-shell .ms-filter-actions { width: 100%; }
+    .admin-portal-shell .ms-filter-actions .btn { flex: 1; text-align: center; }
+    .admin-portal-shell .ms-table-heading { align-items: flex-start; flex-direction: column; }
+    .admin-portal-shell .ms-pagination-tools { align-items: flex-start; flex-direction: column; }
+    .admin-portal-shell .ms-pagination { max-width: 100%; flex-wrap: wrap; }
+    .admin-portal-shell .ms-pagination a { min-width: 31px; height: 31px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-portal-shell .ms-disclosure { transition: none; }
+}

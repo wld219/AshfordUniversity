@@ -2,134 +2,108 @@
 
 declare(strict_types=1);
 
-// Section table with per-row status and pagination.
-
-?>
-<div id="ashford-schedule-results">
-
-<!-- AIU-layout-v1: table presentation only; edit permissions retained -->
-<style>
-.as-schedule-table {
-    width: 100%;
-    min-width: 1600px;
-    border-collapse: collapse;
-    font-size: 13px;
-}
-.as-schedule-table th,
-.as-schedule-table td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #ddd;
-    vertical-align: middle;
-    text-align: left;
-}
-.as-schedule-table th {
-    background: #f4f4f4;
-    font-weight: 600;
-    white-space: nowrap;
-}
-.as-schedule-table tbody tr:hover {
-    background: #f8f8f8;
-}
-.as-schedule-table .as-numeric {
-    text-align: center;
-    white-space: nowrap;
-}
-.as-schedule-table .as-room {
-    min-width: 80px;
-    white-space: nowrap;
-}
-.as-schedule-table .as-name {
-    min-width: 180px;
-}
-.as-schedule-table td:nth-child(1),
-.as-schedule-table td:nth-child(2),
-.as-schedule-table td:nth-child(5),
-.as-schedule-table td:nth-child(8),
-.as-schedule-table td:nth-child(9) {
-    white-space: nowrap;
-}
-
-/* Hide Department column */
-.as-schedule-table th:nth-child(13),
-.as-schedule-table td:nth-child(13) {
-    display: none !important;
-}
-
-</style>
-<div class="card">
-
-	<p class="muted">
-		Showing <?= count($pageRows) ?> of <?= $totalRows ?> sections
-		(page <?= $page ?> of <?= $totalPages ?>).
-	</p>
-
-	<?php if ($page > 1): ?>
-		<a class="btn light" href="?<?= e(http_build_query(array_merge($_GET, ['semester'=>$semesterID, 'page'=>$page-1]))) ?>">
-			Previous
-		</a>
-	<?php endif; ?>
-
-	<?php if ($page < $totalPages): ?>
-		<a class="btn" href="?<?= e(http_build_query(array_merge($_GET, ['semester'=>$semesterID, 'page'=>$page+1]))) ?>">
-			Next
-		</a>
-	<?php endif; ?>
-
-</div>
-
-<div class="table-wrap" style="overflow-x:auto">
-<table class="as-schedule-table">
-<thead><tr><th>CRN</th><th>Course ID</th><th>Credits</th><th>Course Name</th><th>Section ID</th><th>Instructor</th><th>Room</th><th>Days</th><th>Meeting Times</th><th>Minimum Seats</th><th>Seat Capacity</th><th>Actual Enrollment</th><th>Department</th><th>Mode</th><th>Status</th><?php if ($isFullAccess && $schedule !== null && !$scheduleLocked): ?><th>Action</th><?php endif; ?></tr></thead>
-<tbody>
-<?php if (count($pageRows) === 0): ?>
-<tr><td colspan="<?= ($isFullAccess && $schedule !== null && !$scheduleLocked) ? 16 : 15 ?>">No sections match the selected filters.</td></tr>
-<?php else: foreach ($pageRows as $row):
-    $rowErrors = validate_schedule_row($row);
-    $status = count($rowErrors) === 0 ? '<span class="badge">Scheduled</span>' : '<span class="badge">Attention</span>';
-    $minimum = 10;
-    $capacity = $row['capacity'] ?? $row['SeatsCapacity'] ?? $row['seats_Capacity'] ?? null;
-    $deptCodes = [
-    'Computer Science' => 'CS',
-    'Business' => 'BUS',
-    'Mathematics' => 'MAT',
-    'Natural Sciences' => 'SCI',
-    'Engineering' => 'ENG',
-    'English' => 'ENGL',
-    'Social Sciences' => 'SOC',
-    'Education' => 'EDU',
-    'Health Sciences' => 'HSC',
-    'Arts and Media' => 'AR',
+$firstRecord = $totalRows === 0 ? 0 : (($page - 1) * $perPage) + 1;
+$lastRecord = min($page * $perPage, $totalRows);
+$scheduleSortLabels = [
+    'crn' => 'CRN', 'course_id' => 'Course ID', 'credits' => 'Credits', 'course_name' => 'Course Name',
+    'section' => 'Section ID', 'instructor' => 'Instructor', 'room' => 'Room', 'days' => 'Days',
+    'time' => 'Meeting Times', 'minimum' => 'Minimum Seats', 'capacity' => 'Seat Capacity',
+    'enrolled' => 'Actual Enrollment', 'mode' => 'Mode', 'status' => 'Status',
 ];
-    $deptName = (string)($row['dept_Name'] ?? $row['department_Name'] ?? '');
-    $code = $deptCodes[$deptName] ?? '';
-    $courseID = $code . (string)$row['course_ID'];
-    $startTime = $row['start_Time'] ?? null;
-    $endTime = $row['end_Time'] ?? null;
-
-    $meeting = format_time_range(
-        $startTime !== null ? (string) $startTime : null,
-        $endTime !== null ? (string) $endTime : null
-    );
+$scheduleColumns = [
+    ['crn', 'CRN'], ['course_id', 'Course ID'], ['credits', 'Credits'], ['course_name', 'Course Name'],
+    ['section', 'Section ID'], ['instructor', 'Instructor'], ['room', 'Room'], ['days', 'Days'],
+    ['time', 'Meeting Times'], ['minimum', 'Minimum Seats'], ['capacity', 'Seat Capacity'],
+    ['enrolled', 'Actual Enrollment'], ['mode', 'Mode'], ['status', 'Status'],
+];
+$buildScheduleUrl = static function (array $changes = []): string {
+    $query = array_merge($_GET, $changes);
+    return '?' . http_build_query($query);
+};
 ?>
-<tr>
-<td><?= e((string)$row['CRN']) ?></td>
-<td><button type="button" class="ash-course-prereq-link" data-course-prereq="<?= e((string)$row['course_ID']) ?>" aria-label="View prerequisites for <?= e((string)$row['course_ID']) ?>"><?= e((string)$row['course_ID']) ?></button></td>
-<td><?= e((string)($row['course_Credits'] ?? '—')) ?></td>
-<td class="as-name"><?= e((string)$row['course_Name']) ?></td>
-<td><?= e(str_pad((string)$row['section_No'],2,'0',STR_PAD_LEFT)) ?></td>
-<td><?= e((string)$row['faculty_Name']) ?></td>
-<td class="as-room"><?= e((string)($row['room_Label'] ?? 'Unassigned')) ?></td>
-<td><?= e(implode(', ',array_map(static fn(string $day):string => substr($day,0,3),$row['days']))) ?></td>
-<td><?= e($meeting) ?></td>
-<td class="as-numeric"><?= $minimum === null ? '—' : e((string)$minimum) ?></td>
-<td class="as-numeric"><?= $capacity === null ? '—' : e((string)$capacity) ?></td>
-<td class="as-numeric"><?= e((string)$row['enrolled']) ?></td>
-<td><?= e($deptName !== '' ? $deptName : (string)($row['dept_ID'] ?? '—')) ?></td>
-<td><?= e((string)($row['instruction_Mode'] ?? 'In-Person')) ?></td>
-<td><?= $status ?></td>
-<?php if ($isFullAccess && $schedule !== null && !$scheduleLocked): ?><td><a class="btn small" href="master-schedule.php?<?= e(http_build_query(['semester'=>$semesterID,'edit'=>$row['CRN']])) ?>">Edit</a></td><?php endif; ?>
-</tr>
-<?php endforeach; endif; ?>
-</tbody></table></div>
-
+<div id="ashford-schedule-results" class="ms-results" aria-busy="false">
+    <section class="card ms-table-card" aria-labelledby="ms-results-heading">
+        <div class="ms-table-heading">
+            <h2 id="ms-results-heading"><svg class="ms-list-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/></svg> Course Sections <span class="ms-semester-context">(<?= e((string) ($semester['semester_Name'] ?? '')) ?>)</span></h2>
+            <span class="ms-record-total"><?= number_format($totalRows) ?> <?= $totalRows === 1 ? 'section' : 'sections' ?></span>
+        </div>
+        <div class="ms-table-scroll" role="region" aria-label="Course section results" tabindex="0">
+            <table class="ms-schedule-table" data-as-ui-ready="1">
+                <caption class="visually-hidden">Course sections for <?= e((string) ($semester['semester_Name'] ?? 'the selected semester')) ?></caption>
+                <thead><tr>
+                    <?php foreach ($scheduleColumns as [$key, $label]):
+                        $nextDirection = $sort === $key && $direction === 'asc' ? 'desc' : 'asc';
+                        $arrow = $sort === $key ? ($direction === 'asc' ? '↑' : '↓') : '↕';
+                    ?>
+                        <th scope="col" class="sort-<?= e($key) ?>" <?= $key === 'minimum' ? 'title="Minimum seats are not stored in the current database schema."' : ($key === 'mode' ? 'title="The schema has no per-section mode field; In-Person is derived from an assigned physical classroom."' : '') ?>><a href="<?= e($buildScheduleUrl(['sort' => $key, 'direction' => $nextDirection, 'page' => 1])) ?>" aria-label="Sort by <?= e($label) ?> <?= $nextDirection === 'asc' ? 'ascending' : 'descending' ?>"><?= e($label) ?><span class="ms-sort-arrow" aria-hidden="true"><?= $arrow ?></span></a></th>
+                    <?php endforeach; ?>
+                </tr></thead>
+                <tbody>
+                <?php if ($pageRows === []): ?>
+                    <tr><td colspan="14" class="ms-empty-cell"><strong>No sections match these filters.</strong><span>Adjust the search or filter selections and try again.</span></td></tr>
+                <?php else: foreach ($pageRows as $row):
+                    $rowErrors = validate_schedule_row($row);
+                    $isScheduled = $rowErrors === [];
+                    $meeting = format_time_range(isset($row['start_Time']) ? (string) $row['start_Time'] : null, isset($row['end_Time']) ? (string) $row['end_Time'] : null);
+                    $roomCode = (string) ($row['building_Abbreviation'] ?? '');
+                    $roomNumber = (string) ($row['room_Number'] ?? '');
+                    $roomText = $roomCode !== '' ? $roomCode . ($roomNumber !== '' ? '-' . $roomNumber : '') : (string) ($row['room_Label'] ?? 'Unassigned');
+                    $roomTitle = trim((string) ($row['building_Name'] ?? '') . ($roomNumber !== '' ? ' ' . $roomNumber : ''));
+                ?>
+                    <tr>
+                        <td class="ms-crn-cell"><span><?= e((string) $row['CRN']) ?></span><button type="button" class="ms-copy-crn" data-copy-crn="<?= e((string) $row['CRN']) ?>" aria-label="Copy CRN <?= e((string) $row['CRN']) ?>" title="Copy CRN"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="1.5"/><path d="M13 6V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v9A1.5 1.5 0 0 0 4 14.5h3"/></svg></button></td>
+                        <td><button type="button" class="ash-course-prereq-link" data-course-prereq="<?= e((string) $row['course_ID']) ?>" aria-label="View prerequisites for <?= e((string) $row['course_ID']) ?>"><?= e((string) $row['course_ID']) ?></button></td>
+                        <td class="ms-numeric"><?= e((string) ($row['course_Credits'] ?? '—')) ?></td>
+                        <td class="ms-course-name" title="<?= e((string) $row['course_Name']) ?>"><?= e((string) $row['course_Name']) ?></td>
+                        <td class="ms-nowrap"><?= e(str_pad((string) $row['section_No'], 2, '0', STR_PAD_LEFT)) ?></td>
+                        <td class="ms-instructor" title="<?= e((string) $row['faculty_Name']) ?>"><?= e((string) $row['faculty_Name']) ?></td>
+                        <td class="ms-nowrap" title="<?= e($roomTitle !== '' ? $roomTitle : (string) ($row['room_Label'] ?? 'Unassigned')) ?>"><?= e($roomText) ?></td>
+                        <td class="ms-nowrap"><?= e(implode(', ', array_map(static fn(string $day): string => substr($day, 0, 3), $row['days'] ?? []))) ?></td>
+                        <td class="ms-nowrap"><?= e($meeting) ?></td>
+                        <td class="ms-numeric" title="Minimum seats are not stored in the current database schema.">—</td>
+                        <td class="ms-numeric"><?= isset($row['capacity']) ? e((string) $row['capacity']) : '—' ?></td>
+                        <td class="ms-numeric"><?= e((string) ($row['enrolled'] ?? 0)) ?></td>
+                        <td class="ms-nowrap" title="In-Person is derived from an assigned physical classroom; no per-section mode field is stored."><?= e((string) ($row['instruction_Mode'] ?? '—')) ?></td>
+                        <td><span class="ms-section-status <?= $isScheduled ? 'is-scheduled' : 'needs-attention' ?>"><?= $isScheduled ? 'Scheduled' : 'Attention' ?></span></td>
+                    </tr>
+                <?php endforeach; endif; ?>
+                </tbody>
+            </table>
+        </div>
+        <footer class="ms-table-footer">
+            <p>Showing <?= number_format($firstRecord) ?>–<?= number_format($lastRecord) ?> of <?= number_format($totalRows) ?> sections</p>
+            <div class="ms-pagination-tools">
+                <form method="get" class="ms-page-size-form" aria-label="Results per page">
+                    <?php foreach ($_GET as $key => $value) {
+                        if (in_array((string) $key, ['page', 'per_page'], true)) continue;
+                        if (is_array($value)) {
+                            foreach ($value as $item) { ?>
+                                <input type="hidden" name="<?= e((string) $key) ?>[]" value="<?= e((string) $item) ?>">
+                            <?php }
+                        } elseif (is_scalar($value)) { ?>
+                            <input type="hidden" name="<?= e((string) $key) ?>" value="<?= e((string) $value) ?>">
+                        <?php }
+                    } ?>
+                    <label for="ms-per-page">Rows</label>
+                    <select id="ms-per-page" name="per_page" onchange="this.form.submit()">
+                        <?php foreach ([25, 50, 100] as $size): ?><option value="<?= $size ?>" <?= $perPage === $size ? 'selected' : '' ?>><?= $size ?></option><?php endforeach; ?>
+                    </select>
+                    <span>per page</span>
+                </form>
+                <nav class="ms-pagination" aria-label="Course section pages">
+                    <?php
+                    $visiblePages = array_unique(array_filter([1, $page - 1, $page, $page + 1, $page + 2, $totalPages], static fn(int $n): bool => $n >= 1 && $n <= $totalPages));
+                    sort($visiblePages);
+                    ?>
+                    <a href="<?= e($buildScheduleUrl(['page' => 1])) ?>" aria-label="First page" <?= $page <= 1 ? 'aria-disabled="true" tabindex="-1"' : '' ?>>«</a>
+                    <a href="<?= e($buildScheduleUrl(['page' => max(1, $page - 1)])) ?>" aria-label="Previous page" <?= $page <= 1 ? 'aria-disabled="true" tabindex="-1"' : '' ?>>‹</a>
+                    <?php $lastShown = 0; foreach ($visiblePages as $pageNumber): if ($lastShown && $pageNumber > $lastShown + 1): ?><span class="ms-pagination-ellipsis" aria-hidden="true">…</span><?php endif; ?>
+                        <a href="<?= e($buildScheduleUrl(['page' => $pageNumber])) ?>" aria-label="Page <?= $pageNumber ?>" <?= $pageNumber === $page ? 'aria-current="page"' : '' ?>><?= $pageNumber ?></a>
+                    <?php $lastShown = $pageNumber; endforeach; ?>
+                    <a href="<?= e($buildScheduleUrl(['page' => min($totalPages, $page + 1)])) ?>" aria-label="Next page" <?= $page >= $totalPages ? 'aria-disabled="true" tabindex="-1"' : '' ?>>›</a>
+                    <a href="<?= e($buildScheduleUrl(['page' => $totalPages])) ?>" aria-label="Last page" <?= $page >= $totalPages ? 'aria-disabled="true" tabindex="-1"' : '' ?>>»</a>
+                </nav>
+            </div>
+        </footer>
+    </section>
 </div>

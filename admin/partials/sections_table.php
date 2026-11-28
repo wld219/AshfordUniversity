@@ -4,34 +4,35 @@ declare(strict_types=1);
 
 ?>
 
-<div class="table-wrap">
+<div class="sections-table-wrap table-wrap">
 
-	<table>
-		<tr>
-			<th>CRN</th>
-			<th>Course</th>
-			<th>Section</th>
-			<th>Instructor</th>
-			<th>Meeting time</th>
-			<th>Location</th>
-			<th>Semester</th>
-			<th>Enrolled</th>
-			<th>Seats Remaining</th>
+	<table class="sections-table" data-sections-table data-as-ui-ready="1">
+		<thead><tr>
+			<?php
+			$headingQuery = ['semester' => $filterSemester, 'dept' => $filterDept, 'search' => $search];
+			foreach (['crn' => 'CRN', 'course' => 'Course', 'section' => 'Section', 'instructor' => 'Instructor', 'meeting' => 'Meeting time', 'location' => 'Location', 'semester' => 'Semester', 'enrolled' => 'Enrolled', 'seats' => 'Seats Remaining'] as $sortKey => $label):
+				$nextDirection = $sectionSort === $sortKey && $sectionDirection === 'ASC' ? 'desc' : 'asc';
+				$headingQuery['sort'] = $sortKey;
+				$headingQuery['direction'] = $nextDirection;
+				$activeArrow = $sectionSort === $sortKey ? ($sectionDirection === 'ASC' ? ' ↑' : ' ↓') : '';
+			?>
+			<th scope="col" <?= $sectionSort === $sortKey ? 'aria-sort="' . e(strtolower($sectionDirection) === 'desc' ? 'descending' : 'ascending') . '"' : '' ?>><a class="sections-sort-link" href="sections.php?<?= e(http_build_query($headingQuery)) ?>#sections-panel-list"><?= e($label . $activeArrow) ?></a></th>
+			<?php endforeach; unset($headingQuery,$nextDirection,$activeArrow,$sortKey,$label); ?>
 			<?php if ($isFullAccess): ?>
-				<th>Actions</th>
+				<th scope="col">Actions</th>
 			<?php endif; ?>
-		</tr>
+		</tr></thead><tbody>
 
 		<?php foreach ($sections as $section): ?>
 
 			<tr>
-				<td>
+				<td data-sort-value="<?= e((string) $section['CRN']) ?>">
 					<?= e($section['CRN']) ?>
 					<?php if ((int) $section['is_Cancelled'] === 1): ?>
 						<br><span class="badge">Cancelled</span>
 					<?php endif; ?>
 				</td>
-				<td><?= e($section['course_ID']) ?> - <?= e($section['course_Name']) ?></td>
+				<td data-sort-value="<?= e((string) $section['course_ID']) ?>"><?= e($section['course_ID']) ?> - <?= e($section['course_Name']) ?></td>
 				<td><?= e($section['section_No']) ?></td>
 				<td>
 					<?= e($section['instructor']) ?><br>
@@ -53,22 +54,40 @@ declare(strict_types=1);
 				<td><?= e((int) $section['enrolled']) ?></td>
 				<td><?= e((int) $section['available_Seats']) ?></td>
 
-				<?php if ($isFullAccess): ?>
+				<?php if ($isFullAccess && (string) $section['semester_Name'] !== 'Fall 2026'): ?>
 
 					<td>
-                        <button type="button" class="btn small" onclick="document.getElementById('section-manage-<?= (int) $section['CRN'] ?>').showModal()">
-                            Manage
+                        <button type="button" class="section-manage-button" aria-label="Manage section <?= e((string) $section['CRN']) ?>" onclick="document.getElementById('section-manage-<?= (int) $section['CRN'] ?>').showModal()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.6.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9L6.3 12l1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8H14l.3 1.8a8 8 0 0 1 1.6.9l1.6-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.9Z" transform="translate(-1 -1)"/></svg><span>Manage</span>
                         </button>
                     </td>
+				<?php elseif ($isFullAccess): ?>
+					<td><span class="sections-row-locked" title="Fall 2026 section management is locked">Locked</span></td>
 
 				<?php endif; ?>
 			</tr>
 
 		<?php endforeach; ?>
+		<?php if (!$sections): ?><tr data-empty-row><td colspan="<?= $isFullAccess ? 10 : 9 ?>" class="sections-empty-cell">No course sections match these filters.</td></tr><?php endif; ?>
 
+		</tbody>
 	</table>
 
 </div>
+<?php
+$firstSectionRecord = $totalSections > 0 ? $sectionsOffset + 1 : 0;
+$lastSectionRecord = min($sectionsOffset + $sectionsPerPage, $totalSections);
+$paginationQuery = ['semester' => $filterSemester, 'dept' => $filterDept, 'search' => $search];
+if ($sectionSort !== '') { $paginationQuery['sort'] = $sectionSort; $paginationQuery['direction'] = strtolower($sectionDirection); }
+$pageNumbers = range(max(1, $sectionsPage - 2), min($sectionsTotalPages, $sectionsPage + 2));
+?>
+<div class="sections-pagination"><span aria-live="polite">Showing <?= $firstSectionRecord ?>–<?= $lastSectionRecord ?> of <?= $totalSections ?> sections</span><nav class="sections-page-buttons" aria-label="Course section pages">
+  <?php $paginationQuery['page'] = max(1, $sectionsPage - 1); ?><a href="sections.php?<?= e(http_build_query($paginationQuery)) ?>#sections-panel-list" aria-label="Previous page" <?= $sectionsPage <= 1 ? 'aria-disabled="true" tabindex="-1"' : '' ?>>‹</a>
+  <?php if ($pageNumbers && $pageNumbers[0] > 1): ?><?php $paginationQuery['page'] = 1; ?><a href="sections.php?<?= e(http_build_query($paginationQuery)) ?>#sections-panel-list">1</a><?php if ($pageNumbers[0] > 2): ?><span aria-hidden="true">…</span><?php endif; ?><?php endif; ?>
+  <?php foreach ($pageNumbers as $pageNumber): $paginationQuery['page'] = $pageNumber; ?><a href="sections.php?<?= e(http_build_query($paginationQuery)) ?>#sections-panel-list" class="<?= $pageNumber === $sectionsPage ? 'current' : '' ?>" <?= $pageNumber === $sectionsPage ? 'aria-current="page"' : '' ?>><?= $pageNumber ?></a><?php endforeach; ?>
+  <?php if ($pageNumbers && end($pageNumbers) < $sectionsTotalPages): ?><?php if (end($pageNumbers) < $sectionsTotalPages - 1): ?><span aria-hidden="true">…</span><?php endif; ?><?php $paginationQuery['page'] = $sectionsTotalPages; ?><a href="sections.php?<?= e(http_build_query($paginationQuery)) ?>#sections-panel-list"><?= $sectionsTotalPages ?></a><?php endif; ?>
+  <?php $paginationQuery['page'] = min($sectionsTotalPages, $sectionsPage + 1); ?><a href="sections.php?<?= e(http_build_query($paginationQuery)) ?>#sections-panel-list" aria-label="Next page" <?= $sectionsPage >= $sectionsTotalPages ? 'aria-disabled="true" tabindex="-1"' : '' ?>>›</a>
+</nav></div>
 
 
 <?php if ($isFullAccess): ?>
@@ -101,7 +120,7 @@ declare(strict_types=1);
 .ashford-edit-dialog .form-grid{gap:14px}
 @media(max-width:650px){.ashford-edit-dialog .meeting-schedule-card{grid-template-columns:1fr}.ashford-edit-dialog .room-assignment-row,.ashford-edit-dialog .meeting-preview-row,.ashford-edit-dialog .enrollment-panel .enrollment-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-    <?php foreach ($sections as $section): ?>
+    <?php foreach ($sections as $section): if ((string) $section['semester_Name'] === 'Fall 2026') continue; ?>
         <dialog class="ashford-section-dialog" id="section-manage-<?= (int) $section['CRN'] ?>" aria-labelledby="section-title-<?= (int) $section['CRN'] ?>">
             <div class="manage-inner">
                 <div class="manage-top">
@@ -167,11 +186,12 @@ declare(strict_types=1);
 </style>
 <?php // ASHFORD_COMPLETE_SECTION_V1
 $ashfordAllSections = $pdo->query('SELECT CRN, course_ID, section_No, faculty_ID, semester_ID, time_Slot_ID, lecture_ID, lab_ID FROM Course_Section WHERE is_Cancelled = 0')->fetchAll(PDO::FETCH_ASSOC);
+$ashfordNumberReservations = $pdo->query('SELECT CRN, course_ID, section_No, semester_ID FROM Course_Section')->fetchAll(PDO::FETCH_ASSOC);
 $ashfordFacultyDepartments = $pdo->query('SELECT fd.faculty_ID, c.course_ID FROM Faculty_Department fd JOIN Course c ON c.dept_ID = fd.dept_ID')->fetchAll(PDO::FETCH_ASSOC);
-$ashfordSlotDays = $pdo->query('SELECT time_Slot_ID, day_ID FROM Time_Slot_Day')->fetchAll(PDO::FETCH_ASSOC);
+$ashfordSlotDays = $pdo->query('SELECT tsd.time_Slot_ID, tsd.day_ID, d.day_Of_Week FROM Time_Slot_Day tsd JOIN Day d ON d.day_ID = tsd.day_ID')->fetchAll(PDO::FETCH_ASSOC);
 $ashfordSlotPeriods = $pdo->query('SELECT tsp.time_Slot_ID, p.start_Time, p.end_Time FROM Time_Slot_Period tsp JOIN Period p ON p.period_ID = tsp.period_ID')->fetchAll(PDO::FETCH_ASSOC);
 ?>
-<?php foreach ($sections as $row):
+<?php foreach ($sections as $row): if ((string) $row['semester_Name'] === 'Fall 2026') continue;
     $editSection = $row;
     $editCRN = (int) $row['CRN'];
     $locked = semester_schedule_locked($pdo, (int) $row['semester_ID']);
@@ -203,10 +223,11 @@ $ashfordSlotPeriods = $pdo->query('SELECT tsp.time_Slot_ID, p.start_Time, p.end_
 <?php endforeach; unset($editSection,$editCRN,$locked,$identityLocked,$fieldIdPrefix,$hasEnrollment); endif; ?>
 <script>
 const ashfordData = <?= json_encode([
-  'sections' => $ashfordAllSections,
-  'departments' => $ashfordFacultyDepartments,
-  'days' => $ashfordSlotDays,
-  'periods' => $ashfordSlotPeriods,
+  'sections' => $ashfordAllSections ?? [],
+  'numberReservations' => $ashfordNumberReservations ?? [],
+  'departments' => $ashfordFacultyDepartments ?? [],
+  'days' => $ashfordSlotDays ?? [],
+  'periods' => $ashfordSlotPeriods ?? [],
   'facultyWorkloads' => $facultyWorkloadLabels,
   'courseCredits' => array_column($courses, 'course_Credits', 'course_ID'),
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -239,10 +260,14 @@ window.ashfordFacultyWorkloadData = {
 })();
 (function(){
   const sections=ashfordData.sections;
+  const reservations=ashfordData.numberReservations||sections;
   const membership=new Set(ashfordData.departments.map(x=>String(x.faculty_ID)+'|'+String(x.course_ID)));
   const days={};const periods={};
   ashfordData.days.forEach(x=>(days[x.time_Slot_ID]??=new Set()).add(String(x.day_ID)));
   ashfordData.periods.forEach(x=>(periods[x.time_Slot_ID]??=[]).push(x));
+  function duration(slotID){const periodsForSlot=periods[slotID]||[];if(!periodsForSlot.length)return 0;const mins=value=>{const [h,m]=String(value).split(':').map(Number);return (h||0)*60+(m||0);};return Math.max(...periodsForSlot.map(x=>mins(x.end_Time)))-Math.min(...periodsForSlot.map(x=>mins(x.start_Time)));}
+  function pattern(slotID){const dayNames=ashfordData.days.filter(x=>String(x.time_Slot_ID)===String(slotID)).map(x=>x.day_Of_Week);if(dayNames.includes('Saturday'))return 'sat';if(dayNames.length===1&&dayNames[0]==='Friday')return 'fri';if(dayNames.length===2&&dayNames.includes('Monday')&&dayNames.includes('Wednesday'))return 'mw';if(dayNames.length===2&&dayNames.includes('Tuesday')&&dayNames.includes('Thursday'))return 'tth';return 'other';}
+  function slotValidForCourse(slotID,courseID){const slotPattern=pattern(slotID),credits=Number(ashfordData.courseCredits?.[courseID]||0);if(!['mw','tth','fri'].includes(slotPattern))return false;if(slotPattern==='fri'&&credits===4&&duration(slotID)!==200)return false;if(['mw','tth'].includes(slotPattern)&&credits===4&&duration(slotID)<100)return false;return true;}
   function overlaps(a,b){
     if(!a||!b)return false;
     const da=days[a],db=days[b],pa=periods[a],pb=periods[b];
@@ -270,7 +295,7 @@ window.ashfordFacultyWorkloadData = {
       if(timeEl)timeEl.textContent=time||'Select time slot';
     }
     function updateSeatPreview(){
-      const capacity=Number(room.selectedOptions[0]?.dataset.capacity||0);
+      const roomCapacity=Number(room.selectedOptions[0]?.dataset.capacity||0),capacity=Math.min(10,roomCapacity);
       seats.value=String(Math.max(0,capacity-actual));
     }
     slot.addEventListener('change',updateMeetingPreview);
@@ -286,6 +311,7 @@ window.ashfordFacultyWorkloadData = {
       n.className='field-validation '+kind;n.textContent=message;
     }
     const own=()=>sections.filter(s=>Number(s.CRN)!==crn&&String(s.semester_ID)===semester.value);
+    const otherReservations=()=>reservations.filter(s=>Number(s.CRN)!==crn&&String(s.semester_ID)===semester.value);
     const conflicts=()=>own().filter(s=>overlaps(s.time_Slot_ID,slot.value));
     const facultyEligible=(option)=>{
       if(!option.value)return false;
@@ -293,25 +319,33 @@ window.ashfordFacultyWorkloadData = {
       const assignments=own().filter(s=>String(s.faculty_ID)===option.value);
       return !assignments.some(s=>overlaps(s.time_Slot_ID,slot.value));
     };
+    function refreshSlots(){
+      const previous=slot.value;let count=0;slot.disabled=!course.value||!semester.value;
+      [...slot.options].forEach(option=>{if(!option.value)return;const ok=slotValidForCourse(option.value,course.value);option.hidden=!ok;option.disabled=!ok;if(ok)count++;});
+      if(previous&&slot.selectedOptions[0]?.disabled){slot.value='';faculty.value='';room.value='';}
+      note(slot,count?'Meeting times are filtered to the selected course requirements.':'No valid meeting times are configured for this course.',count?'ok':'bad');
+      updateMeetingPreview();
+    }
     function refreshFaculty(){
-      let count=0;
+      let count=0;faculty.disabled=!course.value||!slot.value;
       [...faculty.options].forEach(o=>{
         if(!o.value)return;
-        const ok=facultyEligible(o);o.hidden=!ok;o.disabled=!ok;if(ok)count++;
+        const ok=!!slot.value&&facultyEligible(o);o.hidden=!ok;o.disabled=!ok;if(ok)count++;
       });
       if(faculty.selectedOptions[0]?.disabled)faculty.value='';
-      note(faculty,count?count+' eligible, available instructor(s).':'No eligible faculty for this course and time.',count?'ok':'bad');
+      note(faculty,!slot.value?'Choose a valid meeting time first.':count?count+' eligible, available instructor(s).':'No eligible faculty for this course and time.',!slot.value?'pending':count?'ok':'bad');
     }
     function refreshRooms(){
-      let count=0;
+      let count=0;type.disabled=!faculty.value;room.disabled=!faculty.value||!slot.value;
       [...room.options].forEach(o=>{
         if(!o.value)return;
-        const ok=o.dataset.roomType===type.value&&!conflicts().some(s=>
+        const ok=!!faculty.value&&!!slot.value&&o.dataset.roomType===type.value&&!conflicts().some(s=>
           String(type.value==='lab'?s.lab_ID:s.lecture_ID)===o.value);
         o.hidden=!ok;o.disabled=!ok;if(ok)count++;
       });
       if(room.selectedOptions[0]?.disabled)room.value='';
-      note(room,count?count+' available '+(type.value==='lab'?'laboratory/laboratories':'lecture room(s)')+'.':'No rooms available for the selected day/time.',count?'ok':'bad');
+      note(room,!faculty.value||!slot.value?'Choose an available instructor and time first.':count?count+' available '+(type.value==='lab'?'laboratory/laboratories':'lecture room(s)')+'.':'No rooms available for the selected day/time.',!faculty.value||!slot.value?'pending':count?'ok':'bad');
+      updateSeatPreview();
     }
     function validate(){
       let ok=true;
@@ -321,13 +355,13 @@ window.ashfordFacultyWorkloadData = {
         if(!valid){note(input,msg,'bad');ok=false;}
       }
       if(!locked){
-        const dup=own().some(s=>String(s.course_ID)===course.value&&Number(s.section_No)===Number(sectionNo.value));
+        const dup=otherReservations().some(s=>String(s.course_ID)===course.value&&Number(s.section_No)===Number(sectionNo.value));
         if(dup){note(sectionNo,'This section number is already used for the course and semester.','bad');ok=false;}
         if(!facultyEligible(faculty.selectedOptions[0]||{})){note(faculty,'Instructor is unavailable or not in the course department.','bad');ok=false;}
         if(!room.value||room.selectedOptions[0]?.disabled){note(room,'Select an available room or laboratory.','bad');ok=false;}
         if(semester.value!==original.semester_id){note(semester,'Changing an existing section semester is not allowed.','bad');ok=false;}
       }
-      const newRoomCapacity=Number(room.selectedOptions[0]?.dataset.capacity||0);
+      const newRoomCapacity=Math.min(10,Number(room.selectedOptions[0]?.dataset.capacity||0));
       const roomChanged=room.value!==originalRoom;
       if(roomChanged&&newRoomCapacity<actual){
         ok=false;
@@ -338,18 +372,20 @@ window.ashfordFacultyWorkloadData = {
     }
     if(locked){
       const warning=document.createElement('div');warning.className='locked-note';
-      warning.textContent='Semester started: schedule fields are locked. Seat availability is calculated from actual enrollment and room capacity.';
+      warning.textContent='Semester started: schedule fields are locked. Seat availability is calculated from actual enrollment and the lower of room capacity or 10 students.';
       form.insertBefore(warning,form.firstElementChild);
       names.forEach(n=>{
         const input=el(n),hidden=document.createElement('input');hidden.type='hidden';hidden.name=n;hidden.value=input.value;
         form.appendChild(hidden);input.disabled=true;
       });
     }else{
-      course.addEventListener('change',()=>{refreshFaculty();validate();});
-      slot.addEventListener('change',()=>{refreshFaculty();refreshRooms();validate();});
+      course.addEventListener('change',()=>{slot.value='';faculty.value='';room.value='';refreshSlots();refreshFaculty();refreshRooms();validate();});
+      semester.addEventListener('change',()=>{faculty.value='';room.value='';refreshSlots();refreshFaculty();refreshRooms();validate();});
+      slot.addEventListener('change',()=>{faculty.value='';room.value='';updateMeetingPreview();refreshFaculty();refreshRooms();validate();});
+      faculty.addEventListener('change',()=>{room.value='';refreshRooms();validate();});
       type.addEventListener('change',()=>{room.value='';refreshRooms();validate();});
       room.addEventListener('change',()=>{updateSeatPreview();validate();});
-      refreshFaculty();refreshRooms();
+      refreshSlots();refreshFaculty();refreshRooms();
     }
     form.addEventListener('input',validate);
     form.addEventListener('change',validate);

@@ -1,0 +1,6 @@
+Unauthenticated GETs against the isolated QA server:
+admin/actions/academic_courses.php  HTTP 200, PHP Fatal Error (undefined require_write_access)
+admin/actions/sections_create.php   HTTP 200, PHP Fatal Error (undefined require_write_access)
+admin/actions/users_update.php      HTTP 200, PHP Fatal Error (undefined require_write_access)
+No mutations occurred. Response bodies were not saved because they contained absolute filesystem paths.
+The isolated PHP server on port 8006 was stopped after the probe.

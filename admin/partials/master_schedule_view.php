@@ -6,6 +6,7 @@ declare(strict_types=1);
 // and the data file; partials render each section of the dashboard.
 
 require_once __DIR__ . '/master_schedule_header.php';
+demo_schedule_notice((int) ($semester['semester_ID'] ?? 0));
 require_once __DIR__ . '/master_schedule_stats.php';
 require_once __DIR__ . '/master_schedule_filters.php';
 

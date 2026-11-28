@@ -1,0 +1,61 @@
+Case ID,Role,Operation,Fixture Key,State Before,Observed Response,State After,Result,Expected / Notes
+USER-DUP-EMAIL,Full-Access Lock Manager,create,qa-phase2-student@invalid.example,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 1, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",duplicate email message,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 1, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",PASS,duplicate blocked; no row changed
+USER-INVALID-MAJOR,Full-Access Lock Manager,create,qa-phase2-invalid-major@invalid.example,[],create error message,[],PASS,transaction rollback leaves no user/login/role row
+USER-BULK-DEACTIVATE,Full-Access,bulk deactivate,101602,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 1, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",Bulk action 'deactivate' applied to 0 user(s).,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 0, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",PASS,"DB state changed as requested; UI count should report 1, not 0."
+USER-BULK-ACTIVATE,Full-Access,bulk activate,101602,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 0, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",Bulk action 'activate' applied to 0 user(s).,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 1, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",PASS,"DB state changed as requested; UI count should report 1, not 0."
+ACL-READONLY-BULK,Read-Only Admin,bulk deactivate,101602,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 1, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",refused=True,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 1, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",PASS,Valid CSRF; no change to target user.
+USER-BULK-ACTIVATE-VERIFY,Full-Access,bulk activate,101602,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 0, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",Bulk action 'activate' applied to 0 user(s).,"[{""user_ID"": 101602, ""user_Type"": ""Student"", ""is_active"": 1, ""user_Email"": ""qa-phase2-student@invalid.example"", ""no_Of_Tries"": 0, ""lock_var"": 0, ""has_student"": 1, ""has_faculty"": 0, ""has_admin"": 0, ""has_statstaff"": 0}]",FAIL,The account returns active; affected-count message is inaccurate.
+COURSE-CREATE-001,Full-Access Lock Manager,create course,BU4998,[],Course created / warning confirmed,"[{""course_ID"": ""BU4998"", ""dept_ID"": 2, ""dept_Name"": ""Business"", ""course_Name"": ""Business Operations Analytics"", ""course_Credits"": 3, ""course_Type"": ""Undergraduate"", ""section_count"": 0, ""prerequisite_count"": 0, ""major_req_count"": 0, ""minor_req_count"": 0}]",PASS,"DB row present; 3 credits, valid dept prefix and description. Similar-title review was confirmed."
+FAC-DEPT-DEFAULT,Full-Access,create faculty,user 200351,Faculty row existed; Faculty_Department count 0,Admin create succeeded; no department membership was created,Faculty role row only,FAIL,New faculty cannot qualify for courses; assignment UI/script is not wired into users page.
+COURSE-EDIT-REVERSIBLE,Full-Access,edit course credits,BU4998,credits=3,save returned 302; changed to 4 then saved back,credits=3,PASS,QA temporary course; removed later.
+COURSE-ADD-PLACEHOLDER,Full-Access,create course with description test,BU4997,course absent,save returned 302; Course row stored description test,course existed until app delete,FAIL,Removed through Delete Course action.
+COURSE-EDIT-PLACEHOLDER,Full-Access,edit course description to test,BU4998,description original; credits=3,explicit placeholder error; no change,description original; credits=3,PASS,
+COURSE-DUP-NAME,Full-Access,create duplicate name,BU4997,course absent; BU1001 title exists,duplicate department/level name error,course absent,PASS,
+COURSE-DELETE-SAFE,Full-Access,delete unreferenced course,BU4997,course row present; no references,app delete redirect success,course absent,PASS,
+COURSE-DELETE-BLOCKED,Full-Access,delete referenced course,BU1001,course present; sections/history/requirements present,blocked; exact relationship counts displayed,course remained,PASS,No academic records removed.
+DEPT-INVALID-CONTACT,Full-Access,save malformed email/phone,department 2,business@ashford.edu; 516-555-0102,update accepted not-an-email / x,bad values persisted transiently,FAIL,Restored original values through app immediately.
+MAJOR-REQ-ADD-ALNUM,Full-Access,add requirement,major 999999 / BU4998,Major and course exist; no requirement,"error: choose a program, course and grade; no row",no requirement row,FAIL,post_int(course_id) used on VARCHAR Course ID.
+MAJOR-REQ-REMOVE-ALNUM,Full-Access,remove requirement,major 999999 / BU4998,QA requirement row inserted for controlled test,redirected success despite no deletion,fixture row remained,FAIL,Fixture was removed directly in QA cleanup.
+PREREQ-SELF,Full-Access,add prerequisite,BU4998|BU4998,pair absent,self-reference error,pair absent,PASS,
+PREREQ-ADD,Full-Access,add prerequisite,BU4998|BU1001,pair absent,redirect success,pair present,PASS,
+PREREQ-DUP,Full-Access,add duplicate prerequisite,BU4998|BU1001,pair present once,duplicate error,pair present once,PASS,
+PREREQ-REMOVE,Full-Access,remove prerequisite,BU4998|BU1001,pair present once,redirect success,pair absent,PASS,
+PREREQ-CROSS-DEPT,Full-Access,add prerequisite,BU4998|CS1001,pair absent,requires Approved curriculum rule,pair absent,PASS,
+PREREQ-SEQUENCE,Full-Access,add prerequisite,BU1001|BU1003,pair absent,same-or-later sequence error,pair absent,PASS,
+PREREQ-CYCLE,Full-Access,add reverse dependency,BU1001|BU4998,BU4998→BU1001 existed,circular dependency error,reverse pair absent; original then removed,PASS,
+PREREQ-GRADE,Full-Access,add prerequisite with grade Z,BU4998|BU1001,pair absent,invalid minimum grade error,pair absent,PASS,
+SECTION-CREATE-MW,Full-Access,create section,CRN141065,BU4998 section1 absent; Spring27; slot1; faculty200070; room1101,redirect success,"CRN141065 created, 10 seats",PASS,Removed during cleanup.
+SECTION-DUP-NO,Full-Access,create duplicate section number,BU4998 section1 Spring27,CRN141065 exists,duplicate section number error,single row only,PASS,
+SECTION-FALL-LOCK,Full-Access,create section in Fall2026,BU4998 section2,no matching row,Fall2026 locked error,no new row,PASS,
+SECTION-SATURDAY,Full-Access,create Saturday section,BU4998 section2,no matching row,invalid required field/day pattern error,no new row,PASS,
+SECTION-DEPT-MISMATCH,Full-Access,create section with unassigned faculty,BU4998 / faculty200351,no row,department eligibility error,no row,PASS,
+SECTION-INSTRUCTOR-OVERLAP,Full-Access,assign same faculty/time twice,BU4998 section2 / faculty200070 slot1,CRN141065 active at slot1 during test,faculty overlap error,no new row,PASS,
+SECTION-ROOM-OVERLAP,Full-Access,assign occupied room/time twice,BU4998 section2 / room1101 slot1,CRN141065 active at room1101 slot1 during test,room overlap error,no new row,PASS,
+SECTION-FRIDAY-SHORT,Full-Access,create 4-credit Friday section,BU1002 slot17 100min,section6 absent,200-minute Friday validation error,no row,PASS,
+SECTION-FRIDAY-200,Full-Access,create 4-credit Friday section,BU1002 section6 slot33,section6 absent; eligible instructor and room,redirect success,"CRN141066, capacity10",PASS,
+SECTION-CRN,Full-Access,create distinct CRNs,141065/141066/141067,IDs unused,each generated uniquely,three unique CRN primary keys,PASS,
+SECTION-CANCEL-NO-REASON,Full-Access,cancel section,CRN141065,active,reason-required error,active,PASS,
+SECTION-CANCEL,Full-Access,cancel section,CRN141065,"active, zero enrollment",success; Section_Cancellation inserted,is_Cancelled=1; cancellation row present,PASS,
+MASTER-CREATE,Full-Access,create master schedule,Spring2027,no Master_Schedule row,success,Draft v1,PASS,
+MASTER-PUBLISH-BLOCK,Full-Access,publish schedule,Spring2027 v1,Draft v1; 4 validation issues,publish blocked,Draft v1 unchanged,PASS,
+MASTER-UPDATE,Full-Access,update section schedule,CRN141065 version1,Draft v1; section seat10,success; version incremented,Draft v2; section still seat10,PASS,
+MASTER-STALE,Full-Access,stale section update,CRN141065 posted version1,stored version2,stale version error,v2 and section unchanged,PASS,
+SECTION-MASTER-SYNC,Full-Access,create when Master Schedule exists,BU4998 section2,Master Schedule v3; no section2,success,CRN141067; schedule v4; CRN searchable,PASS,
+SEMESTER-REVERSED-WINDOW,Full-Access,save reversed registration dates,Spring2027 start/end,original windows null,update accepted,"inverted dates transiently stored, then restored",FAIL,
+REG-ADD,Student,register,CRN141065,"no enrollment, 10 seats, window open",success,"enrollment1, seats9",PASS,
+REG-DUP,Student,register twice,CRN141065,"already enrolled, seats9",already registered error,"one enrollment, seats9",PASS,
+REG-DROP,Student,drop course,CRN141065,"enrollment1, seats9",success,"enrollment0, seats10",PASS,
+REG-HOLD,Student,register while held,CRN141065,"temporary hold present, no enrollment",registration blocked: hold,no enrollment; hold removed,PASS,
+REG-PREREQ,Student,register without prerequisite history,CRN141065,temporary prerequisite unsatisfied,registration blocked: prerequisite requirements,no enrollment; prerequisite removed,PASS,
+REG-EXPIRED,Student,register after end date,CRN141066,registration end past,deadline-passed error,no enrollment; dates restored,PASS,
+REG-LAST-SEAT,Two Student sessions,parallel registration requests,CRN141065 seats1,"two students, one seat","one succeeded, one no-seats",one enrollment; seats0,PASS,Single-worker PHP runtime; not a true multi-worker race.
+REG-CANCELLED,Student,register cancelled section,CRN141065,"cancelled, no enrollment",registration blocked: section cancelled,no enrollment,PASS,
+ADVISOR-ASSIGN,Full-Access,assign advisor,student101602/faculty200070,pair absent,success,pair present,PASS,
+ADVISOR-ADD-SECOND,Full-Access,assign second advisor,student101602/faculty200071,one advisor present,success,two advisors present,PASS,
+ADVISOR-REMOVE,Full-Access,remove one advisor,student101602/faculty200070,two advisors present,success,only 200071 remains,PASS,
+ADVISOR-LAST-REMOVE,Full-Access,remove last advisor,student101602/faculty200071,last advisor present,last-advisor validation error,row remains,PASS,
+HOLD-ADD-REMOVE,Full-Access,add/remove hold,student101602/hold1,no row,both handlers returned success redirects,row added then removed,PASS,
+HOLD-PAGE-FATAL,Full-Access,GET /admin/holds.php,Hold data query,Student_Hold actual schema has three columns,HTTP 200 PHP fatal unknown column hold_Reason,screen did not render,FAIL,
+EXCEPTION-APPROVE,Full-Access,approve grade exception,student101601/CRN141066,enrollment present; no exception,success,Grade_Exception row present,PASS,
+EXCEPTION-DUP,Full-Access,duplicate exception,student101601/CRN141066,row present,duplicate error,one row,PASS,
+EXCEPTION-REMOVE,Full-Access,remove exception,exception1,row present,success,row absent,PASS,

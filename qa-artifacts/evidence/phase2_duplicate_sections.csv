@@ -1,0 +1,7 @@
+course_ID,course_Name,semester_ID,semester_Name,section_No,CRN,faculty_ID,time_Slot_ID,lecture_ID,lab_ID,is_Cancelled
+BU1001,"Introduction to Business",3,"Fall 2022",1,30001,200262,1,,,0
+BU1001,"Introduction to Business",3,"Fall 2022",1,30005,200266,5,,,0
+ED2009,"Learning and Motivation",3,"Fall 2022",1,30011,200296,11,,,0
+ED2009,"Learning and Motivation",3,"Fall 2022",1,30015,200300,15,,,0
+HS3010,"Human Development Across the Lifespan",3,"Fall 2022",1,30020,200348,4,,,0
+HS3010,"Human Development Across the Lifespan",3,"Fall 2022",1,30024,200151,8,,,0

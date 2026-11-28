@@ -9,7 +9,7 @@ declare(strict_types=1);
 <section class="card">
 	<h2>Courses</h2>
 	<div class="table-wrap">
-		<table>
+		<table data-academic-sort-default="0">
 			<tr><th>ID</th><th>Course</th><th>Department</th><th>Credits</th><th>Level</th><th>Actions</th></tr>
 			<?php foreach ($courses as $course): ?>
 				<tr>
@@ -20,7 +20,7 @@ declare(strict_types=1);
 					<td><?= e($course['course_Type']) ?></td>
 					<td>
 						<?php if ($isFullAccess): ?>
-							<a class="btn small" href="academic.php?edit_course=<?= e($course['course_ID']) ?>">Edit</a>
+							<a class="btn small" href="academic.php?edit_course=<?= rawurlencode((string) $course['course_ID']) ?>">Edit</a>
 						<?php endif; ?>
 					</td>
 				</tr>
@@ -33,12 +33,12 @@ declare(strict_types=1);
 <section class="card">
 	<h2>Prerequisites</h2>
 	<div class="table-wrap">
-		<table>
+		<table data-academic-sort-default="0,1">
 			<tr><th>Course</th><th>Requires</th><th>Minimum grade</th><th>Actions</th></tr>
 			<?php foreach ($prerequisites as $prerequisite): ?>
 				<tr>
-					<td><?= e($prerequisite['course_ID']) ?> - <?= e($prerequisite['course_Name']) ?></td>
-					<td><?= e($prerequisite['prerequisite_course_ID']) ?> - <?= e($prerequisite['prereq_Name']) ?></td>
+					<td data-sort-value="<?= e($prerequisite['course_ID']) ?>"><?= e($prerequisite['course_ID']) ?> - <?= e($prerequisite['course_Name']) ?></td>
+					<td data-sort-value="<?= e($prerequisite['prerequisite_course_ID']) ?>"><?= e($prerequisite['prerequisite_course_ID']) ?> - <?= e($prerequisite['prereq_Name']) ?></td>
 					<td><?= e($prerequisite['min_Grade_Req']) ?></td>
 					<td>
 						<?php if ($isFullAccess): ?>

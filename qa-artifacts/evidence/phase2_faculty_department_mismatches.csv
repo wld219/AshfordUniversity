@@ -1,0 +1,4 @@
+CRN,course_ID,course_Name,semester_Name,course_dept_ID,course_department,faculty_ID,faculty_departments,is_Cancelled
+30005,BU1001,"Introduction to Business","Fall 2022",2,Business,200266,"1:Computer Science | 7:Social Sciences",0
+30015,ED2009,"Learning and Motivation","Fall 2022",8,Education,200300,"5:Engineering | 10:Arts and Media",0
+30020,HS3010,"Human Development Across the Lifespan","Fall 2022",9,"Health Sciences",200348,"2:Business | 6:English",0

@@ -8,9 +8,13 @@ $departments = all_rows(
 	$pdo,
 	"SELECT d.*, CONCAT(u.first_Name, ' ', u.last_Name) AS chair_Name
 	FROM Department d
-	JOIN User u ON u.user_ID = d.chair_ID
-	ORDER BY d.dept_Name"
+	LEFT JOIN User u ON u.user_ID = d.chair_ID
+	ORDER BY d.dept_ID ASC"
 );
+
+require_once __DIR__ . '/academic_course_helpers.php';
+require_once __DIR__ . '/academic_prerequisite_helpers.php';
+$departmentPrefixes = academic_department_prefixes($pdo);
 
 $facultyChairs = all_rows(
 	$pdo,
@@ -25,9 +29,15 @@ $courses = all_rows(
 	"SELECT c.*, d.dept_Name
 	FROM Course c
 	JOIN Department d ON d.dept_ID = c.dept_ID
-	ORDER BY d.dept_Name, c.course_ID
-	LIMIT 200"
+	ORDER BY c.course_ID ASC"
 );
+
+$academicCounts = [
+	'departments' => (int) one($pdo, 'SELECT COUNT(*) AS total FROM Department')['total'],
+	'courses' => (int) one($pdo, 'SELECT COUNT(*) AS total FROM Course')['total'],
+	'majors' => (int) one($pdo, 'SELECT COUNT(*) AS total FROM Major')['total'],
+	'minors' => (int) one($pdo, 'SELECT COUNT(*) AS total FROM Minor')['total'],
+];
 
 $prerequisites = all_rows(
 	$pdo,
@@ -36,44 +46,58 @@ $prerequisites = all_rows(
 	FROM Course_Prerequisite cp
 	JOIN Course c1 ON c1.course_ID = cp.course_ID
 	JOIN Course c2 ON c2.course_ID = cp.prerequisite_course_ID
-	ORDER BY cp.course_ID
-	LIMIT 200"
-);
-
-$majors = all_rows(
-	$pdo,
-	"SELECT m.*, d.dept_Name,
-		(SELECT COUNT(*) FROM Major_Requirement mr WHERE mr.major_ID = m.major_ID) AS requirement_Count
-	FROM Major m
-	JOIN Department d ON d.dept_ID = m.dept_ID
-	ORDER BY m.major_Name"
-);
-
-$minors = all_rows(
-	$pdo,
-	"SELECT mn.*, d.dept_Name,
-		(SELECT COUNT(*) FROM Minor_Requirement mr WHERE mr.minor_ID = mn.minor_ID) AS requirement_Count
-	FROM Minor mn
-	JOIN Department d ON d.dept_ID = mn.dept_ID
-	ORDER BY mn.minor_Name"
+	ORDER BY cp.course_ID ASC, cp.prerequisite_course_ID ASC"
 );
 
 $courseOptions = all_rows(
 	$pdo,
-	"SELECT c.course_ID, c.course_Name, d.dept_Name
+	"SELECT c.course_ID, c.course_Name, c.course_Type, c.dept_ID, d.dept_Name
 	FROM Course c
 	JOIN Department d ON d.dept_ID = c.dept_ID
 	ORDER BY d.dept_Name, c.course_ID"
 );
 
-$editCourseID = get_int('edit_course');
+$selectedPrereqCourseID = get_str('course_id', 10);
+if ($selectedPrereqCourseID === '' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+	$selectedPrereqCourseID = post_str('return_course_id', 10);
+}
+if ($selectedPrereqCourseID !== '' && !in_array($selectedPrereqCourseID, array_column($courseOptions, 'course_ID'), true)) {
+	$selectedPrereqCourseID = '';
+}
+if ($selectedPrereqCourseID === '' && $courseOptions) {
+	$selectedPrereqCourseID = (string) ($prerequisites[0]['course_ID'] ?? $courseOptions[0]['course_ID']);
+}
+$selectedPrereqCourse = $selectedPrereqCourseID !== ''
+	? one($pdo, 'SELECT course_ID, course_Name, course_Type FROM Course WHERE course_ID = ?', [$selectedPrereqCourseID])
+	: null;
+$selectedPrerequisites = $selectedPrereqCourseID !== ''
+	? all_rows($pdo, "SELECT cp.course_ID, cp.prerequisite_course_ID, cp.min_Grade_Req,
+		c.course_Name, p.course_Name AS prereq_Name
+		FROM Course_Prerequisite cp
+		JOIN Course c ON c.course_ID = cp.course_ID
+		JOIN Course p ON p.course_ID = cp.prerequisite_course_ID
+		WHERE cp.course_ID = ?
+		ORDER BY cp.course_ID ASC, cp.prerequisite_course_ID ASC", [$selectedPrereqCourseID])
+	: [];
+$prerequisiteContext = academic_prerequisite_context($pdo);
+$prerequisiteCandidates = $selectedPrereqCourseID !== ''
+	? academic_prerequisite_candidates($prerequisiteContext, $selectedPrereqCourseID)
+	: [];
+
+$editCourseID = get_str('edit_course', 10);
 
 $editCourse = null;
 
-if ($editCourseID !== null) {
+if ($editCourseID !== '') {
 	$editCourse = one(
 		$pdo,
 		'SELECT * FROM Course WHERE course_ID = ?',
 		[$editCourseID]
 	);
 }
+
+$editRelationshipCounts = $editCourse !== null
+	? academic_course_relationship_counts($pdo, (string) $editCourse['course_ID'])
+	: [];
+
+require_once __DIR__ . '/academic_program_data.php';

@@ -23,7 +23,7 @@ $expectedVersion = post_int('version');
 if ($semesterID > 0) {
 	$semesterDates = one(
 		$pdo,
-		'SELECT semester_Start FROM Semester WHERE semester_ID = ?',
+		'SELECT semester_Start, semester_Name FROM Semester WHERE semester_ID = ?',
 		[$semesterID]
 	);
 	if (!$semesterDates || $semesterDates['semester_Start'] === null) {
@@ -31,6 +31,13 @@ if ($semesterID > 0) {
 			url('admin/master-schedule.php') . '?semester=' . $semesterID,
 			'error',
 			'No schedule changes were saved because this semester has no verified start date.'
+		);
+	}
+	if ($action === 'reopen' && (string) $semesterDates['semester_Name'] === 'Fall 2026') {
+		redirect_with_flash(
+			url('admin/master-schedule.php') . '?semester=' . $semesterID,
+			'error',
+			'Fall 2026 is locked for schedule editing.'
 		);
 	}
 }

@@ -2,16 +2,8 @@
 
 declare(strict_types=1);
 
-// Create a section.
-//
-// Read-only users (StatStaff) are blocked from all write operations.
 require_write_access();
-
-// Enforces department eligibility and overlapping meeting conflicts.
-// Workload is calculated from distinct active CRNs by semester; the 12-credit
-// classification is a planning target, not an employment-based section cap.
-//
-// Uses $pdo, $adminID, $error from the entry point.
+require_once __DIR__ . '/../sections_helpers.php';
 
 $courseID = trim(post_str('course_id', 10));
 $facultyID = post_int('faculty_id') ?? 0;
@@ -19,156 +11,74 @@ $timeSlotID = post_int('time_slot_id') ?? 0;
 $semesterID = post_int('semester_id') ?? 0;
 $sectionNo = post_int('section_no') ?? 0;
 $roomType = post_str('room_type', 10);
-$roomID = post_int('room_id');
+$roomID = post_int('room_id') ?? 0;
 
-if (
-	$courseID === '' || $facultyID <= 0 || $timeSlotID <= 0 ||
-	$semesterID <= 0 || $sectionNo <= 0
-) {
+if ($courseID === '' || $facultyID <= 0 || $timeSlotID <= 0 || $semesterID <= 0 || $sectionNo <= 0 || $roomID <= 0) {
 	$error = 'Please complete every section field.';
 	return;
 }
 
-if (!one($pdo, 'SELECT course_ID FROM Course WHERE course_ID = ?', [$courseID])) {
-    $error = 'Please select a valid course.';
-    return;
-}
-if (!one($pdo, "SELECT semester_ID FROM Semester WHERE semester_ID = ? AND semester_Name IN ('Fall 2026', 'Spring 2027')", [$semesterID])) {
-    $error = 'Please select Fall 2026 or Spring 2027.';
-    return;
-}
-if (one($pdo, 'SELECT CRN FROM Course_Section WHERE course_ID = ? AND semester_ID = ? AND section_No = ? LIMIT 1', [$courseID, $semesterID, $sectionNo])) {
-    $error = 'This course already has that section number in the selected semester.';
-    return;
-}
-if (!in_array($roomType, ['lecture', 'lab'], true) || $roomID === null || $roomID <= 0) {
-    $error = 'Please select a valid classroom or laboratory.';
-    return;
-}
-$roomTable = $roomType === 'lecture' ? 'Lecture' : 'Lab';
-$roomColumn = $roomType === 'lecture' ? 'lecture_ID' : 'lab_ID';
-$roomCapacityColumn = $roomType === 'lecture' ? 'avail_Seats' : 'no_Of_Workstations';
-$room = one($pdo, "SELECT {$roomCapacityColumn} AS capacity FROM {$roomTable} WHERE {$roomColumn} = ?", [$roomID]);
-if (!$room) {
-    $error = 'The selected room was not found.';
-    return;
-}
-if (one($pdo, "SELECT cs.CRN FROM Course_Section cs
-    JOIN Time_Slot_Day ed ON ed.time_Slot_ID = cs.time_Slot_ID
-    JOIN Time_Slot_Day nd ON nd.time_Slot_ID = ? AND nd.day_ID = ed.day_ID
-    WHERE cs.semester_ID = ? AND cs.{$roomColumn} = ? AND cs.is_Cancelled = 0
-    AND EXISTS (
-      SELECT 1 FROM Time_Slot_Period ep
-      JOIN Period et ON et.period_ID = ep.period_ID
-      JOIN Time_Slot_Period np ON np.time_Slot_ID = ?
-      JOIN Period nt ON nt.period_ID = np.period_ID
-      WHERE ep.time_Slot_ID = cs.time_Slot_ID
-        AND et.start_Time < nt.end_Time AND nt.start_Time < et.end_Time
-    ) LIMIT 1", [$timeSlotID, $semesterID, $roomID, $timeSlotID])) {
-    $error = 'This room is already assigned to another section at that meeting time.';
-    return;
-}
-
-if ($roomType === 'lecture' && $roomID !== null) {
-
-	$lecture = one(
-		$pdo,
-		'SELECT avail_Seats FROM Lecture WHERE lecture_ID = ?',
-		[$roomID]
-	);
-
-	if (!$lecture) {
-		$error = 'The selected lecture room was not found.';
-		return;
-	}
-}
-
-// Check that the selected time slot actually exists.
-if (!one($pdo, 'SELECT time_Slot_ID FROM Time_Slot WHERE time_Slot_ID = ?', [$timeSlotID])) {
-    $error = 'Please select a valid meeting day and time.';
-    return;
-}
-
-$scheduleRuleErrors = validate_friday_saturday_schedule_rule(
-    $pdo,
-    $courseID,
-    $timeSlotID,
-    $semesterID
-);
-if ($scheduleRuleErrors) {
-    $error = implode(' ', $scheduleRuleErrors);
-    return;
-}
-
-// Faculty cannot be double-booked in the same semester and time slot.
-if (one($pdo, 'SELECT CRN FROM Course_Section WHERE semester_ID = ? AND time_Slot_ID = ? AND faculty_ID = ? AND is_Cancelled = 0 LIMIT 1', [$semesterID, $timeSlotID, $facultyID])) {
-    $error = 'This instructor is already assigned to another section at that meeting time.';
-    return;
-}
-
-// Faculty workload and department rules
-[$canTeach, $teachMessage] = faculty_can_teach_section(
-    $pdo,
-    $facultyID,
-    $timeSlotID,
-    null,
-	$semesterID,
-	$courseID
-);
-
-if (!$canTeach) {
-	$error = $teachMessage;
+$allowedSemester = one($pdo, "SELECT semester_ID, semester_Name FROM Semester WHERE semester_ID = ? AND semester_Name = 'Spring 2027'", [$semesterID]);
+if (!$allowedSemester) {
+	$error = 'New course sections can only be created for Spring 2027.';
 	return;
 }
 
-if (!faculty_teaches_department($pdo, $facultyID, $courseID)) {
-	$error = 'Faculty may only be assigned to sections in their departments.';
+// One short advisory lock serializes section-number checks and CRN allocation
+// across concurrent Create/Edit submissions without changing the schema.
+$lockName = 'ashford_section_form_write';
+$lock = one($pdo, 'SELECT GET_LOCK(?, 5) AS acquired', [$lockName]);
+if ((int) ($lock['acquired'] ?? 0) !== 1) {
+	$error = 'Section scheduling is busy. Please try again.';
 	return;
 }
-
-$lectureID = ($roomType === 'lecture') ? $roomID : null;
-$labID = ($roomType === 'lab') ? $roomID : null;
-
-// Next CRN (sections use the 10000+ range)
-$nextCRN = ((int) (one(
-	$pdo,
-	'SELECT COALESCE(MAX(CRN), 10000) AS max_crn FROM Course_Section'
-)['max_crn'] ?? 10000)) + 1;
 
 try {
+	$pdo->beginTransaction();
+	$assignment = [
+		'course_ID' => $courseID,
+		'semester_ID' => $semesterID,
+		'section_No' => $sectionNo,
+		'faculty_ID' => $facultyID,
+		'time_Slot_ID' => $timeSlotID,
+		'room_type' => $roomType,
+		'room_ID' => $roomID,
+	];
+	// A new section has zero actual Enrollment rows. Keep that factual count at
+	// zero; do not treat it as meeting any five-student threshold. The current
+	// Course_Section schema has no stored minimum-enrollment field.
+	$validation = validate_section_form_assignment($pdo, $assignment, null, 0);
+	if (!$validation['ok']) {
+		$pdo->rollBack();
+		$error = implode(' ', $validation['errors']);
+		return;
+	}
 
+	$nextCRN = (int) (one($pdo, 'SELECT COALESCE(MAX(CRN), 10000) AS max_crn FROM Course_Section')['max_crn'] ?? 10000) + 1;
+	$lectureID = $roomType === 'lecture' ? $roomID : null;
+	$labID = $roomType === 'lab' ? $roomID : null;
 	$pdo->prepare(
 		'INSERT INTO Course_Section
 			(CRN, course_ID, section_No, faculty_ID, time_Slot_ID,
 			lecture_ID, lab_ID, semester_ID, available_Seats, is_Cancelled)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
 	)->execute([
-		$nextCRN,
-		$courseID,
-		$sectionNo,
-		$facultyID,
-		$timeSlotID,
-		$lectureID,
-		$labID,
-		$semesterID,
-		(int) $room['capacity']
+		$nextCRN, $courseID, $sectionNo, $facultyID, $timeSlotID,
+		$lectureID, $labID, $semesterID, $validation['remaining_seats'],
 	]);
-
 	audit_log($pdo, 'Create', 'Course_Section', (string) $nextCRN, 'Section created');
-
-	if (master_schedule_get($pdo, $semesterID) !== null) {
-		master_schedule_touch($pdo, $semesterID, $adminID);
-	}
-
+	if (master_schedule_get($pdo, $semesterID) !== null) master_schedule_touch($pdo, $semesterID, $adminID);
+	$pdo->commit();
 	redirect_with_flash(
-		url('admin/sections.php'),
+		url('admin/sections.php?' . http_build_query(['semester' => $semesterID, 'search' => (string) $nextCRN]) . '#sections-panel-list'),
 		'success',
 		"Section {$nextCRN} created."
 	);
-
 } catch (Throwable $e) {
-
+	if ($pdo->inTransaction()) $pdo->rollBack();
 	error_log('Section creation failed: ' . $e->getMessage());
-
 	$error = 'The section could not be created.';
+} finally {
+	one($pdo, 'SELECT RELEASE_LOCK(?) AS released', [$lockName]);
 }
+

@@ -39,17 +39,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/master_schedule_data.php';
 
 page_start(
-	'Ashford University - Master Schedule',
+	'Master Schedule',
 	'Admin',
 	'master-schedule.php'
 );
 ?>
 <link rel="stylesheet" href="../assets/css/admin-faculty-workload-preview.css">
+<link rel="stylesheet" href="../assets/css/admin-master-schedule-page.css?v=20261128-4">
 <?php
 
 flash();
 require_once __DIR__ . '/../includes/demo_schedule_notice.php';
-demo_schedule_notice((int) ($semester['semester_ID'] ?? 0));
 
 // View partials (same variable scope)
 require_once __DIR__ . '/partials/master_schedule_view.php';
@@ -222,6 +222,48 @@ document.addEventListener('DOMContentLoaded', function () {
   close.addEventListener('click', function () { dialog.close(); });
   dialog.addEventListener('close', function () { if (activeRequest) activeRequest.abort(); });
 })();
+</script>
+<span id="ms-copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
+<script>
+document.addEventListener('click', async function (event) {
+    const button = event.target.closest('[data-copy-crn]');
+    if (!button) return;
+    const value = button.getAttribute('data-copy-crn') || '';
+    const status = document.getElementById('ms-copy-status');
+    try {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(value);
+                copied = true;
+            } catch (clipboardError) {
+                copied = false;
+            }
+        }
+        if (!copied) {
+            const field = document.createElement('textarea');
+            field.value = value;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.body.appendChild(field);
+            field.focus();
+            field.select();
+            copied = document.execCommand('copy');
+            field.remove();
+        }
+        if (!copied) throw new Error('Clipboard copy failed');
+        button.title = 'Copied';
+        button.setAttribute('aria-label', 'CRN ' + value + ' copied');
+        if (status) status.textContent = 'CRN ' + value + ' copied.';
+        window.setTimeout(function () {
+            button.title = 'Copy CRN';
+            button.setAttribute('aria-label', 'Copy CRN ' + value);
+        }, 1400);
+    } catch (error) {
+        if (status) status.textContent = 'Could not copy CRN ' + value + '.';
+    }
+});
 </script>
 <?php
 page_end();

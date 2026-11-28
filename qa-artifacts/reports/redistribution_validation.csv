@@ -1,0 +1,24 @@
+check,result,details
+Source backup,PASS,Compressed source database dump made before QA restore; gzip validated and SHA-256 recorded outside repository.
+QA clone baseline,PASS,All 76 of 76 base table row counts matched the source before redistribution.
+Current source counts,PASS,"Fall 2026 1,136 active / 1 canceled; Spring 2027 198 active / 3 canceled; all semesters 3,877 active / 5 canceled."
+Candidate academic dependencies,PASS,"469 selected sections have zero Enrollment, grade, attendance, history, waitlist, exception, cancellation, demo or archive references."
+Department/level candidate pool,LIMITATION,"824 no-reference, duplicate-free, conflict-free sections remained eligible; all after-filter candidates were Undergraduate."
+CRN integrity,PASS,469 CRNs preserved; primary key collision count 0.
+Course/section number uniqueness,PASS,"No target Spring 2027 duplicate (course_ID, section_No) keys before or after."
+Instructor scheduling,PASS,No overlapping instructor assignments introduced; pre/post focus schedule conflict scans returned 0.
+Room scheduling,PASS,No overlapping room assignments introduced; pre/post focus schedule conflict scans returned 0.
+Instructor eligibility,PASS,All selected faculty accounts active and mapped to each course department.
+Room capacity,PASS,All selected sections retain available_Seats no greater than assigned room capacity.
+Academic fields and links,PASS,Only Course_Section.semester_ID changed for selected CRNs; course IDs/credits/prerequisites and all relationships remained unchanged.
+Fall 2026 lock,PASS - CODE INSPECTION,Existing create/update/cancel handlers still explicitly reject Fall 2026 writes; no lock setting or handler was changed. No HTTP lock POST test was run for this database-only simulation.
+Dashboard semester counts,PASS,Dashboard query filters the validated selected semester; both the QA simulation and original database now return Fall 2026 667 active / 1 canceled and Spring 2027 667 active / 3 canceled.
+Enrollment and workload scope,PASS,Student registrations and faculty assignments were not changed; FT/PT logic was not modified or evaluated.
+Original database writes,PASS - APPROVED TRANSFER APPLIED,Approved 469-row Course_Section.semester_ID update committed in one source-database transaction after revalidation.
+Schema,PASS,No database schema changes; section redistribution was a QA-only update to existing semester_ID values.
+Master Schedule version state,REVIEW,No Master_Schedule row exists for either focus term before or after the transfer. Dynamic Master Schedule table still loads 667 Course_Section rows per term; version/publish state remains unavailable until a separate schedule row is created.
+Approved original transaction,PASS,469 of 469 approved CRNs revalidated and updated in a single transaction; all 501 in-transaction checks passed before commit.
+Original dashboard selected-term counts,PASS,Fall 2026: 667 active / 1 canceled; Spring 2027: 667 active / 3 canceled.
+Master Schedule dynamic section counts,PASS WITH EXISTING ISSUES,"validate_semester_schedule() returned 667 rows for each focus term. Fall: 667 scheduled, 0 issues. Spring: 665 scheduled, 2 unscheduled, 4 existing over-capacity/10-seat-limit issues on CRNs 20012 and 20069; faculty and room conflict counts 0."
+Original 76-table row counts,PASS,All 76 base tables retain their pre-transaction row counts; only semester_ID values changed on the 469 existing Course_Section records.
+Master Schedule record investigation,REVIEW - RECORD ABSENT,"Master_Schedule has zero rows overall and Audit_Log has zero Master_Schedule events; cause of absence unknown. Dynamic section list works, version state does not."

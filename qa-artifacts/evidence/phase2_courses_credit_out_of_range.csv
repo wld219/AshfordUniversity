@@ -1,0 +1,5 @@
+course_ID,course_Name,dept_ID,dept_Name,course_Credits,course_Type
+CP3400,"Analytical Chemistry",14,"Chemistry & Physics",5,Undergraduate
+CP4800,"Advanced Chemical Methods",14,"Chemistry & Physics",5,Undergraduate
+CS2510,"/CS2511 Computer Programming I&II",13,"Biological Sciences",8,Undergraduate
+ML1000,"Basic French I and ML 1010 Basic French II",21,"Modern Languages",8,Undergraduate

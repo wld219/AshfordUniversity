@@ -42,14 +42,18 @@ function nav_items(string $role): array
             ];
 
         case 'Admin':
-            // Compact Admin navigation. Existing pages and routes remain available.
+            // Grouped Admin destinations. Existing route targets are retained.
             return [
+                ['__section', 'Overview'],
                 ['Dashboard', 'dashboard.php'],
+                ['__section', 'Academic Administration'],
                 ['User Management', 'users.php'],
+                ['Enrollment Management', 'sections.php'],
                 ['Degree Audit', 'degree-audit.php'],
                 ['Course Management', 'academic.php'],
                 ['Course Sections', 'sections.php'],
                 ['Master Schedule', 'master-schedule.php'],
+                ['__section', 'System Administration'],
                 ['Security & Logs', 'audit.php']
             ];
 
@@ -79,7 +83,18 @@ function page_start(
 	if ($role === 'StatStaff') {
 		$portalName = 'Statistics Staff Portal';
 	} else {
-		$portalName = $role . ' Portal';
+	$portalName = $role . ' Portal';
+	}
+
+	$adminSecurityLevel = '';
+	if ($role === 'Admin' && isset($_SESSION['user_id'], $GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
+		try {
+			$securityStmt = $GLOBALS['pdo']->prepare('SELECT security_Level FROM Admin WHERE user_ID = ?');
+			$securityStmt->execute([(int) $_SESSION['user_id']]);
+			$adminSecurityLevel = (string) ($securityStmt->fetchColumn() ?: 'Read-Only');
+		} catch (Throwable $exception) {
+			$adminSecurityLevel = 'Read-Only';
+		}
 	}
 
     ?>
@@ -121,7 +136,7 @@ function page_start(
 
     </head>
 
-    <body class="<?= $role === 'Student' ? 'student-portal-theme ashford-admin-collapsible' : ($role === 'Faculty' ? 'ashford-admin-collapsible faculty-portal-shell' : ($role === 'Admin' ? 'ashford-admin-collapsible' : '')) ?>">
+    <body class="<?= $role === 'Student' ? 'student-portal-theme ashford-admin-collapsible' : ($role === 'Faculty' ? 'ashford-admin-collapsible faculty-portal-shell' : ($role === 'Admin' ? 'ashford-admin-collapsible admin-portal-shell' : '')) ?>">
 
     <header class="topbar">
 
@@ -182,13 +197,21 @@ function page_start(
         <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m13 9 3 3-3 3"/>
     </svg>
 </button>
-<?php elseif ($role === 'Admin'): ?>
-<button type="button" id="admin-sidebar-toggle" class="admin-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Collapse navigation" title="Toggle navigation">☰</button>
 <?php endif; ?>
 
 
         
         <aside class="sidebar" <?= in_array($role, ['Admin', 'Student', 'Faculty'], true) ? 'id="admin-sidebar"' : '' ?>>
+<?php if ($role === 'Admin'): ?>
+            <div class="admin-sidebar-brand">
+                <a class="admin-sidebar-identity" href="dashboard.php" aria-label="Ashford University Administration Portal">
+                    <span class="admin-sidebar-cap" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 20-10 20 10-20 10L4 17Z"/><path d="M12 22v10c7 6 17 6 24 0V22M42 18v13"/><circle cx="42" cy="34" r="2" fill="currentColor" stroke="none"/></svg></span>
+                    <span class="admin-sidebar-brand-copy"><strong>Ashford University</strong><small>Administration Portal</small></span>
+                </a>
+                <button type="button" id="admin-sidebar-toggle" class="admin-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Collapse navigation" title="Collapse navigation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-12 3 3-3 3"/></svg></button>
+            </div>
+            <nav class="admin-sidebar-nav" aria-label="Admin navigation">
+<?php endif; ?>
 <?php if ($role === 'Student'): ?>
 <button type="button"
         id="admin-sidebar-toggle"
@@ -204,9 +227,9 @@ function page_start(
 
                 <?php
 
-                if ($role === 'Faculty' && ($item[0] ?? '') === '__section'):
+                if (in_array($role, ['Faculty', 'Admin'], true) && ($item[0] ?? '') === '__section'):
                     ?>
-                    <h2 class="faculty-nav-section"><?= e($item[1]) ?></h2>
+                    <h2 class="<?= $role === 'Admin' ? 'admin-nav-section' : 'faculty-nav-section' ?>"><?= e($item[1]) ?></h2>
                     <?php
                     continue;
                 endif;
@@ -214,7 +237,7 @@ function page_start(
                 $label = $item[0];
                 $url = $item[1];
 
-                $isActive = $active === $url;
+                $isActive = $active === $url && !($role === 'Admin' && $label === 'Enrollment Management');
                 if ($role === 'Faculty' && $label === 'Attendance') {
                     $isActive = in_array($active, [
                         'attendance-weekly.php',
@@ -235,16 +258,17 @@ function page_start(
                     class="<?= $class ?>"
                     href="<?= e($url) ?>"
                     title="<?= e($label) ?>"
-                    <?= $role === 'Faculty' && $isActive ? 'aria-current="page"' : '' ?>
+                    <?= in_array($role, ['Faculty', 'Admin'], true) && $isActive ? 'aria-current="page"' : '' ?>
                 >
                     <?php if ($role === 'Admin'): ?>
-                    <?php $icons = ['Dashboard'=>'⌂', 'User Management'=>'♧', 'Course Management'=>'▤', 'Course Sections'=>'▥', 'Master Schedule'=>'▦', 'Security & Logs'=>'◇']; ?>
                     <span class="admin-nav-icon" aria-hidden="true">
                     <?php $paths = [
                         'Dashboard'=>'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
                         'User Management'=>'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+                        'Enrollment Management'=>'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6M9 13h6M9 17h3"/>',
+                        'Degree Audit'=>'<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3.7 2.8 8.3 2.8 12 0v-5M22 9v7"/>',
                         'Course Management'=>'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
-                        'Course Sections'=>'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+                        'Course Sections'=>'<path d="M4 5h16l4 5H0l4-5ZM3 14h18M4 19h16"/>',
                         'Master Schedule'=>'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
                         'Overview'=>'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
                             'Course Registration'=>'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
@@ -328,6 +352,14 @@ $statstaffIcons = [
 
             <?php endforeach; ?>
 
+<?php if ($role === 'Admin'): ?>
+            </nav>
+            <div class="admin-sidebar-account">
+                <span class="admin-sidebar-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>
+                <span class="admin-sidebar-account-copy"><strong><?= e($name) ?></strong><small><?= e($adminSecurityLevel !== '' ? $adminSecurityLevel : 'Read-Only') ?></small></span>
+            </div>
+<?php endif; ?>
+
         </aside>
 
 
@@ -356,15 +388,17 @@ function page_end(): void
         const toggle=document.getElementById('admin-sidebar-toggle');
         const sidebar=document.getElementById('admin-sidebar');
         if(!toggle||!sidebar)return;
-        let collapsed=false;
+        const adminShell=body.classList.contains('admin-portal-shell');
+        const storageKey='ashford-admin-sidebar-collapsed';
+        let collapsed=adminShell ? (localStorage.getItem(storageKey)===null ? matchMedia('(max-width: 760px)').matches : localStorage.getItem(storageKey)==='true') : false;
         function render(){
           body.classList.toggle('admin-sidebar-collapsed',collapsed);
           toggle.setAttribute('aria-expanded',String(!collapsed));
           toggle.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation');
           toggle.title=collapsed?'Expand navigation':'Collapse navigation';
-          sidebar.querySelectorAll('a').forEach(a=>{a.title=collapsed?a.textContent.trim():'';});
+          sidebar.querySelectorAll('a').forEach(a=>{if(a.classList.contains('admin-sidebar-identity'))return;a.title=collapsed?a.textContent.trim():'';});
         }
-        toggle.addEventListener('click',function(){collapsed=!collapsed;render();});
+        toggle.addEventListener('click',function(){collapsed=!collapsed;if(adminShell)localStorage.setItem(storageKey,String(collapsed));render();});
         render();
       })();
     </script>

@@ -22,7 +22,11 @@ function load_env(string $path): void
 // Database information (from .env; never hardcode credentials)
 $host = env_value('DB_HOST', '127.0.0.1') ?? '127.0.0.1';
 $port = env_value('DB_PORT', '3306') ?? '3306';
-$database = env_value('DB_NAME', 'ashford_university') ?? 'ashford_university';
+$database = env_value('DB_NAME', 'ashford_university_demo') ?? 'ashford_university_demo';
+if ($database !== 'ashford_university_demo') {
+	http_response_code(500);
+	exit('Demo application database configuration rejected.');
+}
 $username = env_value('DB_USER', 'root') ?? 'root';
 $password = env_value('DB_PASS', '') ?? '';
 

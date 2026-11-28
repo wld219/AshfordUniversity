@@ -8,6 +8,12 @@ $semesters = all_rows(
 	$pdo,
 	'SELECT semester_ID, semester_Name FROM Semester WHERE semester_Name IN (\'Fall 2026\', \'Spring 2027\') ORDER BY semester_ID ASC'
 );
+$fall2026SemesterID = 0;
+$spring2027SemesterID = 0;
+foreach ($semesters as $semesterOption) {
+	if ($semesterOption['semester_Name'] === 'Fall 2026') $fall2026SemesterID = (int) $semesterOption['semester_ID'];
+	if ($semesterOption['semester_Name'] === 'Spring 2027') $spring2027SemesterID = (int) $semesterOption['semester_ID'];
+}
 
 $departments = all_rows(
 	$pdo,
@@ -28,6 +34,7 @@ $faculty = all_rows(
 			CONCAT(u.first_Name, ' ', u.last_Name) AS name
 	FROM Faculty f
 	JOIN User u ON u.user_ID = f.faculty_ID
+	WHERE u.is_active = 1
 	ORDER BY name"
 );
 

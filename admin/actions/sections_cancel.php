@@ -25,7 +25,7 @@ try {
 
     $section = one(
         $pdo,
-        'SELECT CRN, semester_ID, is_Cancelled FROM Course_Section WHERE CRN = ? FOR UPDATE',
+        'SELECT cs.CRN, cs.semester_ID, cs.is_Cancelled, s.semester_Name FROM Course_Section cs JOIN Semester s ON s.semester_ID = cs.semester_ID WHERE cs.CRN = ? FOR UPDATE',
         [$crn]
     );
 
@@ -34,6 +34,12 @@ try {
         $error = 'Section not found.';
         return;
     }
+
+	if ((string) $section['semester_Name'] === 'Fall 2026') {
+		$pdo->rollBack();
+		$error = 'Fall 2026 is locked. Section scheduling is view-only.';
+		return;
+	}
 
     if ((int) $section['is_Cancelled'] === 1) {
         $pdo->rollBack();

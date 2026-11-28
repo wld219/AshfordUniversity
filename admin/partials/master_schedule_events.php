@@ -17,7 +17,7 @@ declare(strict_types=1);
 	<?php else: ?>
 
 		<div class="table-wrap">
-			<table>
+			<table data-as-ui-ready="1">
 				<tr>
 					<th>When</th>
 					<th>Administrator</th>

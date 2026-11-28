@@ -1,0 +1,7 @@
+database_state,semester,total_records,active,canceled
+Original database (before approved transfer),Fall 2026,1137,1136,1
+Original database (before approved transfer),Spring 2027,201,198,3
+Isolated QA database (after transfer simulation),Fall 2026,668,667,1
+Isolated QA database (after transfer simulation),Spring 2027,670,667,3
+Original database (after approved transfer),Fall 2026,668,667,1
+Original database (after approved transfer),Spring 2027,670,667,3

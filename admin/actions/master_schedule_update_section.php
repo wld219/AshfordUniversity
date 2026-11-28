@@ -35,6 +35,19 @@ if (!$section) {
 
 } else {
 
+	$sectionSemester = one(
+		$pdo,
+		'SELECT semester_Name FROM Semester WHERE semester_ID = ?',
+		[(int) $section['semester_ID']]
+	);
+	if ($sectionSemester && (string) $sectionSemester['semester_Name'] === 'Fall 2026') {
+		redirect_with_flash(
+			url('admin/master-schedule.php') . '?semester=' . (int) $section['semester_ID'],
+			'error',
+			'Fall 2026 is view-only for schedule assignments.'
+		);
+	}
+
 	$schedule = master_schedule_get($pdo, (int) $section['semester_ID']);
 
 	if ($schedule === null) {

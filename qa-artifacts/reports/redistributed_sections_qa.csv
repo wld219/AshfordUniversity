@@ -1,0 +1,470 @@
+CRN,course_ID,course_Name,section_No,dept_ID,dept_Name,course_Type,from_semester,to_semester
+140108,BU3502,Principles of Accounting I,1,11,"Accounting, Taxation & Business Law",Undergraduate,Fall 2026,Spring 2027
+140112,CS1004,Database Systems,5,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140113,CS1004,Database Systems,6,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140114,CS1004,Database Systems,7,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140115,CS1004,Database Systems,8,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140116,CS1004,Database Systems,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140117,CS1004,Database Systems,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140118,CS1004,Database Systems,11,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140119,CS1004,Database Systems,12,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140120,CS1004,Database Systems,13,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140121,CS1004,Database Systems,14,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140122,CS1004,Database Systems,15,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140141,CS4018,Computer Science Capstone,3,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140142,CS4018,Computer Science Capstone,4,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140143,CS4018,Computer Science Capstone,5,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140146,CS4018,Computer Science Capstone,8,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140147,CS4018,Computer Science Capstone,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140148,CS4018,Computer Science Capstone,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140150,CS4018,Computer Science Capstone,12,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140152,CS4018,Computer Science Capstone,14,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140153,CS4018,Computer Science Capstone,15,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140154,CS4018,Computer Science Capstone,16,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140176,CS1005,Computer Networks,5,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140177,CS1005,Computer Networks,6,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140178,CS1005,Computer Networks,7,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140179,CS1005,Computer Networks,8,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140180,CS1005,Computer Networks,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140181,CS1005,Computer Networks,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140182,CS1005,Computer Networks,11,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140183,CS1005,Computer Networks,12,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140184,CS1005,Computer Networks,13,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140185,CS1005,Computer Networks,14,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140186,CS1005,Computer Networks,15,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140199,BU3011,Business Statistics,4,2,Business,Undergraduate,Fall 2026,Spring 2027
+140200,BU3011,Business Statistics,5,2,Business,Undergraduate,Fall 2026,Spring 2027
+140201,BU3011,Business Statistics,6,2,Business,Undergraduate,Fall 2026,Spring 2027
+140202,BU3011,Business Statistics,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+140203,BU3011,Business Statistics,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+140204,BU3011,Business Statistics,9,2,Business,Undergraduate,Fall 2026,Spring 2027
+140205,BU3011,Business Statistics,10,2,Business,Undergraduate,Fall 2026,Spring 2027
+140206,BU3011,Business Statistics,11,2,Business,Undergraduate,Fall 2026,Spring 2027
+140207,BU3011,Business Statistics,12,2,Business,Undergraduate,Fall 2026,Spring 2027
+140208,BU3011,Business Statistics,13,2,Business,Undergraduate,Fall 2026,Spring 2027
+140209,BU3011,Business Statistics,14,2,Business,Undergraduate,Fall 2026,Spring 2027
+140235,BU3013,Operations Management,5,2,Business,Undergraduate,Fall 2026,Spring 2027
+140236,BU3013,Operations Management,6,2,Business,Undergraduate,Fall 2026,Spring 2027
+140237,BU3013,Operations Management,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+140238,BU3013,Operations Management,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+140239,BU3013,Operations Management,9,2,Business,Undergraduate,Fall 2026,Spring 2027
+140240,BU3013,Operations Management,10,2,Business,Undergraduate,Fall 2026,Spring 2027
+140241,BU3013,Operations Management,11,2,Business,Undergraduate,Fall 2026,Spring 2027
+140242,BU3013,Operations Management,12,2,Business,Undergraduate,Fall 2026,Spring 2027
+140243,BU3013,Operations Management,13,2,Business,Undergraduate,Fall 2026,Spring 2027
+140244,BU3013,Operations Management,14,2,Business,Undergraduate,Fall 2026,Spring 2027
+140245,BU3013,Operations Management,15,2,Business,Undergraduate,Fall 2026,Spring 2027
+140265,CS3011,Algorithm Design,5,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140266,CS3011,Algorithm Design,6,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140267,CS3011,Algorithm Design,7,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140268,CS3011,Algorithm Design,8,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140269,CS3011,Algorithm Design,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140270,CS3011,Algorithm Design,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140271,CS3011,Algorithm Design,11,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140272,CS3011,Algorithm Design,12,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140273,CS3011,Algorithm Design,13,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140274,CS3011,Algorithm Design,14,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140283,CS2006,Software Engineering,7,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140285,CS2006,Software Engineering,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140286,CS2006,Software Engineering,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140287,CS2006,Software Engineering,11,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140288,CS2006,Software Engineering,12,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140289,CS2006,Software Engineering,13,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140290,CS2006,Software Engineering,14,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140291,CS2006,Software Engineering,15,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140292,CS2006,Software Engineering,16,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140293,CS2006,Software Engineering,17,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140306,MA4018,Mathematics Capstone,4,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140307,MA4018,Mathematics Capstone,5,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140308,MA4018,Mathematics Capstone,6,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140309,MA4018,Mathematics Capstone,7,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140310,MA4018,Mathematics Capstone,8,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140311,MA4018,Mathematics Capstone,9,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140312,MA4018,Mathematics Capstone,10,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140326,SS2006,Social Science Research Methods,6,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140327,SS2006,Social Science Research Methods,7,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140328,SS2006,Social Science Research Methods,8,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140329,SS2006,Social Science Research Methods,9,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140330,SS2006,Social Science Research Methods,10,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140331,SS2006,Social Science Research Methods,11,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140332,SS2006,Social Science Research Methods,12,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140333,SS2006,Social Science Research Methods,13,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140334,SS2006,Social Science Research Methods,14,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140355,CS2007,Introduction to Computing,8,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140356,CS2007,Introduction to Computing,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140357,CS2007,Introduction to Computing,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140358,CS2007,Introduction to Computing,11,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140359,CS2007,Introduction to Computing,12,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140360,CS2007,Introduction to Computing,13,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140361,CS2007,Introduction to Computing,14,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140362,CS2007,Introduction to Computing,15,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140366,CS2009,Computer Organization,4,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140367,CS2009,Computer Organization,5,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140368,CS2009,Computer Organization,6,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140371,CS2009,Computer Organization,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140372,CS2009,Computer Organization,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140373,CS2009,Computer Organization,11,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140380,BU4014,Human Resource Management,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+140381,BU4014,Human Resource Management,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+140382,BU4014,Human Resource Management,9,2,Business,Undergraduate,Fall 2026,Spring 2027
+140383,BU4014,Human Resource Management,10,2,Business,Undergraduate,Fall 2026,Spring 2027
+140384,BU4014,Human Resource Management,11,2,Business,Undergraduate,Fall 2026,Spring 2027
+140385,BU4014,Human Resource Management,12,2,Business,Undergraduate,Fall 2026,Spring 2027
+140386,BU4014,Human Resource Management,13,2,Business,Undergraduate,Fall 2026,Spring 2027
+140387,BU4014,Human Resource Management,14,2,Business,Undergraduate,Fall 2026,Spring 2027
+140388,BU4014,Human Resource Management,15,2,Business,Undergraduate,Fall 2026,Spring 2027
+140389,BU4014,Human Resource Management,16,2,Business,Undergraduate,Fall 2026,Spring 2027
+140393,BU1002,Financial Accounting,6,2,Business,Undergraduate,Fall 2026,Spring 2027
+140394,BU1002,Financial Accounting,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+140395,BU1002,Financial Accounting,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+140396,BU1002,Financial Accounting,9,2,Business,Undergraduate,Fall 2026,Spring 2027
+140398,BU1002,Financial Accounting,11,2,Business,Undergraduate,Fall 2026,Spring 2027
+140399,BU1002,Financial Accounting,12,2,Business,Undergraduate,Fall 2026,Spring 2027
+140400,BU1002,Financial Accounting,13,2,Business,Undergraduate,Fall 2026,Spring 2027
+140401,BU1002,Financial Accounting,14,2,Business,Undergraduate,Fall 2026,Spring 2027
+140402,BU1002,Financial Accounting,15,2,Business,Undergraduate,Fall 2026,Spring 2027
+140403,BU1002,Financial Accounting,16,2,Business,Undergraduate,Fall 2026,Spring 2027
+140410,BU1003,Managerial Accounting,5,2,Business,Undergraduate,Fall 2026,Spring 2027
+140411,BU1003,Managerial Accounting,6,2,Business,Undergraduate,Fall 2026,Spring 2027
+140412,BU1003,Managerial Accounting,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+140413,BU1003,Managerial Accounting,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+140414,BU1003,Managerial Accounting,9,2,Business,Undergraduate,Fall 2026,Spring 2027
+140415,BU1003,Managerial Accounting,10,2,Business,Undergraduate,Fall 2026,Spring 2027
+140416,BU1003,Managerial Accounting,11,2,Business,Undergraduate,Fall 2026,Spring 2027
+140417,BU1003,Managerial Accounting,12,2,Business,Undergraduate,Fall 2026,Spring 2027
+140418,BU1003,Managerial Accounting,13,2,Business,Undergraduate,Fall 2026,Spring 2027
+140419,BU1003,Managerial Accounting,14,2,Business,Undergraduate,Fall 2026,Spring 2027
+140420,BU1003,Managerial Accounting,15,2,Business,Undergraduate,Fall 2026,Spring 2027
+140422,EG1002,Engineering Mechanics,2,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140423,EG1002,Engineering Mechanics,3,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140424,EG1002,Engineering Mechanics,4,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140425,EG1002,Engineering Mechanics,5,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140426,EG1002,Engineering Mechanics,6,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140427,EG1002,Engineering Mechanics,7,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140428,EG1002,Engineering Mechanics,8,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140429,EG1002,Engineering Mechanics,9,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140444,MA1002,Calculus II,3,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140445,MA1002,Calculus II,4,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140446,MA1002,Calculus II,5,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140447,MA1002,Calculus II,6,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140448,MA1002,Calculus II,7,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140450,MA1002,Calculus II,9,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140451,MA1002,Calculus II,10,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140458,MA1001,Calculus I,5,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140459,MA1001,Calculus I,6,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140460,MA1001,Calculus I,7,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140461,MA1001,Calculus I,8,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140462,MA1001,Calculus I,9,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140463,MA1001,Calculus I,10,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140464,MA1001,Calculus I,11,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140465,EG2009,Engineering Mathematics,5,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140466,EG2009,Engineering Mathematics,6,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140467,EG2009,Engineering Mathematics,7,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140468,EG2009,Engineering Mathematics,8,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140469,EG2009,Engineering Mathematics,9,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140471,EG2009,Engineering Mathematics,11,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140472,EG2009,Engineering Mathematics,12,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140478,EG1001,Introduction to Engineering,8,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140479,EG1001,Introduction to Engineering,9,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140480,EG1001,Introduction to Engineering,10,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140481,EG1001,Introduction to Engineering,11,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140482,EG1001,Introduction to Engineering,12,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140483,EG1001,Introduction to Engineering,13,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140484,HS1001,Introduction to Health Sciences,6,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140485,HS1001,Introduction to Health Sciences,7,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140486,HS1001,Introduction to Health Sciences,8,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140487,HS1001,Introduction to Health Sciences,9,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140488,HS1001,Introduction to Health Sciences,10,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140489,HS1001,Introduction to Health Sciences,11,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140490,HS1001,Introduction to Health Sciences,12,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140491,HS1001,Introduction to Health Sciences,13,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140492,HS1001,Introduction to Health Sciences,14,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140493,HS1001,Introduction to Health Sciences,15,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140494,HS1001,Introduction to Health Sciences,16,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140495,HS1001,Introduction to Health Sciences,17,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140496,HS1001,Introduction to Health Sciences,18,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140497,HS1001,Introduction to Health Sciences,19,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140498,HS1001,Introduction to Health Sciences,20,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140502,VD1004,Film Studies,3,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140503,VD1004,Film Studies,4,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140504,VD1004,Film Studies,5,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140505,EG2007,Engineering Graphics,8,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140506,EG2007,Engineering Graphics,9,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140507,BU2006,Organizational Behavior,3,2,Business,Undergraduate,Fall 2026,Spring 2027
+140508,BU2006,Organizational Behavior,4,2,Business,Undergraduate,Fall 2026,Spring 2027
+140510,BU2006,Organizational Behavior,6,2,Business,Undergraduate,Fall 2026,Spring 2027
+140511,BU2006,Organizational Behavior,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+140512,BU2006,Organizational Behavior,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+140513,BU2006,Organizational Behavior,9,2,Business,Undergraduate,Fall 2026,Spring 2027
+140514,BU2006,Organizational Behavior,10,2,Business,Undergraduate,Fall 2026,Spring 2027
+140515,BU2006,Organizational Behavior,11,2,Business,Undergraduate,Fall 2026,Spring 2027
+140516,BU2006,Organizational Behavior,12,2,Business,Undergraduate,Fall 2026,Spring 2027
+140517,BU2006,Organizational Behavior,13,2,Business,Undergraduate,Fall 2026,Spring 2027
+140518,BU2006,Organizational Behavior,14,2,Business,Undergraduate,Fall 2026,Spring 2027
+140536,CS1002,Object-Oriented Programming with Java,6,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140537,CS1002,Object-Oriented Programming with Java,7,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140538,CS1002,Object-Oriented Programming with Java,8,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140539,CS1002,Object-Oriented Programming with Java,9,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140540,CS1002,Object-Oriented Programming with Java,10,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140541,CS1002,Object-Oriented Programming with Java,11,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140542,CS1002,Object-Oriented Programming with Java,12,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140543,CS1002,Object-Oriented Programming with Java,13,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140544,CS1002,Object-Oriented Programming with Java,14,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140545,CS1002,Object-Oriented Programming with Java,15,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140546,CS1002,Object-Oriented Programming with Java,16,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140556,BU3012,Entrepreneurship,5,2,Business,Undergraduate,Fall 2026,Spring 2027
+140557,BU3012,Entrepreneurship,6,2,Business,Undergraduate,Fall 2026,Spring 2027
+140558,BU3012,Entrepreneurship,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+140559,BU3012,Entrepreneurship,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+140560,BU3012,Entrepreneurship,9,2,Business,Undergraduate,Fall 2026,Spring 2027
+140561,BU3012,Entrepreneurship,10,2,Business,Undergraduate,Fall 2026,Spring 2027
+140562,BU3012,Entrepreneurship,11,2,Business,Undergraduate,Fall 2026,Spring 2027
+140563,BU3012,Entrepreneurship,12,2,Business,Undergraduate,Fall 2026,Spring 2027
+140564,BU3012,Entrepreneurship,13,2,Business,Undergraduate,Fall 2026,Spring 2027
+140565,BU3012,Entrepreneurship,14,2,Business,Undergraduate,Fall 2026,Spring 2027
+140566,BU3012,Entrepreneurship,15,2,Business,Undergraduate,Fall 2026,Spring 2027
+140576,ED4017,Teaching Methods Seminar,5,8,Education,Undergraduate,Fall 2026,Spring 2027
+140577,ED4017,Teaching Methods Seminar,6,8,Education,Undergraduate,Fall 2026,Spring 2027
+140578,ED4017,Teaching Methods Seminar,7,8,Education,Undergraduate,Fall 2026,Spring 2027
+140579,ED4017,Teaching Methods Seminar,8,8,Education,Undergraduate,Fall 2026,Spring 2027
+140580,ED4017,Teaching Methods Seminar,9,8,Education,Undergraduate,Fall 2026,Spring 2027
+140581,ED4017,Teaching Methods Seminar,10,8,Education,Undergraduate,Fall 2026,Spring 2027
+140582,ED4017,Teaching Methods Seminar,11,8,Education,Undergraduate,Fall 2026,Spring 2027
+140598,VD2006,Visual Communication,4,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140599,VD2006,Visual Communication,5,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140600,VD2006,Visual Communication,6,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140601,VD2006,Visual Communication,7,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140603,VD2006,Visual Communication,9,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140604,VD2006,Visual Communication,10,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140605,VD2006,Visual Communication,11,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140616,VD4018,Arts and Media Capstone,4,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140617,VD4018,Arts and Media Capstone,5,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140618,VD4018,Arts and Media Capstone,6,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140619,VD4018,Arts and Media Capstone,7,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140620,VD4018,Arts and Media Capstone,8,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140621,VD4018,Arts and Media Capstone,9,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140622,VD4018,Arts and Media Capstone,10,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140634,SS3010,Social Problems,3,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140635,SS3010,Social Problems,4,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140636,SS3010,Social Problems,5,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140637,SS3010,Social Problems,6,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140638,SS3010,Social Problems,7,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140639,SS3010,Social Problems,8,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140640,SS3010,Social Problems,9,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140641,SS3010,Social Problems,10,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140642,SS3010,Social Problems,11,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140656,ED1004,Classroom Assessment,3,8,Education,Undergraduate,Fall 2026,Spring 2027
+140657,ED1004,Classroom Assessment,4,8,Education,Undergraduate,Fall 2026,Spring 2027
+140658,ED1004,Classroom Assessment,5,8,Education,Undergraduate,Fall 2026,Spring 2027
+140659,ED1004,Classroom Assessment,6,8,Education,Undergraduate,Fall 2026,Spring 2027
+140660,ED1004,Classroom Assessment,7,8,Education,Undergraduate,Fall 2026,Spring 2027
+140661,ED1004,Classroom Assessment,8,8,Education,Undergraduate,Fall 2026,Spring 2027
+140662,ED1004,Classroom Assessment,9,8,Education,Undergraduate,Fall 2026,Spring 2027
+140663,ED1004,Classroom Assessment,10,8,Education,Undergraduate,Fall 2026,Spring 2027
+140676,VD1005,Media Production,4,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140677,VD1005,Media Production,5,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140678,VD1005,Media Production,6,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140679,VD1005,Media Production,7,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140680,VD1005,Media Production,8,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140681,VD1005,Media Production,9,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140682,VD1005,Media Production,10,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140695,MA3013,Abstract Algebra Fundamentals,3,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140696,MA3013,Abstract Algebra Fundamentals,4,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140697,MA3013,Abstract Algebra Fundamentals,5,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140698,MA3013,Abstract Algebra Fundamentals,6,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140699,MA3013,Abstract Algebra Fundamentals,7,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140700,MA3013,Abstract Algebra Fundamentals,8,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140701,MA3013,Abstract Algebra Fundamentals,9,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140709,NS4018,Natural Sciences Capstone,4,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140712,NS4018,Natural Sciences Capstone,7,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140713,NS4018,Natural Sciences Capstone,8,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140720,EN4017,Language and Culture,4,6,English,Undergraduate,Fall 2026,Spring 2027
+140721,EN4017,Language and Culture,5,6,English,Undergraduate,Fall 2026,Spring 2027
+140722,EN4017,Language and Culture,6,6,English,Undergraduate,Fall 2026,Spring 2027
+140723,EN4017,Language and Culture,7,6,English,Undergraduate,Fall 2026,Spring 2027
+140724,EN4017,Language and Culture,8,6,English,Undergraduate,Fall 2026,Spring 2027
+140725,EN4017,Language and Culture,9,6,English,Undergraduate,Fall 2026,Spring 2027
+140726,EN4017,Language and Culture,10,6,English,Undergraduate,Fall 2026,Spring 2027
+140744,EG3011,Dynamics,3,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140745,EG3011,Dynamics,4,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140746,EG3011,Dynamics,5,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140747,EG3011,Dynamics,6,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140748,EG3011,Dynamics,7,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140749,EG3011,Dynamics,8,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140750,EG3011,Dynamics,9,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140763,NS3010,Ecology,4,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140764,NS3010,Ecology,5,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140765,NS3010,Ecology,6,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140766,NS3010,Ecology,7,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140774,EN3013,Technical Writing,3,6,English,Undergraduate,Fall 2026,Spring 2027
+140775,EN3013,Technical Writing,4,6,English,Undergraduate,Fall 2026,Spring 2027
+140776,EN3013,Technical Writing,5,6,English,Undergraduate,Fall 2026,Spring 2027
+140777,EN3013,Technical Writing,6,6,English,Undergraduate,Fall 2026,Spring 2027
+140778,EN3013,Technical Writing,7,6,English,Undergraduate,Fall 2026,Spring 2027
+140779,EN3013,Technical Writing,8,6,English,Undergraduate,Fall 2026,Spring 2027
+140780,EN3013,Technical Writing,9,6,English,Undergraduate,Fall 2026,Spring 2027
+140793,NS2006,Biochemistry,5,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140794,NS2006,Biochemistry,6,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140795,NS2006,Biochemistry,7,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140796,NS2006,Biochemistry,8,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140802,MA3012,Numerical Methods,3,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140803,MA3012,Numerical Methods,4,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140804,MA3012,Numerical Methods,5,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140805,MA3012,Numerical Methods,6,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140806,MA3012,Numerical Methods,7,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140807,MA3012,Numerical Methods,8,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140808,MA3012,Numerical Methods,9,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140817,NS1001,General Biology,5,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140818,NS1001,General Biology,6,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140819,NS1001,General Biology,7,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140820,NS1001,General Biology,8,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140826,NS2007,Introduction to Scientific Inquiry,7,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140827,NS2007,Introduction to Scientific Inquiry,8,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140828,NS2007,Introduction to Scientific Inquiry,9,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140829,NS2007,Introduction to Scientific Inquiry,10,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140830,NS3013,Cell Biology,3,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140831,NS3013,Cell Biology,4,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140832,NS3013,Cell Biology,5,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140837,SS2009,American Government,4,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140838,SS2009,American Government,5,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140839,SS2009,American Government,6,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140840,SS2009,American Government,7,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140841,SS2009,American Government,8,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140842,SS2009,American Government,9,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140843,SS2009,American Government,10,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140844,SS2009,American Government,11,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140845,SS2009,American Government,12,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140848,HS3011,Healthcare Ethics,4,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140849,HS3011,Healthcare Ethics,5,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140850,HS3011,Healthcare Ethics,6,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140851,HS3011,Healthcare Ethics,7,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140852,HS3011,Healthcare Ethics,8,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140853,HS3011,Healthcare Ethics,9,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140854,HS3011,Healthcare Ethics,10,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140855,HS3011,Healthcare Ethics,11,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140856,HS3011,Healthcare Ethics,12,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140857,HS3011,Healthcare Ethics,13,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140858,HS3011,Healthcare Ethics,14,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140860,HS3011,Healthcare Ethics,16,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140861,HS3011,Healthcare Ethics,17,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140862,HS3011,Healthcare Ethics,18,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140882,VD1001,Introduction to Digital Media,4,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140883,VD1001,Introduction to Digital Media,5,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140884,VD1001,Introduction to Digital Media,6,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140885,VD1001,Introduction to Digital Media,7,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140886,VD1001,Introduction to Digital Media,8,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140887,VD1001,Introduction to Digital Media,9,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140888,VD1001,Introduction to Digital Media,10,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140889,VD1001,Introduction to Digital Media,11,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+140891,NS3011,Organic Chemistry I,3,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140892,NS3011,Organic Chemistry I,4,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140893,NS3011,Organic Chemistry I,5,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140894,NS3011,Organic Chemistry I,6,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140898,EG3010,Statics,5,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140901,EG3010,Statics,8,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140902,EG3010,Statics,9,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140903,EG3010,Statics,10,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140904,EG3010,Statics,11,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140905,EG3010,Statics,12,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140906,EG3010,Statics,13,5,Engineering,Undergraduate,Fall 2026,Spring 2027
+140909,SS3011,Developmental Psychology,4,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140910,SS3011,Developmental Psychology,5,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140911,SS3011,Developmental Psychology,6,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140912,SS3011,Developmental Psychology,7,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140913,SS3011,Developmental Psychology,8,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140914,SS3011,Developmental Psychology,9,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140915,SS3011,Developmental Psychology,10,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140916,SS3011,Developmental Psychology,11,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+140923,CS1001,Introduction to Programming,6,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140924,CS1001,Introduction to Programming,7,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140925,CS1001,Introduction to Programming,8,1,Computer Science,Undergraduate,Fall 2026,Spring 2027
+140931,NS1003,General Physics,6,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140932,HS1003,Human Physiology,3,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140933,HS1003,Human Physiology,4,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140934,HS1003,Human Physiology,5,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140935,HS1003,Human Physiology,6,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140936,HS1003,Human Physiology,7,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140937,HS1003,Human Physiology,8,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140938,HS1003,Human Physiology,9,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140939,HS1003,Human Physiology,10,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140940,HS1003,Human Physiology,11,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140941,HS1003,Human Physiology,12,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140947,HS1003,Human Physiology,18,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140948,HS1003,Human Physiology,19,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140949,HS1003,Human Physiology,20,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140950,HS1003,Human Physiology,21,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140951,HS1003,Human Physiology,22,9,Health Sciences,Undergraduate,Fall 2026,Spring 2027
+140965,NS1002,General Chemistry,3,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140966,NS1002,General Chemistry,4,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140967,NS1002,General Chemistry,5,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140968,NS1002,General Chemistry,6,4,Natural Sciences,Undergraduate,Fall 2026,Spring 2027
+140969,ED2006,Introduction to Special Education,3,8,Education,Undergraduate,Fall 2026,Spring 2027
+140970,ED2006,Introduction to Special Education,4,8,Education,Undergraduate,Fall 2026,Spring 2027
+140971,ED2006,Introduction to Special Education,5,8,Education,Undergraduate,Fall 2026,Spring 2027
+140972,ED2006,Introduction to Special Education,6,8,Education,Undergraduate,Fall 2026,Spring 2027
+140973,ED2006,Introduction to Special Education,7,8,Education,Undergraduate,Fall 2026,Spring 2027
+140974,ED2006,Introduction to Special Education,8,8,Education,Undergraduate,Fall 2026,Spring 2027
+140975,ED2006,Introduction to Special Education,9,8,Education,Undergraduate,Fall 2026,Spring 2027
+140976,ED2006,Introduction to Special Education,10,8,Education,Undergraduate,Fall 2026,Spring 2027
+140978,ED2009,Learning and Motivation,5,8,Education,Undergraduate,Fall 2026,Spring 2027
+140979,ED2009,Learning and Motivation,6,8,Education,Undergraduate,Fall 2026,Spring 2027
+140980,ED2009,Learning and Motivation,7,8,Education,Undergraduate,Fall 2026,Spring 2027
+140981,ED2009,Learning and Motivation,8,8,Education,Undergraduate,Fall 2026,Spring 2027
+140982,ED2009,Learning and Motivation,9,8,Education,Undergraduate,Fall 2026,Spring 2027
+140983,ED2009,Learning and Motivation,10,8,Education,Undergraduate,Fall 2026,Spring 2027
+140984,ED2009,Learning and Motivation,11,8,Education,Undergraduate,Fall 2026,Spring 2027
+140992,MA2009,Mathematical Reasoning,6,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140993,MA2009,Mathematical Reasoning,7,3,Mathematics,Undergraduate,Fall 2026,Spring 2027
+140995,EN3012,The Short Story,2,6,English,Undergraduate,Fall 2026,Spring 2027
+140996,EN3012,The Short Story,3,6,English,Undergraduate,Fall 2026,Spring 2027
+140997,EN3012,The Short Story,4,6,English,Undergraduate,Fall 2026,Spring 2027
+140999,EN3012,The Short Story,6,6,English,Undergraduate,Fall 2026,Spring 2027
+141002,EN3012,The Short Story,9,6,English,Undergraduate,Fall 2026,Spring 2027
+141003,EN3012,The Short Story,10,6,English,Undergraduate,Fall 2026,Spring 2027
+141004,EN3012,The Short Story,11,6,English,Undergraduate,Fall 2026,Spring 2027
+141008,BU2009,Microeconomics for Business,5,2,Business,Undergraduate,Fall 2026,Spring 2027
+141009,BU2009,Microeconomics for Business,6,2,Business,Undergraduate,Fall 2026,Spring 2027
+141010,BU2009,Microeconomics for Business,7,2,Business,Undergraduate,Fall 2026,Spring 2027
+141011,BU2009,Microeconomics for Business,8,2,Business,Undergraduate,Fall 2026,Spring 2027
+141013,SS1004,Principles of Economics,3,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+141014,SS1004,Principles of Economics,4,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+141015,SS1004,Principles of Economics,5,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+141016,SS1004,Principles of Economics,6,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+141017,SS1004,Principles of Economics,7,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+141018,SS1004,Principles of Economics,8,7,Social Sciences,Undergraduate,Fall 2026,Spring 2027
+141019,ED1001,Foundations of Education,4,8,Education,Undergraduate,Fall 2026,Spring 2027
+141020,ED1001,Foundations of Education,5,8,Education,Undergraduate,Fall 2026,Spring 2027
+141021,ED1001,Foundations of Education,6,8,Education,Undergraduate,Fall 2026,Spring 2027
+141022,ED1001,Foundations of Education,7,8,Education,Undergraduate,Fall 2026,Spring 2027
+141023,ED1001,Foundations of Education,8,8,Education,Undergraduate,Fall 2026,Spring 2027
+141024,ED1001,Foundations of Education,9,8,Education,Undergraduate,Fall 2026,Spring 2027
+141025,ED1001,Foundations of Education,10,8,Education,Undergraduate,Fall 2026,Spring 2027
+141026,EN1002,Introduction to Literature,5,6,English,Undergraduate,Fall 2026,Spring 2027
+141027,EN1002,Introduction to Literature,6,6,English,Undergraduate,Fall 2026,Spring 2027
+141028,EN1002,Introduction to Literature,7,6,English,Undergraduate,Fall 2026,Spring 2027
+141029,EN1002,Introduction to Literature,8,6,English,Undergraduate,Fall 2026,Spring 2027
+141030,EN1002,Introduction to Literature,9,6,English,Undergraduate,Fall 2026,Spring 2027
+141031,EN1002,Introduction to Literature,10,6,English,Undergraduate,Fall 2026,Spring 2027
+141032,EN1002,Introduction to Literature,11,6,English,Undergraduate,Fall 2026,Spring 2027
+141033,VD1003,Introduction to Studio Art,3,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+141034,VD1003,Introduction to Studio Art,4,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+141035,VD1003,Introduction to Studio Art,5,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+141036,VD1003,Introduction to Studio Art,6,10,Arts and Media,Undergraduate,Fall 2026,Spring 2027
+141037,EN2006,Introduction to Linguistics,3,6,English,Undergraduate,Fall 2026,Spring 2027
+141038,EN2006,Introduction to Linguistics,4,6,English,Undergraduate,Fall 2026,Spring 2027
+141039,EN2006,Introduction to Linguistics,5,6,English,Undergraduate,Fall 2026,Spring 2027
+141040,EN2006,Introduction to Linguistics,6,6,English,Undergraduate,Fall 2026,Spring 2027
+141041,EN1001,College Composition,6,6,English,Undergraduate,Fall 2026,Spring 2027
+141042,EN1001,College Composition,7,6,English,Undergraduate,Fall 2026,Spring 2027
+141043,EN1001,College Composition,8,6,English,Undergraduate,Fall 2026,Spring 2027
+141044,EN1001,College Composition,9,6,English,Undergraduate,Fall 2026,Spring 2027
+141046,ED2007,Child Development,4,8,Education,Undergraduate,Fall 2026,Spring 2027
+141047,ED3900,Foundations of Education,1,12,Adolescence Education,Undergraduate,Fall 2026,Spring 2027
+141050,CE1001,Introduction to Childhood Education,1,15,Childhood Education & Literacy,Undergraduate,Fall 2026,Spring 2027
+141051,EE1001,Introduction to Special Education,1,16,Exceptional Education & Learning,Undergraduate,Fall 2026,Spring 2027
+141052,AS2112,American People I,1,17,History & Philosophy,Undergraduate,Fall 2026,Spring 2027
+141053,BU4120,Global Business,1,18,"Management, Marketing & Finance",Undergraduate,Fall 2026,Spring 2027
+141054,CS3611,Advanced C#,1,19,"Mathematics, Computer & Information Science",Undergraduate,Fall 2026,Spring 2027
+141055,AS3745,Film and Gender,1,20,Media & American Studies,Undergraduate,Fall 2026,Spring 2027
+141056,ML1400,Basic Italian I,1,21,Modern Languages,Undergraduate,Fall 2026,Spring 2027
+141057,BU4780,Government Finance,1,22,"Politics, Economics & Law",Undergraduate,Fall 2026,Spring 2027
