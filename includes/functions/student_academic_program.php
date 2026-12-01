@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 /**
- * Resolve a student's displayed academic program from the declaration tables.
- * This is read-only and deliberately leaves conflicting declarations unresolved.
+ * Resolve the displayed academic program without changing any declarations.
+ * A valid Student.major_ID is the primary major; Student_Major preserves all
+ * declared majors, including inconsistent or legacy labels for Admin review.
  *
  * @return array<string, mixed>
  */
@@ -65,7 +66,7 @@ function resolve_student_academic_program(PDO $pdo, int $studentID): array
 			'primary_major_ID' => null,
 			'minor_names' => $minorNames,
 			'minor_display' => $minorNames ? implode(', ', $minorNames) : 'Not declared',
-			'degree_program_display' => $program !== '' ? $program : 'Program needs review',
+			'degree_program_display' => $program !== '' ? $program : 'Not recorded',
 			'graduate_program' => $program,
 			'additional_major_names' => [],
 			'candidate_major_names' => [],
@@ -88,10 +89,7 @@ function resolve_student_academic_program(PDO $pdo, int $studentID): array
 			[$studentID]
 		)
 		: [];
-	$validRows = array_values(array_filter(
-		$declaredRows,
-		static fn(array $row): bool => !preg_match('/\bminor\b/i', (string) $row['major_Name'])
-	));
+	$validRows = $declaredRows;
 	$storedID = (int) ($student['major_ID'] ?? 0);
 	$storedName = trim((string) ($student['stored_major_Name'] ?? ''));
 	$storedIsMinor = $storedName !== '' && (bool) preg_match('/\bminor\b/i', $storedName);
@@ -100,48 +98,44 @@ function resolve_student_academic_program(PDO $pdo, int $studentID): array
 	$review = false;
 	$message = null;
 
-	foreach ($validRows as $row) {
-		if ((int) $row['major_ID'] === $storedID && $storedID > 0) {
-			$primary = $row;
+	// Student.major_ID is authoritative whenever it resolves to an actual Major
+	// row. The name may itself be mislabeled as a minor; preserve and display
+	// that stored value, while keeping the inconsistency in Admin diagnostics.
+	if ($storedID > 0 && $storedName !== '') {
+		$primary = ['major_ID' => $storedID, 'major_Name' => $storedName];
+		$primaryIsDeclared = in_array(
+			$storedID,
+			array_map(static fn(array $row): int => (int) $row['major_ID'], $declaredRows),
+			true
+		);
+		if ($storedIsMinor) {
+			$status = 'stored_primary_major_labelled_as_minor';
+			$review = true;
+			$message = 'Student.major_ID points to a valid Major record whose name is labelled as a minor; the stored primary is displayed pending Admin review.';
+		} elseif ($primaryIsDeclared) {
 			$status = 'verified_relationship';
-			break;
+		} elseif ($declaredRows === []) {
+			$status = 'stored_major_missing_student_major_relationship';
+			$review = true;
+			$message = 'Student.major_ID identifies the primary major, but Student_Major has no matching declaration row.';
+		} else {
+			$status = 'conflicting_primary_declarations';
+			$review = true;
+			$message = 'Student.major_ID identifies the primary major, but Student_Major contains different declared major records.';
 		}
 	}
 
 	if ($primary === null) {
-		if ($storedIsMinor) {
-			if (count($validRows) === 1) {
-				$primary = $validRows[0];
-				$status = 'minor_labeled_stored_value_resolved_by_sole_major';
-			} elseif (count($validRows) > 1) {
-				$status = 'ambiguous_multiple_majors';
+		if (count($declaredRows) === 1) {
+			$primary = $declaredRows[0];
+			$status = preg_match('/\bminor\b/i', (string) $primary['major_Name'])
+				? 'minor_only_declarations'
+				: 'sole_declared_major';
+			if ($status === 'minor_only_declarations') {
 				$review = true;
-				$message = 'The stored program is minor-labeled and multiple declared majors are available.';
-			} else {
-				$status = 'minor_only_declarations';
-				$review = true;
-				$message = 'Only minor-labeled program declarations are available; a primary major cannot be determined.';
+				$message = 'Only a minor-labelled Major declaration exists; the declaration is displayed pending Admin review.';
 			}
-		} elseif ($declaredRows === [] && $storedID > 0 && $storedName !== '' && !$storedIsMinor) {
-			// Keep the existing non-minor Student FK as visible evidence, but flag the missing declaration row.
-			$primary = ['major_ID' => $storedID, 'major_Name' => $storedName];
-			$status = 'stored_major_missing_student_major_relationship';
-			$review = true;
-			$message = 'Student_Major has no declaration row; the displayed value comes from Student.major_ID and needs verification.';
-		} elseif ($storedID > 0 && $storedName !== '') {
-			if ($validRows === []) {
-				$status = 'stored_major_not_in_declaration_relationship';
-				$review = true;
-				$message = 'The stored primary program is not explicitly minor-labeled, but no valid Student_Major relationship confirms it.';
-			} else {
-				$status = 'conflicting_primary_declarations';
-				$review = true;
-				$message = 'Student.major_ID conflicts with Student_Major; the primary major is not inferred.';
-			}
-		} elseif (count($validRows) === 1) {
-			$primary = $validRows[0];
-			$status = 'sole_declared_major';
-		} elseif (count($validRows) > 1) {
+		} elseif (count($declaredRows) > 1) {
 			$status = 'ambiguous_multiple_majors';
 			$review = true;
 			$message = 'Multiple declared majors exist and the primary major is not identified.';
@@ -154,13 +148,20 @@ function resolve_student_academic_program(PDO $pdo, int $studentID): array
 
 	$primaryID = $primary !== null ? (int) $primary['major_ID'] : null;
 	$primaryName = $primary !== null ? (string) $primary['major_Name'] : null;
-	$display = $primaryName ?? (($storedID > 0 || $declaredRows !== []) ? 'Major needs review' : 'Not declared');
-	$candidateRows = $validRows;
-	if ($storedID > 0 && !$storedIsMinor && $storedName !== '' && !in_array($storedID, array_map(static fn(array $r): int => (int) $r['major_ID'], $candidateRows), true)) {
+	$display = $primaryName ?? (($storedID > 0 || $declaredRows !== []) ? 'Not recorded' : 'Not declared');
+	$candidateRows = $declaredRows;
+	if ($storedID > 0 && $storedName !== '' && !in_array($storedID, array_map(static fn(array $r): int => (int) $r['major_ID'], $candidateRows), true)) {
 		$candidateRows[] = ['major_ID' => $storedID, 'major_Name' => $storedName, 'date_Of_Choice' => null];
 	}
+	usort($candidateRows, static function (array $left, array $right) use ($primaryID): int {
+		$leftPrimary = $primaryID !== null && (int) $left['major_ID'] === $primaryID;
+		$rightPrimary = $primaryID !== null && (int) $right['major_ID'] === $primaryID;
+		return ($rightPrimary <=> $leftPrimary)
+			?: (($left['date_Of_Choice'] ?? '') <=> ($right['date_Of_Choice'] ?? ''))
+			?: ((int) $left['major_ID'] <=> (int) $right['major_ID']);
+	});
 	$additionalRows = array_values(array_filter(
-		$validRows,
+		$declaredRows,
 		static fn(array $row): bool => $primaryID === null || (int) $row['major_ID'] !== $primaryID
 	));
 	$auditRowsByID = [];

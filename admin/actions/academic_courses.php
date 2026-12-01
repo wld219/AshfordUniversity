@@ -1,10 +1,13 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Academic actions: courses and prerequisites.
 //
-// Read-only users (StatStaff) are blocked from all write operations.
+// Read-Only Admin and Statistics Staff accounts are blocked from all writes.
 require_write_access();
 require_once __DIR__ . '/../academic_course_helpers.php';
 require_once __DIR__ . '/../academic_prerequisite_helpers.php';
@@ -168,24 +171,26 @@ if ($action === 'delete_course') {
 	}
 }
 
-// Add a prerequisite
+// Add eligible links immediately and submit reviewable exceptions as Pending.
 if ($action === 'add_prerequisite') {
-
 	$courseID = post_str('course_id', 10);
 	$prerequisiteIDs = $_POST['prereq_ids'] ?? [];
+	$reviewIDs = $_POST['review_prereq_ids'] ?? [];
 	if (!is_array($prerequisiteIDs)) $prerequisiteIDs = [];
+	if (!is_array($reviewIDs)) $reviewIDs = [];
 	$legacyPrerequisiteID = post_str('prereq_id', 10);
 	if ($legacyPrerequisiteID !== '') $prerequisiteIDs[] = $legacyPrerequisiteID;
-	$prerequisiteIDs = array_values(array_unique(array_filter(array_map(static fn($id): string => is_string($id) ? trim($id) : '', $prerequisiteIDs))));
+	$normalizeIDs = static fn(array $ids): array => array_values(array_unique(array_filter(array_map(static fn($id): string => is_string($id) ? trim($id) : '', $ids))));
+	$prerequisiteIDs = $normalizeIDs($prerequisiteIDs);
+	$reviewIDs = $normalizeIDs($reviewIDs);
 	$minGrade = strtoupper(post_str('min_grade', 5));
 	$returnCourseID = post_str('return_course_id', 10);
 
-	if (!preg_match('/^[A-Za-z0-9_-]{1,10}$/', $courseID) || !$prerequisiteIDs) {
-		$error = 'Choose a course and at least one prerequisite.';
+	if (!preg_match('/^[A-Za-z0-9_-]{1,10}$/', $courseID) || (!$prerequisiteIDs && !$reviewIDs)) {
+		$error = 'Choose a course and at least one eligible prerequisite or reviewable exception.';
 	} elseif (grade_points($minGrade) === null) {
 		$error = 'Minimum grade must be a letter grade such as C or B+.';
 	} else {
-
 		try {
 			$pdo->beginTransaction();
 			$pdo->query('SELECT course_ID FROM Course FOR UPDATE')->fetchAll(PDO::FETCH_COLUMN);
@@ -205,10 +210,30 @@ if ($action === 'add_prerequisite') {
 				$context['assigned'][$courseID][$prereqID] = true;
 				$inserted++;
 			}
-			audit_log($pdo, 'Create', 'Course_Prerequisite', $courseID, $inserted . ' prerequisite link(s) added; minimum grade ' . $minGrade);
+			$submitted = 0;
+			foreach ($reviewIDs as $prereqID) {
+				if (!preg_match('/^[A-Za-z0-9_-]{1,10}$/', $prereqID)) throw new DomainException('One of the selected review course IDs is invalid.');
+				$eligibility = academic_prerequisite_eligibility($context, $courseID, $prereqID);
+				$reviewable = !$eligibility['eligible']
+					&& (($context['curriculum_rules'][$courseID][$prereqID] ?? null) !== 'Pending')
+					&& (str_starts_with((string) $eligibility['reason'], 'Cross-department prerequisites require an Approved curriculum rule')
+						|| str_starts_with((string) $eligibility['reason'], 'This course is at the same or a later point in the established course sequence.'));
+				if (!$reviewable) throw new DomainException($prereqID . ' is not a reviewable exception; self-links, duplicates, circular dependencies, academic-level violations, and pending requests remain prohibited.');
+				$reviewTable = one($pdo, "SELECT COUNT(*) AS total FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='Prerequisite_Review'");
+				if ((int) ($reviewTable['total'] ?? 0) !== 1) throw new DomainException('Curriculum review is unavailable because the existing review table is not present. No schema change was made.');
+				$existingReview = one($pdo, 'SELECT review_Status FROM Prerequisite_Review WHERE course_ID=? AND prerequisite_course_ID=? FOR UPDATE', [$courseID, $prereqID]);
+				if (($existingReview['review_Status'] ?? null) === 'Pending') throw new DomainException('This exact course pair already has a pending curriculum review.');
+				$pdo->prepare("INSERT INTO Prerequisite_Review (course_ID,prerequisite_course_ID,min_Grade_Req,review_Status) VALUES (?,?,?,'Pending') ON DUPLICATE KEY UPDATE min_Grade_Req=VALUES(min_Grade_Req),review_Status='Pending'")->execute([$courseID, $prereqID, $minGrade]);
+				academic_prerequisite_audit($pdo, 'Request', $courseID, $prereqID, 'Exception submitted for curriculum review; minimum grade ' . $minGrade);
+				$context['curriculum_rules'][$courseID][$prereqID] = 'Pending';
+				$submitted++;
+			}
+			if ($inserted > 0) audit_log($pdo, 'Create', 'Course_Prerequisite', $courseID, $inserted . ' prerequisite link(s) added; minimum grade ' . $minGrade);
 			$pdo->commit();
-			redirect_with_flash(url('admin/academic.php?tab=prerequisites&course_id=' . rawurlencode($courseID)), 'success', $inserted === 1 ? 'Prerequisite added.' : $inserted . ' prerequisites added.');
-
+			$message = [];
+			if ($inserted) $message[] = $inserted === 1 ? 'Prerequisite added.' : $inserted . ' prerequisites added.';
+			if ($submitted) $message[] = $submitted === 1 ? 'Exception sent for curriculum review.' : $submitted . ' exceptions sent for curriculum review.';
+			redirect_with_flash(url('admin/academic.php?tab=prerequisites&course_id=' . rawurlencode($courseID)), 'success', implode(' ', $message));
 		} catch (DomainException $e) {
 			if ($pdo->inTransaction()) $pdo->rollBack();
 			$error = $e->getMessage();
@@ -216,6 +241,43 @@ if ($action === 'add_prerequisite') {
 			if ($pdo->inTransaction()) $pdo->rollBack();
 			if ($e->getCode() === '23000') $error = 'A selected prerequisite already exists or references an unavailable course.';
 			else throw $e;
+		}
+	}
+	if ($error !== '') $selectedPrereqCourseID = $courseID !== '' ? $courseID : $returnCourseID;
+}
+
+// Curriculum decisions are restricted to one exact pair and require a reason.
+if ($action === 'decide_prerequisite_review') {
+	$courseID = post_str('course_id', 10);
+	$prereqID = post_str('prereq_id', 10);
+	$decision = post_str('decision', 10);
+	$reason = trim(post_str('decision_reason', 500));
+	$returnCourseID = post_str('return_course_id', 10);
+	if (!preg_match('/^[A-Za-z0-9_-]{1,10}$/', $courseID) || !preg_match('/^[A-Za-z0-9_-]{1,10}$/', $prereqID)
+		|| !in_array($decision, ['approve', 'deny'], true) || mb_strlen($reason) < 5) {
+		$error = 'Choose a valid pending course pair and decision, and provide a decision reason of at least five characters.';
+	} else {
+		try {
+			$pdo->beginTransaction();
+			$review = one($pdo, 'SELECT review_Status FROM Prerequisite_Review WHERE course_ID=? AND prerequisite_course_ID=? FOR UPDATE', [$courseID, $prereqID]);
+			if (!$review || $review['review_Status'] !== 'Pending') throw new DomainException('This exact prerequisite pair is no longer pending review.');
+			if ($decision === 'approve') {
+				$pdo->prepare("UPDATE Prerequisite_Review SET review_Status='Approved' WHERE course_ID=? AND prerequisite_course_ID=? AND review_Status='Pending'")->execute([$courseID, $prereqID]);
+				$context = academic_prerequisite_context($pdo);
+				$eligibility = academic_prerequisite_eligibility($context, $courseID, $prereqID);
+				if (!$eligibility['eligible']) throw new DomainException('Approval blocked: ' . $eligibility['reason']);
+			} else {
+				$pdo->prepare("UPDATE Prerequisite_Review SET review_Status='Rejected' WHERE course_ID=? AND prerequisite_course_ID=? AND review_Status='Pending'")->execute([$courseID, $prereqID]);
+			}
+			academic_prerequisite_audit($pdo, $decision === 'approve' ? 'Approve' : 'Deny', $courseID, $prereqID, 'Decision reason: ' . $reason);
+			$pdo->commit();
+			redirect_with_flash(url('admin/academic.php?tab=prerequisites&course_id=' . rawurlencode($returnCourseID !== '' ? $returnCourseID : $courseID)), 'success', $decision === 'approve' ? 'Curriculum exception approved for this exact course pair.' : 'Curriculum exception denied.');
+		} catch (DomainException $e) {
+			if ($pdo->inTransaction()) $pdo->rollBack();
+			$error = $e->getMessage();
+		} catch (Throwable $e) {
+			if ($pdo->inTransaction()) $pdo->rollBack();
+			throw $e;
 		}
 	}
 	if ($error !== '') $selectedPrereqCourseID = $courseID !== '' ? $courseID : $returnCourseID;

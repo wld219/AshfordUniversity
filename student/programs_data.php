@@ -4,31 +4,37 @@ declare(strict_types=1);
 
 // Data for the majors & minors page.
 
-// Primary major
-$student = one(
-	$pdo,
-	'SELECT major_ID FROM Student WHERE student_ID = ?',
-	[$studentID]
-);
-
-$primaryMajorID = (int) ($student['major_ID'] ?? 0);
-
-// Declared majors
-$declaredMajors = all_rows(
-	$pdo,
-	"SELECT m.major_ID, m.major_Name, d.dept_Name, sm.date_Of_Choice
-	FROM Student_Major sm
-	JOIN Major m ON m.major_ID = sm.major_ID
-	JOIN Department d ON d.dept_ID = m.dept_ID
-	WHERE sm.student_ID = ?
-	ORDER BY sm.date_Of_Choice",
-	[$studentID]
-);
-
-$declaredMajorIDs = array_map(
+$studentAcademicProgram = resolve_student_academic_program($pdo, $studentID);
+$primaryMajorID = (int) ($studentAcademicProgram['primary_major_ID'] ?? 0);
+$rawDeclaredMajorIDs = array_map(
 	static fn(array $row): int => (int) $row['major_ID'],
-	$declaredMajors
+	all_rows($pdo, 'SELECT major_ID FROM Student_Major WHERE student_ID = ?', [$studentID])
 );
+
+// Show the authoritative stored primary alongside valid declarations even if
+// an older Student_Major link is missing. A missing choice date is not made up.
+$resolvedMajorIDs = array_values(array_unique(array_map(
+	static fn(array $row): int => (int) $row['major_ID'],
+	$studentAcademicProgram['audit_major_rows']
+)));
+$declaredMajors = [];
+if ($resolvedMajorIDs !== []) {
+	$marks = implode(',', array_fill(0, count($resolvedMajorIDs), '?'));
+	$declaredMajors = all_rows(
+		$pdo,
+		"SELECT m.major_ID, m.major_Name, d.dept_Name, sm.date_Of_Choice
+		 FROM Major m JOIN Department d ON d.dept_ID=m.dept_ID
+		 LEFT JOIN Student_Major sm ON sm.student_ID=? AND sm.major_ID=m.major_ID
+		 WHERE m.major_ID IN ($marks)
+		 ORDER BY CASE WHEN m.major_ID=? THEN 0 ELSE 1 END, sm.date_Of_Choice, m.major_ID",
+		array_merge([$studentID], $resolvedMajorIDs, [$primaryMajorID])
+	);
+}
+
+$declaredMajorIDs = array_values(array_unique(array_merge(
+	$rawDeclaredMajorIDs,
+	$resolvedMajorIDs
+)));
 
 // Majors available to add
 $availableMajors = all_rows(
@@ -59,11 +65,10 @@ foreach ($availableMajors as $major) {
 
 // Credits already earned toward each available major (based on completed courses)
 $majorCreditProgress = [];
-$studentHistory = all_rows(
-    $pdo,
-    'SELECT course_ID, Grade FROM Student_History WHERE student_ID = ? AND Grade IS NOT NULL',
-    [$studentID]
-) ?? [];
+$studentHistory = array_values(array_filter(
+	student_official_grade_records($pdo, $studentID),
+	static fn(array $row): bool => $row['Grade'] !== null && trim((string) $row['Grade']) !== ''
+));
 $completedCourseIDs = array_map(
     static fn($row) => (string) $row['course_ID'],
     $studentHistory

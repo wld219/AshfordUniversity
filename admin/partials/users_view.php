@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 $canManageUsers = ($isFullAccess || $isLockManager) && !$isReadOnly;
 $canEditSelected = $editUser && $canManageUsers && ($isLockManager || $editUser['user_Type'] !== 'Admin');
 $initialTab = 'search';

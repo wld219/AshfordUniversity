@@ -63,10 +63,17 @@ function faculty_teaching_sections(PDO $pdo, int $facultyId, int $semesterId): a
 		$pdo,
 		' SELECT DISTINCT cs.CRN, cs.course_ID, c.course_Name, c.course_Credits,
 				cs.section_No, cs.available_Seats, cs.time_Slot_ID, cs.semester_ID,
-				cs.is_Cancelled, s.semester_Name, d.dept_Name AS course_Department
+				cs.lecture_ID, cs.lab_ID, cs.is_Cancelled, s.semester_Name,
+				d.dept_Name AS course_Department,
+				(SELECT COUNT(DISTINCT e.student_ID)
+				 FROM Enrollment e
+				 WHERE e.CRN = cs.CRN AND e.semester_ID = cs.semester_ID) AS actual_enrollment,
+				LEAST(10, COALESCE(l.avail_Seats, lab.no_Of_Workstations, 0)) AS maximum_capacity
 		  FROM Course_Section cs
 		  LEFT JOIN Course c ON c.course_ID = cs.course_ID
 		  LEFT JOIN Department d ON d.dept_ID = c.dept_ID
+		  LEFT JOIN Lecture l ON l.lecture_ID = cs.lecture_ID
+		  LEFT JOIN Lab lab ON lab.lab_ID = cs.lab_ID
 		  JOIN Semester s ON s.semester_ID = cs.semester_ID
 		  WHERE cs.faculty_ID = ? AND cs.semester_ID = ? AND cs.is_Cancelled = 0
 		  ORDER BY course_ID, section_No, CRN',
@@ -86,9 +93,82 @@ function faculty_teaching_sections(PDO $pdo, int $facultyId, int $semesterId): a
 			$labelsByTimeSlot[$timeSlotId] = time_slot_label($pdo, $timeSlotId);
 		}
 		$uniqueSections[$crn]['meeting_Schedule'] = $labelsByTimeSlot[$timeSlotId];
+		$uniqueSections[$crn]['enrollment_status'] = section_enrollment_status(
+			(int) ($uniqueSections[$crn]['actual_enrollment'] ?? 0),
+			(int) ($uniqueSections[$crn]['maximum_capacity'] ?? 0),
+			(int) ($uniqueSections[$crn]['is_Cancelled'] ?? 0) === 1
+		);
 	}
 
 	return array_values($uniqueSections);
+}
+
+/**
+ * Load historical Faculty_History assignments without mixing their students
+ * with current Enrollment rows. Historical enrollment is sourced only from
+ * Student_History for the exact course, CRN, and semester.
+ */
+function faculty_teaching_history_sections(PDO $pdo, int $facultyId, int $semesterId): array
+{
+	if ($facultyId <= 0 || $semesterId <= 0) {
+		return [];
+	}
+
+	$sections = all_rows(
+		$pdo,
+		' SELECT fh.CRN, fh.course_ID, c.course_Name, c.course_Credits,
+				cs.section_No, cs.time_Slot_ID, cs.lecture_ID, cs.lab_ID,
+				fh.semester_ID, s.semester_Name, d.dept_Name AS course_Department,
+				(SELECT COUNT(DISTINCT sh.student_ID)
+				 FROM Student_History sh
+				 WHERE sh.CRN = fh.CRN
+				   AND sh.course_ID = fh.course_ID
+				   AND sh.semester_ID = fh.semester_ID) AS actual_enrollment,
+				LEAST(10, COALESCE(l.avail_Seats, lab.no_Of_Workstations, 0)) AS maximum_capacity
+		  FROM Faculty_History fh
+		  JOIN Course c ON c.course_ID = fh.course_ID
+		  JOIN Semester s ON s.semester_ID = fh.semester_ID
+		  LEFT JOIN Department d ON d.dept_ID = c.dept_ID
+		  LEFT JOIN Course_Section cs
+		    ON cs.CRN = fh.CRN AND cs.course_ID = fh.course_ID AND cs.semester_ID = fh.semester_ID
+		  LEFT JOIN Lecture l ON l.lecture_ID = cs.lecture_ID
+		  LEFT JOIN Lab lab ON lab.lab_ID = cs.lab_ID
+		  WHERE fh.faculty_ID = ? AND fh.semester_ID = ?
+		  ORDER BY c.course_ID, cs.section_No, fh.CRN',
+		[$facultyId, $semesterId]
+	);
+
+	$labelsByTimeSlot = [];
+	foreach ($sections as &$section) {
+		$timeSlotId = (int) ($section['time_Slot_ID'] ?? 0);
+		if ($timeSlotId > 0 && !array_key_exists($timeSlotId, $labelsByTimeSlot)) {
+			$labelsByTimeSlot[$timeSlotId] = time_slot_label($pdo, $timeSlotId);
+		}
+		$section['meeting_Schedule'] = $labelsByTimeSlot[$timeSlotId] ?? 'Historical schedule unavailable';
+		$section['is_Cancelled'] = 0;
+		$section['enrollment_status'] = 'Historical record';
+	}
+	unset($section);
+
+	return $sections;
+}
+
+/** Classify a scheduled section against its effective (room/10) capacity. */
+function section_enrollment_status(int $enrolled, int $maximumCapacity, bool $cancelled = false): string
+{
+	if ($cancelled) {
+		return 'Canceled';
+	}
+	if ($enrolled > $maximumCapacity) {
+		return 'Over capacity';
+	}
+	if ($enrolled <= 0) {
+		return 'Empty';
+	}
+	if ($enrolled < 5 || $maximumCapacity < 5) {
+		return 'Below minimum';
+	}
+	return 'Enrollment-qualified active';
 }
 
 /**
@@ -182,7 +262,7 @@ function faculty_workload_directory(PDO $pdo, int $semesterId): array
 	);
 
 	$byFaculty = [];
-	$counts = ['Full-Time (FT)' => 0, 'Part-Time (PT)' => 0, 'Unknown' => 0];
+	$counts = ['Full-Time (FT)' => 0, 'Part-Time (PT)' => 0, 'Unassigned' => 0, 'Unknown' => 0];
 	foreach ($rows as $row) {
 		$credits = $row['teaching_credits'] === null ? null : (int) $row['teaching_credits'];
 		$status = faculty_teaching_workload_status($credits);
@@ -204,6 +284,7 @@ function faculty_workload_directory(PDO $pdo, int $semesterId): array
 		'faculty_count' => count($byFaculty),
 		'full_time_count' => $counts['Full-Time (FT)'],
 		'part_time_count' => $counts['Part-Time (PT)'],
+		'unassigned_count' => $counts['Unassigned'],
 		'unknown_count' => $counts['Unknown'],
 	];
 }
@@ -213,6 +294,9 @@ function faculty_teaching_employment_type(?int $credits): string
 	if ($credits === null) {
 		return 'Unknown';
 	}
+	if ($credits === 0) {
+		return 'Unassigned';
+	}
 	return $credits >= 12 ? 'Full-Time' : 'Part-Time';
 }
 
@@ -220,6 +304,9 @@ function faculty_teaching_workload_status(?int $credits): string
 {
 	if ($credits === null) {
 		return 'Unknown';
+	}
+	if ($credits === 0) {
+		return 'Unassigned';
 	}
 	return $credits >= 12 ? 'Full-Time (FT)' : 'Part-Time (PT)';
 }

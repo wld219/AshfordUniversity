@@ -42,10 +42,15 @@ function faculty_attendance_sections(PDO $pdo, int $facultyId, int $semesterId):
         $pdo,
         "SELECT cs.CRN, cs.course_ID, c.course_Name, c.course_Credits,
                 cs.semester_ID, cs.time_Slot_ID, cs.section_No, cs.faculty_ID,
-                s.semester_Name, s.semester_Start
+                s.semester_Name, s.semester_Start,
+                (SELECT COUNT(DISTINCT e.student_ID) FROM Enrollment e
+                 WHERE e.CRN=cs.CRN AND e.semester_ID=cs.semester_ID) actual_enrollment,
+                LEAST(10,COALESCE(l.avail_Seats,lab.no_Of_Workstations,0)) maximum_capacity
          FROM Course_Section cs
          JOIN Course c ON c.course_ID = cs.course_ID
          JOIN Semester s ON s.semester_ID = cs.semester_ID
+         LEFT JOIN Lecture l ON l.lecture_ID=cs.lecture_ID
+         LEFT JOIN Lab lab ON lab.lab_ID=cs.lab_ID
          WHERE cs.faculty_ID = ?
            AND cs.semester_ID = ?
            AND cs.is_Cancelled = 0
@@ -64,10 +69,15 @@ function faculty_attendance_section(PDO $pdo, int $facultyId, int $semesterId, i
         $pdo,
         "SELECT cs.CRN, cs.course_ID, c.course_Name, c.course_Credits,
                 cs.semester_ID, cs.time_Slot_ID, cs.section_No, cs.faculty_ID,
-                s.semester_Name, s.semester_Start
+                s.semester_Name, s.semester_Start,
+                (SELECT COUNT(DISTINCT e.student_ID) FROM Enrollment e
+                 WHERE e.CRN=cs.CRN AND e.semester_ID=cs.semester_ID) actual_enrollment,
+                LEAST(10,COALESCE(l.avail_Seats,lab.no_Of_Workstations,0)) maximum_capacity
          FROM Course_Section cs
          JOIN Course c ON c.course_ID = cs.course_ID
          JOIN Semester s ON s.semester_ID = cs.semester_ID
+         LEFT JOIN Lecture l ON l.lecture_ID=cs.lecture_ID
+         LEFT JOIN Lab lab ON lab.lab_ID=cs.lab_ID
          WHERE cs.CRN = ?
            AND cs.faculty_ID = ?
            AND cs.semester_ID = ?
@@ -90,7 +100,7 @@ function faculty_attendance_roster(PDO $pdo, array $section, string $date): arra
            ON a.student_ID = e.student_ID
           AND a.CRN = e.CRN
           AND a.attendance_Date = ?
-          AND a.attendance_Date <= CURDATE()
+          AND a.attendance_Date <= ?
          WHERE e.CRN = ?
            AND e.semester_ID = ?
            AND cs.faculty_ID = ?
@@ -98,6 +108,7 @@ function faculty_attendance_roster(PDO $pdo, array $section, string $date): arra
          ORDER BY u.last_Name, u.first_Name, e.student_ID",
         [
             $date,
+            (new DateTimeImmutable('today', new DateTimeZone('America/New_York')))->format('Y-m-d'),
             (int) $section['CRN'],
             (int) $section['semester_ID'],
             (int) $section['faculty_ID'],
@@ -107,7 +118,7 @@ function faculty_attendance_roster(PDO $pdo, array $section, string $date): arra
 
 function faculty_attendance_date_is_today(string $date): bool
 {
-    return $date === (new DateTimeImmutable('today'))->format('Y-m-d');
+    return $date === (new DateTimeImmutable('today', new DateTimeZone('America/New_York')))->format('Y-m-d');
 }
 
 function faculty_attendance_date_is_valid(string $date): bool

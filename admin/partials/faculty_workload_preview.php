@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+?>
 <section class="faculty-workload-preview" data-workload-preview-panel role="status" aria-live="polite" aria-atomic="true">
 	<h3>Teaching workload preview</h3>
 	<p class="faculty-workload-state" data-workload-state>Select an instructor, course, and semester to preview workload.</p>

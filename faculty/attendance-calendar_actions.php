@@ -47,11 +47,6 @@ if (!faculty_attendance_date_is_valid($attendanceDate) || !faculty_attendance_da
 if (!$dateAllowed) {
 	$fail($dateMessage);
 }
-[$attendanceOpen, $windowMessage] = attendance_window_status($pdo, $crn);
-if (!$attendanceOpen) {
-	$fail($windowMessage);
-}
-
 $attendanceData = $_POST['attendance'] ?? [];
 if (!is_array($attendanceData)) {
 	$fail('Invalid attendance submission.');
@@ -84,14 +79,37 @@ foreach ($attendanceData as $studentIdRaw => $status) {
 	if ($status === '') {
 		continue; // Leave any existing value unchanged; never delete attendance here.
 	}
-	if (!in_array($status, ['Present', 'Absent'], true)) {
-		$fail('Invalid attendance status. This database supports Present and Absent.');
+	if (!in_array($status, ['Present', 'Absent', 'Late', 'Excused'], true)) {
+		$fail('Invalid attendance status.');
 	}
 	$updates[] = [$studentId, $status];
 }
 
 try {
 	$pdo->beginTransaction();
+	$lockedSection = one(
+		$pdo,
+		"SELECT cs.course_ID,cs.semester_ID,cs.faculty_ID,cs.is_Cancelled
+		 FROM Course_Section cs WHERE cs.CRN=? FOR UPDATE",
+		[$crn]
+	);
+	if (!$lockedSection
+		|| (int) $lockedSection['faculty_ID'] !== $facultyId
+		|| (int) $lockedSection['semester_ID'] !== $semesterId
+		|| (int) $lockedSection['is_Cancelled'] !== 0) {
+		throw new DomainException('This section is no longer assigned to you for the selected semester.');
+	}
+	foreach ($updates as [$studentId, $status]) {
+		$enrollment = one(
+			$pdo,
+			"SELECT e.student_ID FROM Enrollment e
+			 JOIN Course_Section cs ON cs.CRN=e.CRN AND cs.semester_ID=e.semester_ID
+			 WHERE e.student_ID=? AND e.CRN=? AND e.semester_ID=?
+			   AND cs.faculty_ID=? AND cs.is_Cancelled=0 FOR UPDATE",
+			[$studentId, $crn, $semesterId, $facultyId]
+		);
+		if (!$enrollment) throw new DomainException('A selected student is no longer enrolled in this section.');
+	}
 	$save = $pdo->prepare(
 		"INSERT INTO Attendance
 		 (student_ID, CRN, course_ID, attendance_Date, Present_Absent)
@@ -116,6 +134,11 @@ try {
 } catch (Throwable $exception) {
 	if ($pdo->inTransaction()) {
 		$pdo->rollBack();
+	}
+	if ($exception instanceof DomainException) {
+		$_SESSION['flash'] = ['type' => 'error', 'message' => $exception->getMessage()];
+		header('Location: ' . $redirect . '&date=' . rawurlencode($attendanceDate));
+		exit;
 	}
 	error_log('Attendance calendar save failed: ' . $exception->getMessage());
 	$_SESSION['flash'] = ['type' => 'error', 'message' => 'Could not save attendance.'];

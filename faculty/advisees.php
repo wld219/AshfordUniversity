@@ -144,15 +144,8 @@ $adviseeStatuses = [];
 foreach ($advisees as $advisee) {
     $sid = (int) $advisee['student_ID'];
 
-    // Cumulative GPA from completed history (computed in PHP since grade_points() is PHP-only)
-    $historyRows = all_rows(
-        $pdo,
-        "SELECT sh.Grade, c.course_Credits
-         FROM Student_History sh
-         JOIN Course c ON c.course_ID = sh.course_ID
-         WHERE sh.student_ID = ? AND sh.Grade IS NOT NULL",
-        [$sid]
-    ) ?? [];
+    // Use the same official-grade ledger as student GPA and degree audit.
+    $historyRows = student_official_grade_records($pdo, $sid);
     $gpa = null;
     $weightedPoints = 0.0;
     $gradedCredits = 0.0;
@@ -168,19 +161,9 @@ foreach ($advisees as $advisee) {
         $gpa = round($weightedPoints / $gradedCredits, 2);
     }
 
-    // Total earned credits
-    $earnedCredits = 0;
-    $creditRow = one(
-        $pdo,
-        "SELECT COALESCE(SUM(c.course_Credits), 0) AS totalCredits
-         FROM Student_History sh
-         JOIN Course c ON c.course_ID = sh.course_ID
-         WHERE sh.student_ID = ? AND sh.Grade IS NOT NULL",
-        [$sid]
-    );
-    if ($creditRow) {
-        $earnedCredits = (int) $creditRow['totalCredits'];
-    }
+    // Earned credits only count a passing grade, including a newly published
+    // Overall_Grade exactly once through the shared ledger.
+    $earnedCredits = student_earned_credits_from_records($historyRows);
 
     // Active holds
     $holds = one(
@@ -357,6 +340,7 @@ flash();
  <?php elseif(!$availableStudents): ?><p>No eligible unassigned students available.</p>
  <?php else: ?>
  <form method="post" class="adv-form"><?= csrf_field() ?><input type="hidden" name="action" value="assign_advisee">
+  <div><label for="advisee-student-search">Find eligible student</label><input type="search" id="advisee-student-search" autocomplete="off" placeholder="Search name, ID, or major" style="width:100%;min-height:42px;padding:8px;border:1px solid #b8c2d1;border-radius:7px"></div>
   <div><label for="student_id">Student</label><select name="student_id" id="student_id" required><option value="">Select student</option>
   <?php foreach($availableStudents as $st): ?><option value="<?= e($st['student_ID']) ?>"><?= e($st['first_Name'].' '.$st['last_Name'].' · '.$st['major_Name'].' · #'.$st['student_ID']) ?></option><?php endforeach; ?>
   </select></div>
@@ -382,7 +366,7 @@ flash();
  </form>
  <p class="adv-help" role="status">
   <?= e($workloadSemesterName) ?> workload across all <?= (int)$candidateWorkloadDirectory['faculty_count'] ?> faculty records:
-  <?= (int)$candidateWorkloadDirectory['full_time_count'] ?> FT · <?= (int)$candidateWorkloadDirectory['part_time_count'] ?> PT.
+  <?= (int)$candidateWorkloadDirectory['full_time_count'] ?> FT · <?= (int)$candidateWorkloadDirectory['part_time_count'] ?> PT · <?= (int)$candidateWorkloadDirectory['unassigned_count'] ?> unassigned.
   The filter only narrows this list; existing advising eligibility remains unchanged.
  </p>
  <?php if(!$visibleSwapCandidates): ?><p>No eligible faculty match this workload filter. Choose another filter or semester.</p><?php else: ?>
@@ -413,6 +397,21 @@ flash();
 </div>
 <h2 class="adv-section-title">Current Advisees (<?= $adviseeLoad ?>)</h2>
 <script>document.addEventListener('DOMContentLoaded',function(){var f=document.getElementById('swap-form');if(!f)return;f.addEventListener('submit',function(ev){var a=f.querySelectorAll('input[name="my_student_ids[]"]:checked').length,b=f.querySelectorAll('input[name="their_student_ids[]"]:checked').length;if(!a||a!==b){ev.preventDefault();alert('Select the same number of students on each side.');return;}if(!confirm('Exchange '+a+' advisee(s)? This changes both faculty assignments immediately.'))ev.preventDefault();});});</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const search = document.getElementById('advisee-student-search');
+    const select = document.getElementById('student_id');
+    if (!search || !select) return;
+    search.addEventListener('input', function () {
+        const term = search.value.trim().toLocaleLowerCase();
+        Array.from(select.options).forEach(function (option, index) {
+            if (index === 0) return;
+            option.hidden = term !== '' && !option.textContent.toLocaleLowerCase().includes(term);
+        });
+        if (select.selectedOptions[0]?.hidden) select.value = '';
+    });
+});
+</script>
 
 <div class="table-wrap">
 

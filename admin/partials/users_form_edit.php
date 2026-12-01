@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Edit-user form.
 //   - Lock manager may edit any user including admins (security level, lock flag).

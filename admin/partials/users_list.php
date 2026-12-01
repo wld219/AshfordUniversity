@@ -1,4 +1,7 @@
-<?php declare(strict_types=1); ?>
+<?php declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+ ?>
 <div class="users-results-summary" aria-live="polite">Showing <?= e(count($users)) ?> of <?= e($totalUsers) ?> matching users · Page <?= e($page) ?> of <?= e($totalPages) ?></div>
 
 <?php if ($isFullAccess && count($users) > 0): ?>

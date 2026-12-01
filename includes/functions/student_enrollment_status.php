@@ -2,14 +2,23 @@
 
 declare(strict_types=1);
 
-/**
- * Provisional graduate semester full-time threshold. This is configurable
- * here pending confirmation of the university's graduate enrollment policy.
- */
-const GRADUATE_SEMESTER_FULL_TIME_CREDITS = 9;
-
 /** Credit totals above this value are surfaced to Admin for review. */
 const STUDENT_SEMESTER_CREDIT_REVIEW_THRESHOLD = 20;
+
+/**
+ * Classify a term load using the existing university thresholds.
+ * Undergraduate full-time begins at 12 credits; the configured graduate
+ * threshold is 9. The approved 16-credit ceiling is shared by both levels.
+ */
+function student_semester_credit_status(string $academicLevel, int $registeredCredits): string
+{
+	if ($registeredCredits <= 0) return 'Not Enrolled';
+	if ($registeredCredits > 16) return 'Overloaded';
+	$fullTimeThreshold = $academicLevel === 'Graduate'
+		? GRADUATE_SEMESTER_FULL_TIME_CREDITS
+		: 12;
+	return $registeredCredits >= $fullTimeThreshold ? 'Full-Time' : 'Part-Time';
+}
 
 /**
  * Calculate semester enrollment status from active Enrollment records.
@@ -44,36 +53,20 @@ function student_semester_enrollment_status(
 		return null;
 	}
 
-	$academicLevel = (string) $row['student_Type'];
 	$registeredCredits = (int) $row['registered_credits'];
+	$academicLevel = (string) $row['student_Type'];
+	$status = student_semester_credit_status($academicLevel, $registeredCredits);
 	$fullTimeThreshold = $academicLevel === 'Graduate'
 		? GRADUATE_SEMESTER_FULL_TIME_CREDITS
 		: 12;
-
-	if ($academicLevel === 'Undergraduate') {
-		$status = match (true) {
-			$registeredCredits === 0 => 'Not Enrolled',
-			$registeredCredits < 4 => 'Below PT Minimum',
-			$registeredCredits <= 10 => 'Part-Time (PT)',
-			$registeredCredits === 11 => 'Unclassified / Review',
-			$registeredCredits <= 16 => 'Full-Time (FT)',
-			default => 'Overloaded',
-		};
-	} else {
-		$status = $registeredCredits === 0
-			? 'Not Enrolled'
-			: ($registeredCredits >= $fullTimeThreshold ? 'Full-Time (FT)' : 'Part-Time (PT)');
-	}
 
 	return [
 		'academic_level' => $academicLevel,
 		'registered_credits' => $registeredCredits,
 		'status' => $status,
 		'full_time_threshold' => $fullTimeThreshold,
-		'graduate_threshold_provisional' => $academicLevel === 'Graduate',
-		'needs_admin_review' => $academicLevel === 'Undergraduate'
-			? ($registeredCredits === 11 || $registeredCredits > 16)
-			: $registeredCredits > STUDENT_SEMESTER_CREDIT_REVIEW_THRESHOLD,
+		'part_time_max' => $fullTimeThreshold - 1,
+		'needs_admin_review' => $registeredCredits > 16,
 	];
 }
 
@@ -87,7 +80,9 @@ function student_semester_registered_courses(
 	int $semesterID,
 	bool $ungradedOnly = false
 ): array {
-	$ungradedFilter = $ungradedOnly ? ' AND e.Grade IS NULL' : '';
+	$ungradedFilter = $ungradedOnly
+		? ' AND e.Grade IS NULL AND NOT EXISTS (SELECT 1 FROM Overall_Grade og WHERE og.student_ID=e.student_ID AND og.CRN=e.CRN AND og.is_Published=1)'
+		: '';
 	$courses = all_rows(
 		$pdo,
 		"SELECT e.CRN,

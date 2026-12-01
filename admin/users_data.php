@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Data for the users page: search results, edit target, form options.
 
@@ -100,6 +103,8 @@ if ($viewID > 0 && !$viewStudent) {
 // Complete student record: reuse the same academic sources as the Student Portal.
 $viewStudentMinor = null;
 $viewStudentAdvisor = null;
+$viewStudentAcademicProgram = null;
+$viewStudentAdditionalMajors = [];
 $viewStudentEnrollments = [];
 $viewStudentHistory = [];
 $viewStudentAudit = [];
@@ -107,6 +112,8 @@ $viewStudentSummary = ['attempted'=>0,'earned'=>0,'gpa'=>null];
 $viewStudentSemesterStatuses = [];
 if ($viewStudent) {
     $sid = (int)$viewStudent['user_ID'];
+	$viewStudentAcademicProgram = resolve_student_academic_program($pdo, $sid);
+	$viewStudentAdditionalMajors = $viewStudentAcademicProgram['additional_major_names'];
 	$statusTerms = all_rows(
 		$pdo,
 		"SELECT semester_ID, semester_Name
@@ -120,10 +127,11 @@ if ($viewStudent) {
 			$viewStudentSemesterStatuses[] = $status + ['semester_Name' => (string)$term['semester_Name']];
 		}
 	}
-    $viewStudentMinor = one($pdo, 'SELECT mn.minor_Name FROM Student_Minor sm JOIN Minor mn ON mn.minor_ID=sm.minor_ID WHERE sm.student_ID=? LIMIT 1', [$sid]);
-    $viewStudentAdvisor = one($pdo, 'SELECT a.faculty_ID, a.date_Of_Appnt, u.first_Name, u.last_Name FROM Advisor a JOIN User u ON u.user_ID=a.faculty_ID WHERE a.student_ID=? LIMIT 1', [$sid]);
-    $viewStudentEnrollments = all_rows($pdo, 'SELECT en.CRN, en.Grade, s.semester_Name, c.course_ID, c.course_Name, c.course_Credits FROM Enrollment en JOIN Course_Section cs ON cs.CRN=en.CRN JOIN Course c ON c.course_ID=cs.course_ID JOIN Semester s ON s.semester_ID=cs.semester_ID WHERE en.student_ID=? ORDER BY s.semester_ID DESC, c.course_ID', [$sid]);
-    $viewStudentHistory = all_rows($pdo, 'SELECT sh.course_ID, sh.Grade, s.semester_Name, c.course_Name, c.course_Credits FROM Student_History sh JOIN Course c ON c.course_ID=sh.course_ID JOIN Semester s ON s.semester_ID=sh.semester_ID WHERE sh.student_ID=? ORDER BY sh.semester_ID DESC, sh.course_ID', [$sid]);
+	$viewStudentMinor = one($pdo, 'SELECT mn.minor_ID, mn.minor_Name FROM Student_Minor sm JOIN Minor mn ON mn.minor_ID=sm.minor_ID WHERE sm.student_ID=? ORDER BY mn.minor_Name, mn.minor_ID LIMIT 1', [$sid]);
+	$viewStudentAdvisor = one($pdo, 'SELECT a.faculty_ID, a.date_Of_Appnt, u.first_Name, u.last_Name FROM Advisor a JOIN User u ON u.user_ID=a.faculty_ID WHERE a.student_ID=? ORDER BY a.date_Of_Appnt DESC, a.faculty_ID LIMIT 1', [$sid]);
+    $viewStudentEnrollments = all_rows($pdo, 'SELECT en.CRN, COALESCE(CASE WHEN og.is_Published=1 THEN og.overall_Grade END,en.Grade) AS Grade, s.semester_Name, c.course_ID, c.course_Name, c.course_Credits FROM Enrollment en JOIN Course_Section cs ON cs.CRN=en.CRN AND cs.semester_ID=en.semester_ID JOIN Course c ON c.course_ID=cs.course_ID JOIN Semester s ON s.semester_ID=cs.semester_ID LEFT JOIN Overall_Grade og ON og.student_ID=en.student_ID AND og.CRN=en.CRN AND og.is_Published=1 WHERE en.student_ID=? ORDER BY s.semester_ID DESC, c.course_ID', [$sid]);
+    $viewStudentHistory = student_official_grade_records($pdo, $sid);
+    $viewStudentSummary['earned'] = student_earned_credits_from_records($viewStudentHistory);
     $bestGrades = [];
     $pointsTotal = 0.0; $gradedCredits = 0;
     foreach ($viewStudentHistory as $item) {
@@ -133,17 +141,18 @@ if ($viewStudent) {
         if ($pts !== null) {
             $pointsTotal += $pts * $credits;
             $gradedCredits += $credits;
-            if ($pts >= 1.0) $viewStudentSummary['earned'] += $credits;
-            $courseId = (int)$item['course_ID'];
+            $courseId = (string)$item['course_ID'];
             if (!isset($bestGrades[$courseId]) || $pts > $bestGrades[$courseId]['points']) $bestGrades[$courseId] = ['grade'=>$item['Grade'], 'points'=>$pts];
         }
     }
     if ($gradedCredits > 0) $viewStudentSummary['gpa'] = round($pointsTotal/$gradedCredits,2);
-    $programs = [['kind'=>'Major', 'name'=>(string)($viewStudent['major_Name'] ?? ''), 'id'=>(int)$viewStudent['major_ID']]];
-    if ($viewStudentMinor) {
-        $minorId = one($pdo, 'SELECT minor_ID FROM Student_Minor WHERE student_ID=? LIMIT 1', [$sid]);
-        if ($minorId) $programs[] = ['kind'=>'Minor', 'name'=>(string)$viewStudentMinor['minor_Name'], 'id'=>(int)$minorId['minor_ID']];
-    }
+	$programs = [];
+	foreach ($viewStudentAcademicProgram['audit_major_rows'] as $major) {
+		$programs[] = ['kind'=>'Major', 'name'=>(string)$major['major_Name'], 'id'=>(int)$major['major_ID']];
+	}
+	if ($viewStudentMinor) {
+		$programs[] = ['kind'=>'Minor', 'name'=>(string)$viewStudentMinor['minor_Name'], 'id'=>(int)$viewStudentMinor['minor_ID']];
+	}
     foreach ($programs as $program) {
         $major = $program['kind'] === 'Major';
         $table = $major ? 'Major_Requirement' : 'Minor_Requirement';
@@ -151,7 +160,7 @@ if ($viewStudent) {
         $requirements = all_rows($pdo, "SELECT r.course_ID, r.min_Grade_Req, c.course_Name FROM {$table} r JOIN Course c ON c.course_ID=r.course_ID WHERE r.{$column}=? ORDER BY r.course_ID", [$program['id']]);
         $items = [];
         foreach ($requirements as $req) {
-            $earned = $bestGrades[(int)$req['course_ID']]['grade'] ?? null;
+            $earned = $bestGrades[(string)$req['course_ID']]['grade'] ?? null;
             $items[] = $req + ['earned_grade'=>$earned, 'met'=>$earned !== null && grade_meets((string)$earned,(string)$req['min_Grade_Req'])];
         }
         $viewStudentAudit[] = ['kind'=>$program['kind'], 'name'=>$program['name'], 'requirements'=>$items];

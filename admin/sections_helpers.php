@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 /** Shared Create/Edit section validation and seat calculations. */
 function validate_section_form_assignment(PDO $pdo, array $assignment, ?int $ignoreCRN = null, int $enrolled = 0): array

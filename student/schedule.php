@@ -38,7 +38,9 @@ $enrollmentStatus = (string) ($semesterEnrollmentStatus['status'] ?? 'Unavailabl
 $schedule = $semesterID !== null
 	? all_rows(
 		$pdo,
-		"SELECT e.CRN, e.Grade AS final_Grade,
+		"SELECT e.CRN,
+				CASE WHEN s.semester_Start > CURDATE() THEN NULL ELSE COALESCE(CASE WHEN og.is_Published = 1 THEN og.overall_Grade END, e.Grade) END AS final_Grade,
+				CASE WHEN s.semester_Start > CURDATE() AND COALESCE(CASE WHEN og.is_Published = 1 THEN og.overall_Grade END, e.Grade) IS NOT NULL AND COALESCE(CASE WHEN og.is_Published = 1 THEN og.overall_Grade END, e.Grade) <> '' THEN 1 ELSE 0 END AS pending_future_grade,
 				c.course_ID, c.course_Name, c.course_Credits,
 				cs.section_No, cs.time_Slot_ID,
 				CONCAT_WS(' ', iu.first_Name, iu.last_Name) AS instructor_Name,
@@ -50,6 +52,8 @@ $schedule = $semesterID !== null
 			AND cs.semester_ID = e.semester_ID
 			AND cs.is_Cancelled = 0
 		 JOIN Course c ON c.course_ID = cs.course_ID
+		 JOIN Semester s ON s.semester_ID = cs.semester_ID
+		 LEFT JOIN Overall_Grade og ON og.student_ID = e.student_ID AND og.CRN = e.CRN AND og.is_Published = 1
 		 JOIN Time_Slot ts ON ts.time_Slot_ID = cs.time_Slot_ID
 		 JOIN User iu ON iu.user_ID = cs.faculty_ID
 		 LEFT JOIN Lecture lecture ON lecture.lecture_ID = cs.lecture_ID
@@ -142,6 +146,7 @@ foreach ($schedule as $course) {
 		'CRN' => (int) $course['CRN'],
 		'section' => $sectionLabel,
 		'grade' => $course['final_Grade'],
+		'grade_pending' => (int) ($course['pending_future_grade'] ?? 0) === 1,
 	];
 	$instructor = trim((string) $course['instructor_Name']);
 	if ($instructor !== '') $courseGroups[$courseID]['instructors'][$instructor] = $instructor;

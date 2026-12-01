@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 ?>
 <div class="ac-section-head ac-prereq-heading">
   <div><h2>Course Prerequisites</h2><p>View and manage prerequisites for a selected course.</p></div>
@@ -46,6 +49,26 @@ declare(strict_types=1);
       <span id="ac-prereq-bulk-count" aria-live="polite">0 records selected</span>
       <div><button type="button" class="ac-cancel-button" id="ac-prereq-clear-selection" disabled>Clear Selection</button><button type="submit" class="ac-prereq-remove" id="ac-prereq-remove-selected" disabled>Remove Selected</button></div>
     </form>
+    <?php if ($pendingPrerequisiteReviews): ?>
+      <section class="ac-prereq-review-queue" aria-labelledby="ac-prereq-review-heading">
+        <h4 id="ac-prereq-review-heading">Pending curriculum exceptions</h4>
+        <?php foreach ($pendingPrerequisiteReviews as $review): ?>
+          <div class="ac-prereq-review-row">
+            <span><strong><?= e((string) $review['course_ID']) ?> — <?= e((string) $review['course_Name']) ?></strong> may require <strong><?= e((string) $review['prerequisite_course_ID']) ?> — <?= e((string) $review['prereq_Name']) ?></strong> (minimum <?= e((string) $review['min_Grade_Req']) ?>).</span>
+            <div class="ac-prereq-review-actions">
+              <?php foreach (['approve' => 'Approve', 'deny' => 'Deny'] as $decision => $label): ?>
+                <form method="post" onsubmit="return confirm('<?= $decision === 'approve' ? 'Approve' : 'Deny' ?> only this exact prerequisite pair?');">
+                  <?= csrf_field() ?><input type="hidden" name="action" value="decide_prerequisite_review"><input type="hidden" name="course_id" value="<?= e((string) $review['course_ID']) ?>"><input type="hidden" name="prereq_id" value="<?= e((string) $review['prerequisite_course_ID']) ?>"><input type="hidden" name="decision" value="<?= e($decision) ?>"><input type="hidden" name="return_course_id" value="<?= e($selectedPrereqCourseID) ?>">
+                  <label class="sr-only" for="ac-prereq-decision-reason-<?= e($decision) ?>-<?= e(preg_replace('/[^A-Za-z0-9_-]/', '-', (string) $review['prerequisite_course_ID'])) ?>">Reason to <?= strtolower($label) ?> <?= e((string) $review['course_ID']) ?> / <?= e((string) $review['prerequisite_course_ID']) ?></label>
+                  <input id="ac-prereq-decision-reason-<?= e($decision) ?>-<?= e(preg_replace('/[^A-Za-z0-9_-]/', '-', (string) $review['prerequisite_course_ID'])) ?>" name="decision_reason" maxlength="500" required placeholder="Required decision reason">
+                  <button type="submit" class="<?= $decision === 'approve' ? 'ac-primary' : 'ac-prereq-remove' ?>"><?= e($label) ?></button>
+                </form>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </section>
+    <?php endif; ?>
     <?php endif; ?>
     <div class="ac-prereq-table-scroll">
       <table class="ac-prereq-table" id="ac-prereq-table" data-academic-sort-default="0,1">
@@ -93,14 +116,14 @@ declare(strict_types=1);
           <h4>Ineligible Prerequisites</h4>
           <div class="ac-prereq-option-list">
             <?php foreach ($ineligibleCandidates as $option): $optionID=(string)$option['course_ID']; $optionSearch=strtolower($optionID . ' ' . (string)$option['course_Name'] . ' ' . (string)$option['dept_Name']); ?>
-              <label class="ac-prereq-option is-ineligible" data-option-search="<?= e($optionSearch) ?>"><input type="checkbox" disabled aria-describedby="ac-prereq-reason-<?= e(preg_replace('/[^A-Za-z0-9_-]/', '-', $optionID)) ?>"><span><strong><?= e($optionID) ?></strong> — <?= e((string) $option['course_Name']) ?><small><?= e((string) $option['dept_Name']) ?></small><small class="ac-prereq-ineligible-reason" id="ac-prereq-reason-<?= e(preg_replace('/[^A-Za-z0-9_-]/', '-', $optionID)) ?>"><?= e((string) $option['eligibility_reason']) ?></small></span></label>
+              <label class="ac-prereq-option is-ineligible" data-option-search="<?= e($optionSearch) ?>"><input type="checkbox" name="review_prereq_ids[]" value="<?= e($optionID) ?>" <?= empty($option['reviewable']) ? 'disabled' : '' ?> aria-describedby="ac-prereq-reason-<?= e(preg_replace('/[^A-Za-z0-9_-]/', '-', $optionID)) ?>"><span><strong><?= e($optionID) ?></strong> — <?= e((string) $option['course_Name']) ?><small><?= e((string) $option['dept_Name']) ?></small><small class="ac-prereq-ineligible-reason" id="ac-prereq-reason-<?= e(preg_replace('/[^A-Za-z0-9_-]/', '-', $optionID)) ?>"><?= e((string) $option['eligibility_reason']) ?></small><?php if (!empty($option['reviewable'])): ?><small>Selectable for curriculum review; not added until approved.</small><?php endif; ?></span></label>
             <?php endforeach; ?>
           </div>
         </div>
         <p class="ac-prereq-selected-count" id="ac-prereq-selected-count" aria-live="polite">0 courses selected</p>
         <p class="ac-prereq-no-options" id="ac-prereq-no-options" hidden>No courses match this search.</p>
       </div>
-      <div class="ac-prereq-grade-field"><label for="ac-prereq-min-grade">Minimum grade</label><select name="min_grade" id="ac-prereq-min-grade"><?php foreach (['A','A-','B+','B','B-','C+','C','C-','D+','D','F'] as $grade): ?><option value="<?= e($grade) ?>" <?= $grade === 'C' ? 'selected' : '' ?>><?= e($grade) ?></option><?php endforeach; ?></select><p>Each selected prerequisite will be required.</p></div>
+      <div class="ac-prereq-grade-field"><label for="ac-prereq-min-grade">Minimum grade</label><select name="min_grade" id="ac-prereq-min-grade"><?php foreach (['A','A-','B+','B','B-','C+','C','C-','D+','D','F'] as $grade): ?><option value="<?= e($grade) ?>" <?= $grade === 'C' ? 'selected' : '' ?>><?= e($grade) ?></option><?php endforeach; ?></select><p>Eligible courses are added immediately. Selected ineligible exceptions are sent for review.</p></div>
     </div>
     <div class="ac-prereq-form-actions"><button type="button" class="ac-cancel-button" id="ac-prereq-add-cancel">Cancel</button><button type="submit" class="ac-primary" id="ac-prereq-add-submit" disabled>Add Selected Courses</button></div>
   </form>

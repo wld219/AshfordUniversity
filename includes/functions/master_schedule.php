@@ -4,6 +4,28 @@ declare(strict_types=1);
 
 // Master_Schedule record helpers (status, optimistic concurrency, audit).
 
+/**
+ * Canonical read-only Master Schedule rows for all portals.
+ * Includes canceled records so every portal can show the same status and counts.
+ */
+function master_schedule_display_rows(PDO $pdo, int $semesterID): array
+{
+	$rows = schedule_section_rows($pdo, $semesterID, true);
+	foreach ($rows as &$row) {
+		$isCancelled = (int) ($row['is_Cancelled'] ?? 0) === 1;
+		$row['schedule_Status'] = $isCancelled
+			? 'Canceled'
+			: (validate_schedule_row($row) === [] ? 'Scheduled' : 'Attention');
+		$row['enrollment_Status'] = master_schedule_enrollment_status(
+			(int) ($row['enrolled'] ?? 0),
+			(int) ($row['maximum_enrollment'] ?? 0),
+			$isCancelled
+		);
+	}
+	unset($row);
+	return $rows;
+}
+
 function master_schedule_get(PDO $pdo, int $semesterID): ?array
 {
 	return one(

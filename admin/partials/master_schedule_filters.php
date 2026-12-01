@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 ?>
 <section class="card ms-filter-card" aria-labelledby="ms-filter-heading">
     <h2 id="ms-filter-heading"><svg class="ms-filter-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4Z"/></svg> Search &amp; Filter</h2>
@@ -62,8 +65,17 @@ declare(strict_types=1);
             <label for="status">Section Status</label>
             <select name="status" id="status">
                 <option value="">All Statuses</option>
-                <?php foreach (['Scheduled', 'Attention'] as $statusOption): ?>
+                <?php foreach (['Scheduled', 'Attention', 'Canceled'] as $statusOption): ?>
                     <option value="<?= e($statusOption) ?>" <?= $filterStatus === $statusOption ? 'selected' : '' ?>><?= e($statusOption) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="ms-filter-field">
+            <label for="enrollment_status">Enrollment Status</label>
+            <select name="enrollment_status" id="enrollment_status">
+                <option value="">All Enrollment Statuses</option>
+                <?php foreach (['Empty', 'Below Minimum', 'Open', 'Full', 'Canceled'] as $enrollmentStatusOption): ?>
+                    <option value="<?= e($enrollmentStatusOption) ?>" <?= $filterEnrollmentStatus === $enrollmentStatusOption ? 'selected' : '' ?>><?= e($enrollmentStatusOption) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -73,6 +85,7 @@ declare(strict_types=1);
         <div class="ms-filter-actions">
             <button type="submit" class="btn">Search</button>
             <a class="btn light" href="master-schedule.php?semester=<?= e((string) $semesterID) ?>">Reset</a>
+            <a class="btn light" href="master-schedule.php?<?= e(http_build_query(array_merge($_GET, ['export' => 'csv']))) ?>">Export CSV</a>
         </div>
     </form>
 </section>

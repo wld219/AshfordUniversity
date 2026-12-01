@@ -1,256 +1,231 @@
 <?php
-
 declare(strict_types=1);
 
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 require_once '../includes/helpers.php';
-require_once __DIR__ . '/attendance-window.php';
 
 require_role(['Faculty']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 	http_response_code(405);
+	header('Allow: POST');
 	exit('Method not allowed.');
 }
 
 csrf_verify();
 
-// Legacy roster save route: require its own authenticated faculty context.
-$facultyID = (int) $_SESSION['user_id'];
+$facultyID = (int) ($_SESSION['user_id'] ?? 0);
 $crn = filter_var($_POST['crn'] ?? null, FILTER_VALIDATE_INT);
-$crn = $crn === false ? 0 : (int) $crn;
-$studentID = filter_var($_POST['student_id'] ?? null, FILTER_VALIDATE_INT);
-$studentID = $studentID === false ? 0 : (int) $studentID;
-$semesterID = filter_var($_POST['semester_ID'] ?? null, FILTER_VALIDATE_INT);
-$semesterID = $semesterID === false ? 0 : (int) $semesterID;
-$redirect = url('faculty/rosters.php?term=' . $semesterID . '&crn=' . $crn);
+$semesterID = filter_var($_POST['semester_id'] ?? null, FILTER_VALIDATE_INT);
+$action = trim((string) ($_POST['action'] ?? ''));
+$returnURL = url('faculty/rosters.php?term=' . max(0, (int) $semesterID) . '&crn=' . max(0, (int) $crn));
 
-$section = one(
-	$pdo,
-	"SELECT cs.course_ID, cs.semester_ID
-	 FROM Course_Section cs
-	 JOIN Semester s ON s.semester_ID = cs.semester_ID
-	 JOIN Enrollment e
-	   ON e.CRN = cs.CRN AND e.semester_ID = cs.semester_ID
-	 WHERE cs.CRN = ? AND cs.faculty_ID = ? AND cs.semester_ID = ?
-	   AND cs.is_Cancelled = 0
-	   AND s.semester_Name IN ('Fall 2026', 'Spring 2027')
-	   AND e.student_ID = ?",
-	[$crn, $facultyID, $semesterID, $studentID]
-);
-if (!$section) {
-	http_response_code(403);
-	exit('Section or student enrollment is not available to this Faculty account.');
+if (!$crn || !$semesterID || !in_array($action, ['save_grade_drafts', 'publish_midterm', 'publish_final'], true)) {
+	redirect_with_flash($returnURL, 'error', 'The grade request is invalid. Refresh the roster and try again.');
 }
 
-// Rosters action: save a grade and/or today's attendance for one student.
-//
-// Rules enforced server-side:
-//   - the section must belong to the signed-in faculty member,
-//   - grades must be valid letter grades,
-//   - grades require an open submission window or an approved exception,
-//   - attendance may only be recorded while the section is meeting,
-//   - every save is written to the audit log.
-
-$grade = strtoupper(trim((string) ($_POST['grade'] ?? '')));
-$attendance = $_POST['attendance'] ?? 'Present';
-$today = (new DateTimeImmutable('today'))->format('Y-m-d');
-$courseSection = $section;
-
-if ($courseSection) {
-
-	$errors = [];
-	$savedSomething = false;
-
-
-	// Attendance must be one of the allowed values
-	if (!in_array($attendance, ['Present', 'Absent'], true)) {
-		http_response_code(422);
-		exit('Invalid attendance status. This database supports Present and Absent.');
+try {
+	$pdo->beginTransaction();
+	$section = one(
+		$pdo,
+		"SELECT cs.CRN, cs.semester_ID, cs.faculty_ID, cs.is_Cancelled, s.semester_Name
+		 FROM Course_Section cs
+		 JOIN Semester s ON s.semester_ID = cs.semester_ID
+		 WHERE cs.CRN = ? AND cs.semester_ID = ? AND cs.faculty_ID = ?
+		 FOR UPDATE",
+		[(int) $crn, (int) $semesterID, $facultyID]
+	);
+	if (!$section || (int) $section['is_Cancelled'] !== 0
+		|| !in_array((string) $section['semester_Name'], ['Fall 2026', 'Spring 2027'], true)) {
+		throw new DomainException('Course section not found or not assigned to you.');
 	}
 
+	$rosterRows = all_rows(
+		$pdo,
+		"SELECT e.student_ID, e.Grade AS legacy_Grade,
+		        e.midterm_Grade AS legacy_midterm_Grade,
+		        sh.Grade AS protected_history_Grade,
+	        mg.midterm_Grade, mg.is_Published AS midterm_is_Published,
+	        fg.final_Grade, fg.is_Published AS final_is_Published,
+	        og.is_Published AS overall_is_Published
+		 FROM Enrollment e
+		 LEFT JOIN Student_History sh
+		   ON sh.student_ID = e.student_ID AND sh.CRN = e.CRN AND sh.semester_ID = e.semester_ID
+		 LEFT JOIN Midterm_Grade mg ON mg.student_ID = e.student_ID AND mg.CRN = e.CRN
+		 LEFT JOIN Final_Grade fg ON fg.student_ID = e.student_ID AND fg.CRN = e.CRN
+		 LEFT JOIN Overall_Grade og ON og.student_ID = e.student_ID AND og.CRN = e.CRN
+		 WHERE e.CRN = ? AND e.semester_ID = ?
+		 FOR UPDATE",
+		[(int) $crn, (int) $semesterID]
+	);
+	$rosterByStudent = [];
+	foreach ($rosterRows as $row) {
+		$rosterByStudent[(int) $row['student_ID']] = $row;
+	}
+	if ($rosterByStudent === []) {
+		throw new DomainException('There are no enrolled students in this section.');
+	}
 
-	// Grades: validate the value, then enforce the submission deadline
-	// (or an approved grade exception).
-	if ($grade !== '') {
+	$updated = 0;
+	$midtermPublished = 0;
+	$finalPublished = 0;
+	$withheld = 0;
+	$affectedStudents = [];
 
-		if (!valid_grade($grade)) {
-
-			$errors[] = 'Grades must be a letter grade such as A, B+, or C-.';
-
-		} else {
-			try {
-				$pdo->beginTransaction();
-
-				// Lock and revalidate the complete authorization/enrollment chain
-				// inside the transaction so a concurrent reassignment or drop
-				// cannot split the official grade and history writes.
-				$lockedSection = one(
-					$pdo,
-					"SELECT cs.course_ID, cs.semester_ID, cs.faculty_ID, cs.is_Cancelled,
-							e.student_ID, e.semester_ID AS enrollment_semester_ID
-					 FROM Course_Section cs
-					 JOIN Semester s ON s.semester_ID = cs.semester_ID
-					 JOIN Enrollment e
-					   ON e.CRN = cs.CRN AND e.semester_ID = cs.semester_ID
-					 WHERE cs.CRN = ? AND cs.faculty_ID = ? AND cs.semester_ID = ?
-					   AND cs.is_Cancelled = 0
-					   AND s.semester_Name IN ('Fall 2026', 'Spring 2027')
-					   AND e.student_ID = ?
-					 FOR UPDATE",
-					[$crn, $facultyID, $semesterID, $studentID]
-				);
-
-				if (!$lockedSection
-					|| (int) $lockedSection['faculty_ID'] !== $facultyID
-					|| (int) $lockedSection['semester_ID'] !== $semesterID
-					|| (int) $lockedSection['enrollment_semester_ID'] !== $semesterID
-					|| (int) $lockedSection['is_Cancelled'] !== 0) {
-					throw new RuntimeException('Section or enrollment is no longer available.');
+	if ($action === 'save_grade_drafts') {
+		$gradeInputs = [
+			'midterm' => is_array($_POST['midterm_grades'] ?? null) ? $_POST['midterm_grades'] : [],
+			'final' => is_array($_POST['final_grades'] ?? null) ? $_POST['final_grades'] : [],
+		];
+		$stageConfig = [
+			'midterm' => ['table' => 'Midterm_Grade', 'column' => 'midterm_Grade', 'legacy' => 'legacy_midterm_Grade', 'published' => 'midterm_is_Published'],
+			'final' => ['table' => 'Final_Grade', 'column' => 'final_Grade', 'legacy' => 'legacy_Grade', 'published' => 'final_is_Published'],
+		];
+		foreach ($gradeInputs as $stage => $studentGrades) {
+			$config = $stageConfig[$stage];
+			foreach ($studentGrades as $studentKey => $rawGrade) {
+				$studentID = filter_var((string) $studentKey, FILTER_VALIDATE_INT);
+				if (!$studentID || !isset($rosterByStudent[$studentID])) {
+					throw new DomainException('A grade was submitted for a student outside this section roster.');
 				}
-
-				// Do not turn a known mismatched history row for this CRN into a
-				// grade-bearing record for a different course or semester.
-				$historyRow = one(
-					$pdo,
-					'SELECT course_ID, semester_ID
-					 FROM Student_History
-					 WHERE student_ID = ? AND CRN = ?
-					 FOR UPDATE',
-					[$studentID, $crn]
-				);
-				if ($historyRow
-					&& ((string) $historyRow['course_ID'] !== (string) $lockedSection['course_ID']
-						|| (int) $historyRow['semester_ID'] !== $semesterID)) {
-					throw new DomainException('Existing course history does not match this section; manual review is required.');
+				$grade = strtoupper(trim((string) $rawGrade));
+				if ($grade !== '' && !array_key_exists($grade, grade_point_scale())) {
+					throw new DomainException('Choose a valid letter grade from the existing grading scale.');
 				}
-
-				[$gradeOpen, $gradeMessage] = grade_submission_status(
-					$pdo,
-					$studentID,
-					$crn
-				);
+				$row = $rosterByStudent[$studentID];
+				[$gradeOpen, $gradeMessage] = grade_submission_status($pdo, (int) $studentID, (int) $crn);
 				if (!$gradeOpen) {
 					throw new DomainException($gradeMessage);
 				}
-
-				$pdo->prepare(
-					"UPDATE Enrollment
-					SET Grade = ?
-					WHERE student_ID = ? AND CRN = ? AND semester_ID = ?"
-				)->execute([$grade, $studentID, $crn, $semesterID]);
-
-				$pdo->prepare(
-					"INSERT INTO Student_History
-						(student_ID, CRN, course_ID, semester_ID, Grade)
-					VALUES (?, ?, ?, ?, ?)
-					ON DUPLICATE KEY UPDATE Grade = VALUES(Grade)"
-				)->execute([
-					$studentID,
-					$crn,
-					$lockedSection['course_ID'],
-					$semesterID,
-					$grade
-				]);
-
-				audit_log(
-					$pdo,
-					'Update',
-					'Enrollment',
-					(string) $studentID,
-					'Grade submitted for CRN ' . $crn
-				);
-
-				$pdo->commit();
-				$savedSomething = true;
-			} catch (Throwable $exception) {
-				if ($pdo->inTransaction()) {
-					$pdo->rollBack();
+				$hasProtectedLegacy = trim((string) ($row['legacy_Grade'] ?? '')) !== ''
+					|| trim((string) ($row['legacy_midterm_Grade'] ?? '')) !== ''
+					|| trim((string) ($row['protected_history_Grade'] ?? '')) !== '';
+				$hasStageRecord = $row[$config['column']] !== null;
+				if ((int) ($row[$config['published']] ?? 0) === 1) {
+					if ($grade !== strtoupper(trim((string) $row[$config['column']]))) {
+					throw new DomainException('Published grades cannot be changed from Faculty Course Rosters.');
+					}
+					continue;
 				}
-
-				if ($exception instanceof DomainException) {
-					$errors[] = $exception->getMessage();
-				} else {
-					error_log('Legacy roster grade save failed: ' . $exception->getMessage());
-					$errors[] = 'Grade could not be saved. No grade or history changes were retained.';
+				if ($hasProtectedLegacy && !$hasStageRecord) {
+					throw new DomainException('An existing enrollment or academic-history grade protects this student record from replacement.');
 				}
+				if ($grade === '' && !$hasStageRecord) {
+					continue;
+				}
+				if ($grade === '' && (int) ($row[$config['published']] ?? 0) === 1) {
+					throw new DomainException('A published grade cannot be cleared through draft entry.');
+				}
+				$sql = "INSERT INTO {$config['table']} (student_ID, CRN, {$config['column']}, is_Published, graded_By)
+				        VALUES (?, ?, ?, 0, ?)
+				        ON DUPLICATE KEY UPDATE {$config['column']} = VALUES({$config['column']}), graded_By = VALUES(graded_By)";
+				$pdo->prepare($sql)->execute([(int) $studentID, (int) $crn, $grade !== '' ? $grade : null, $facultyID]);
+				$updated++;
+				$affectedStudents[(int) $studentID] = true;
 			}
 		}
-	}
-
-
-	// Attendance: only while the section is actually meeting
-	[$dateAllowed, $dateMessage] = attendance_date_allowed(
-		$pdo,
-		$crn,
-		$today
-	);
-	if (!$dateAllowed) {
-		$errors[] = $dateMessage;
-	}
-	[$attendanceOpen, $attendanceMessage] = attendance_window_status(
-		$pdo,
-		$crn
-	);
-
-	if (!$dateAllowed) {
-		// The date/semester check above already explains why no attendance is saved.
-	} elseif (!$attendanceOpen) {
-
-		$errors[] = $attendanceMessage;
-
+		if ($updated === 0) {
+			throw new DomainException('No grade drafts were changed. Select grades before saving.');
+		}
+		audit_log($pdo, 'Update', 'Course_Grade_Draft', (string) $crn, "Faculty {$facultyID} saved {$updated} grade field(s) for semester {$semesterID}.");
 	} else {
-
-		try {
-			$pdo->beginTransaction();
-			// The existing Attendance primary key safely updates a same-day mark.
-			$pdo->prepare(
-				"INSERT INTO Attendance
-					(student_ID, CRN, course_ID, attendance_Date, Present_Absent)
-				 VALUES (?, ?, ?, ?, ?)
-				 ON DUPLICATE KEY UPDATE Present_Absent = VALUES(Present_Absent)"
-			)->execute([
-				$studentID,
-				$crn,
-				$courseSection['course_ID'],
-				$today,
-				$attendance
-			]);
-			audit_log(
-				$pdo,
-				'Update',
-				'Attendance',
-				(string) $studentID,
-				'Attendance recorded for CRN ' . $crn
-			);
-			$pdo->commit();
-			$savedSomething = true;
-		} catch (Throwable $exception) {
-			if ($pdo->inTransaction()) {
-				$pdo->rollBack();
+		$isMidterm = $action === 'publish_midterm';
+		$table = $isMidterm ? 'Midterm_Grade' : 'Final_Grade';
+		$column = $isMidterm ? 'midterm_Grade' : 'final_Grade';
+		$publishCountKey = $isMidterm ? 'midtermPublished' : 'finalPublished';
+		foreach ($rosterByStudent as $studentID => $row) {
+			$grade = trim((string) ($row[$column] ?? ''));
+			if ($grade === '') {
+				continue;
 			}
-			error_log('Roster attendance save failed: ' . $exception->getMessage());
-			$errors[] = 'Attendance could not be saved.';
+			$hasProtectedLegacy = trim((string) ($row['legacy_Grade'] ?? '')) !== ''
+				|| trim((string) ($row['legacy_midterm_Grade'] ?? '')) !== ''
+				|| trim((string) ($row['protected_history_Grade'] ?? '')) !== '';
+			if ($hasProtectedLegacy && (int) ($row[$isMidterm ? 'midterm_is_Published' : 'final_is_Published'] ?? 0) !== 1) {
+				$withheld++;
+				continue;
+			}
+			[$gradeOpen] = grade_submission_status($pdo, (int) $studentID, (int) $crn);
+			if (!$gradeOpen) {
+				$withheld++;
+				continue;
+			}
+			$pdo->prepare("UPDATE {$table} SET is_Published = 1, graded_By = ? WHERE student_ID = ? AND CRN = ? AND {$column} IS NOT NULL AND {$column} <> ''")
+				->execute([$facultyID, (int) $studentID, (int) $crn]);
+			// Count eligible saved records, including an idempotent re-publish.
+			${$publishCountKey}++;
+			$affectedStudents[(int) $studentID] = true;
+		}
+		if (${$publishCountKey} === 0) {
+			throw new DomainException($withheld > 0
+				? 'No saved grades could be published because grading windows are closed or existing records are protected.'
+				: 'There are no saved grades to publish for this section.');
 		}
 	}
 
-
-	if (count($errors) > 0) {
-
-		$_SESSION['flash'] = [
-			'type' => 'error',
-			'message' => implode(' ', $errors)
-		];
-
-	} elseif ($savedSomething) {
-
-		$_SESSION['flash'] = [
-			'type' => 'success',
-			'message' => 'Student record updated.'
-		];
+	// Overall_Grade is the sole official current grade. It is written only
+	// after both component grades have been published and both values map to
+	// the existing letter-grade point scale. Existing Enrollment and history
+	// rows are preserved as read-only legacy records.
+	$overallUpdated = 0;
+	foreach (array_keys($affectedStudents) as $studentID) {
+		$components = one(
+			$pdo,
+			"SELECT mg.midterm_Grade, mg.is_Published AS midterm_published,
+			        fg.final_Grade, fg.is_Published AS final_published
+			 FROM Midterm_Grade mg
+			 JOIN Final_Grade fg ON fg.student_ID = mg.student_ID AND fg.CRN = mg.CRN
+			 WHERE mg.student_ID = ? AND mg.CRN = ?
+			 FOR UPDATE",
+			[(int) $studentID, (int) $crn]
+		);
+		if (!$components || (int) $components['midterm_published'] !== 1 || (int) $components['final_published'] !== 1) {
+			continue;
+		}
+		$overall = weighted_overall_letter_grade(
+			(string) $components['midterm_Grade'],
+			(string) $components['final_Grade']
+		);
+		if ($overall === null) {
+			continue;
+		}
+		$pdo->prepare(
+			'INSERT INTO Overall_Grade (student_ID, CRN, overall_Grade, is_Published, graded_By)
+			 VALUES (?, ?, ?, 1, ?)
+			 ON DUPLICATE KEY UPDATE overall_Grade = VALUES(overall_Grade), is_Published = 1, graded_By = VALUES(graded_By)'
+		)->execute([(int) $studentID, (int) $crn, $overall, $facultyID]);
+		$overallUpdated++;
 	}
-}
 
-header('Location: ' . $redirect);
-exit;
+	if ($overallUpdated > 0) {
+		audit_log($pdo, 'Publish', 'Overall_Grade', (string) $crn, "Faculty {$facultyID} published {$overallUpdated} official overall grade(s) for semester {$semesterID}.");
+	}
+	if ($action !== 'save_grade_drafts') {
+		$stageName = $action === 'publish_midterm' ? 'Midterm_Grade' : 'Final_Grade';
+		$stagePublishedCount = $action === 'publish_midterm' ? $midtermPublished : $finalPublished;
+		audit_log($pdo, 'Publish', $stageName, (string) $crn, "Faculty {$facultyID} published {$stagePublishedCount} saved grade(s) for semester {$semesterID}; {$withheld} withheld.");
+	}
+
+	$pdo->commit();
+	if ($action === 'save_grade_drafts') {
+		$message = "Saved {$updated} grade draft field(s).";
+	} else {
+		$publishedCount = $action === 'publish_midterm' ? $midtermPublished : $finalPublished;
+		$stageName = $action === 'publish_midterm' ? 'midterm' : 'final';
+		$message = "Published {$publishedCount} {$stageName} grade(s).";
+		if ($overallUpdated > 0) $message .= " {$overallUpdated} official Overall grade(s) are now available to students.";
+		if ($withheld > 0) $message .= " {$withheld} record(s) were withheld by grading-window or protected-record rules.";
+	}
+	redirect_with_flash($returnURL, 'success', $message);
+} catch (Throwable $error) {
+	if ($pdo->inTransaction()) $pdo->rollBack();
+	if (!$error instanceof DomainException) {
+		error_log('Faculty grade workflow failed: ' . $error->getMessage());
+	}
+	redirect_with_flash(
+		$returnURL,
+		'error',
+		$error instanceof DomainException ? $error->getMessage() : 'The grade request could not be completed. No grade changes were saved.'
+	);
+}

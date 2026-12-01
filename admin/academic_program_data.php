@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 /** Server-side search, sorting, pagination, and requirement data for programs. */
 function academic_program_list(PDO $pdo, string $type, string $search, int $departmentID, string $sort, string $direction, int $page): array

@@ -1,20 +1,25 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 $firstRecord = $totalRows === 0 ? 0 : (($page - 1) * $perPage) + 1;
 $lastRecord = min($page * $perPage, $totalRows);
 $scheduleSortLabels = [
     'crn' => 'CRN', 'course_id' => 'Course ID', 'credits' => 'Credits', 'course_name' => 'Course Name',
     'section' => 'Section ID', 'instructor' => 'Instructor', 'room' => 'Room', 'days' => 'Days',
-    'time' => 'Meeting Times', 'minimum' => 'Minimum Seats', 'capacity' => 'Seat Capacity',
-    'enrolled' => 'Actual Enrollment', 'mode' => 'Mode', 'status' => 'Status',
+    'time' => 'Meeting Time', 'department' => 'Department', 'minimum' => 'Minimum Enrollment',
+    'available' => 'Available Seats', 'capacity' => 'Seat Capacity', 'enrolled' => 'Actual Enrollment',
+    'mode' => 'Mode', 'status' => 'Schedule Status', 'enrollment_status' => 'Enrollment Status',
 ];
 $scheduleColumns = [
     ['crn', 'CRN'], ['course_id', 'Course ID'], ['credits', 'Credits'], ['course_name', 'Course Name'],
     ['section', 'Section ID'], ['instructor', 'Instructor'], ['room', 'Room'], ['days', 'Days'],
-    ['time', 'Meeting Times'], ['minimum', 'Minimum Seats'], ['capacity', 'Seat Capacity'],
-    ['enrolled', 'Actual Enrollment'], ['mode', 'Mode'], ['status', 'Status'],
+    ['time', 'Meeting Time'], ['department', 'Department'], ['minimum', 'Minimum Enrollment'],
+    ['available', 'Available Seats'], ['capacity', 'Seat Capacity'], ['enrolled', 'Actual Enrollment'],
+    ['mode', 'Mode'], ['status', 'Schedule Status'], ['enrollment_status', 'Enrollment Status'],
 ];
 $buildScheduleUrl = static function (array $changes = []): string {
     $query = array_merge($_GET, $changes);
@@ -35,20 +40,18 @@ $buildScheduleUrl = static function (array $changes = []): string {
                         $nextDirection = $sort === $key && $direction === 'asc' ? 'desc' : 'asc';
                         $arrow = $sort === $key ? ($direction === 'asc' ? '↑' : '↓') : '↕';
                     ?>
-                        <th scope="col" class="sort-<?= e($key) ?>" <?= $key === 'minimum' ? 'title="Minimum seats are not stored in the current database schema."' : ($key === 'mode' ? 'title="The schema has no per-section mode field; In-Person is derived from an assigned physical classroom."' : '') ?>><a href="<?= e($buildScheduleUrl(['sort' => $key, 'direction' => $nextDirection, 'page' => 1])) ?>" aria-label="Sort by <?= e($label) ?> <?= $nextDirection === 'asc' ? 'ascending' : 'descending' ?>"><?= e($label) ?><span class="ms-sort-arrow" aria-hidden="true"><?= $arrow ?></span></a></th>
+                        <th scope="col" class="sort-<?= e($key) ?>" <?= $key === 'mode' ? 'title="The schema has no per-section mode field; In-Person is derived from an assigned physical classroom."' : '' ?>><a href="<?= e($buildScheduleUrl(['sort' => $key, 'direction' => $nextDirection, 'page' => 1])) ?>" aria-label="Sort by <?= e($label) ?> <?= $nextDirection === 'asc' ? 'ascending' : 'descending' ?>"><?= e($label) ?><span class="ms-sort-arrow" aria-hidden="true"><?= $arrow ?></span></a></th>
                     <?php endforeach; ?>
                 </tr></thead>
                 <tbody>
                 <?php if ($pageRows === []): ?>
-                    <tr><td colspan="14" class="ms-empty-cell"><strong>No sections match these filters.</strong><span>Adjust the search or filter selections and try again.</span></td></tr>
+                    <tr><td colspan="17" class="ms-empty-cell"><strong>No sections match these filters.</strong><span>Adjust the search or filter selections and try again.</span></td></tr>
                 <?php else: foreach ($pageRows as $row):
-                    $rowErrors = validate_schedule_row($row);
-                    $isScheduled = $rowErrors === [];
+                    $scheduleStatus = (string)($row['schedule_Status'] ?? 'Attention');
+                    $isScheduled = $scheduleStatus === 'Scheduled';
+                    $isCanceled = $scheduleStatus === 'Canceled';
                     $meeting = format_time_range(isset($row['start_Time']) ? (string) $row['start_Time'] : null, isset($row['end_Time']) ? (string) $row['end_Time'] : null);
-                    $roomCode = (string) ($row['building_Abbreviation'] ?? '');
-                    $roomNumber = (string) ($row['room_Number'] ?? '');
-                    $roomText = $roomCode !== '' ? $roomCode . ($roomNumber !== '' ? '-' . $roomNumber : '') : (string) ($row['room_Label'] ?? 'Unassigned');
-                    $roomTitle = trim((string) ($row['building_Name'] ?? '') . ($roomNumber !== '' ? ' ' . $roomNumber : ''));
+                    $roomText = (string) ($row['room_Label'] ?? 'Unassigned');
                 ?>
                     <tr>
                         <td class="ms-crn-cell"><span><?= e((string) $row['CRN']) ?></span><button type="button" class="ms-copy-crn" data-copy-crn="<?= e((string) $row['CRN']) ?>" aria-label="Copy CRN <?= e((string) $row['CRN']) ?>" title="Copy CRN"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="1.5"/><path d="M13 6V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v9A1.5 1.5 0 0 0 4 14.5h3"/></svg></button></td>
@@ -57,14 +60,17 @@ $buildScheduleUrl = static function (array $changes = []): string {
                         <td class="ms-course-name" title="<?= e((string) $row['course_Name']) ?>"><?= e((string) $row['course_Name']) ?></td>
                         <td class="ms-nowrap"><?= e(str_pad((string) $row['section_No'], 2, '0', STR_PAD_LEFT)) ?></td>
                         <td class="ms-instructor" title="<?= e((string) $row['faculty_Name']) ?>"><?= e((string) $row['faculty_Name']) ?></td>
-                        <td class="ms-nowrap" title="<?= e($roomTitle !== '' ? $roomTitle : (string) ($row['room_Label'] ?? 'Unassigned')) ?>"><?= e($roomText) ?></td>
+                        <td class="ms-nowrap" title="<?= e($roomText) ?>"><?= e($roomText) ?></td>
                         <td class="ms-nowrap"><?= e(implode(', ', array_map(static fn(string $day): string => substr($day, 0, 3), $row['days'] ?? []))) ?></td>
                         <td class="ms-nowrap"><?= e($meeting) ?></td>
-                        <td class="ms-numeric" title="Minimum seats are not stored in the current database schema.">—</td>
-                        <td class="ms-numeric"><?= isset($row['capacity']) ? e((string) $row['capacity']) : '—' ?></td>
+                        <td class="ms-nowrap"><?= e((string) ($row['dept_Name'] ?? '—')) ?></td>
+                        <td class="ms-numeric">5</td>
+                        <td class="ms-numeric"><?= e((string) ($row['remaining_Seats'] ?? 0)) ?></td>
+                        <td class="ms-numeric"><?= e((string) ($row['maximum_enrollment'] ?? 0)) ?></td>
                         <td class="ms-numeric"><?= e((string) ($row['enrolled'] ?? 0)) ?></td>
                         <td class="ms-nowrap" title="In-Person is derived from an assigned physical classroom; no per-section mode field is stored."><?= e((string) ($row['instruction_Mode'] ?? '—')) ?></td>
-                        <td><span class="ms-section-status <?= $isScheduled ? 'is-scheduled' : 'needs-attention' ?>"><?= $isScheduled ? 'Scheduled' : 'Attention' ?></span></td>
+                        <td><span class="ms-section-status <?= $isCanceled ? 'is-canceled' : ($isScheduled ? 'is-scheduled' : 'needs-attention') ?>"><?= e($scheduleStatus) ?></span></td>
+                        <td><span class="ms-enrollment-status is-<?= e(strtolower(str_replace(' ', '-', (string) ($row['enrollment_Status'] ?? 'Empty')))) ?>"><?= e((string) ($row['enrollment_Status'] ?? 'Empty')) ?></span></td>
                     </tr>
                 <?php endforeach; endif; ?>
                 </tbody>

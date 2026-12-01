@@ -149,6 +149,16 @@ $student = one(
 	[$studentID]
 );
 $studentAcademicProgram = resolve_student_academic_program($pdo, $studentID);
+$studentAdvisor = one(
+	$pdo,
+	"SELECT CONCAT_WS(' ', u.first_Name, u.last_Name) AS advisor_Name
+	 FROM Advisor a JOIN User u ON u.user_ID = a.faculty_ID
+	 WHERE a.student_ID = ?
+	 ORDER BY a.date_Of_Appnt DESC, a.faculty_ID
+	 LIMIT 1",
+	[$studentID]
+);
+$studentAdvisorName = trim((string) ($studentAdvisor['advisor_Name'] ?? '')) ?: 'Not assigned';
 
 
 page_start(

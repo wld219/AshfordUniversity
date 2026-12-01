@@ -6,14 +6,7 @@ declare(strict_types=1);
 // student's best recorded grade for each required course.
 
 // Best grade earned per course (for requirement checks)
-$history = all_rows(
-	$pdo,
-	"SELECT course_ID, Grade
-	FROM Student_History
-	WHERE student_ID = ?
-	AND Grade IS NOT NULL",
-	[$studentID]
-);
+$history = student_official_grade_records($pdo, $studentID);
 
 $bestGrades = [];
 
@@ -70,33 +63,12 @@ function audit_requirements(array $requirements, array $bestGrades): array
 	];
 }
 
-// Student's declared majors and minor
-$declaredMajors = all_rows(
-	$pdo,
-	"SELECT m.major_ID, m.major_Name, d.dept_Name
-	FROM Student_Major sm
-	JOIN Major m ON m.major_ID = sm.major_ID
-	JOIN Department d ON d.dept_ID = m.dept_ID
-	WHERE sm.student_ID = ?
-	ORDER BY sm.date_Of_Choice",
-	[$studentID]
-);
-
-$primaryMajorID = (int) (one(
-	$pdo,
-	'SELECT major_ID FROM Student WHERE student_ID = ?',
-	[$studentID]
-)['major_ID'] ?? 0);
-
-$declaredMinor = one(
-	$pdo,
-	"SELECT mn.minor_ID, mn.minor_Name
-	FROM Student_Minor sm
-	JOIN Minor mn ON mn.minor_ID = sm.minor_ID
-	WHERE sm.student_ID = ?
-	LIMIT 1",
-	[$studentID]
-);
+// Use the shared program resolver so Admin and Student Degree Audit evaluate
+// the same stored primary major, additional declarations, and minors.
+$studentAcademicProgram = resolve_student_academic_program($pdo, $studentID);
+$declaredMajors = $studentAcademicProgram['audit_major_rows'];
+$primaryMajorID = (int) ($studentAcademicProgram['primary_major_ID'] ?? 0);
+$declaredMinors = $studentAcademicProgram['minor_rows'];
 
 $audits = [];
 
@@ -119,7 +91,7 @@ foreach ($declaredMajors as $major) {
 	] + audit_requirements($requirements, $bestGrades);
 }
 
-if ($declaredMinor) {
+foreach ($declaredMinors as $declaredMinor) {
 
 	$requirements = all_rows(
 		$pdo,

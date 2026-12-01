@@ -17,7 +17,7 @@ function nav_items(string $role): array
                 ['Degree Audit', 'degree-audit.php'],
                 ['Unofficial Transcript', 'transcript.php'],
                 ['Holds', 'holds.php'],
-                ['My Advisor', 'advisor.php'],
+                ['Advising & Appointments', 'advisor.php'],
                 ['Majors & Minors', 'programs.php'],
                 ['Catalog', 'catalog.php'],
                 ['Buildings', 'buildings.php'],
@@ -26,19 +26,18 @@ function nav_items(string $role): array
 
         case 'Faculty':
             return [
-                ['__section', 'DASHBOARD'],
+                ['__section', 'Dashboard'],
                 ['Overview', 'dashboard.php'],
+                ['__section', 'Teaching Management'],
                 ['My Schedule', 'schedule.php'],
                 ['Course Rosters', 'rosters.php'],
                 ['Attendance', 'attendance-weekly.php'],
-                ['__section', 'ACADEMIC ADVISING'],
+                ['__section', 'Academic Advising'],
                 ['My Advisees', 'advisees.php'],
                 ['Advising & Appointments', 'advising_appointments.php'],
-                ['__section', 'RESOURCES & ACCOUNT'],
+                ['__section', 'Academic Resources'],
                 ['Master Schedule', 'master-schedule.php'],
-                ['Catalog', 'catalog.php'],
-                ['My Profile', 'profile.php'],
-                ['Log Out', '../logout.php']
+                ['Course Catalog', 'catalog.php']
             ];
 
         case 'Admin':
@@ -48,7 +47,7 @@ function nav_items(string $role): array
                 ['Dashboard', 'dashboard.php'],
                 ['__section', 'Academic Administration'],
                 ['User Management', 'users.php'],
-                ['Enrollment Management', 'sections.php'],
+                ['Enrollment Management', 'enrollments.php'],
                 ['Degree Audit', 'degree-audit.php'],
                 ['Course Management', 'academic.php'],
                 ['Course Sections', 'sections.php'],
@@ -60,6 +59,7 @@ function nav_items(string $role): array
         case 'StatStaff':
             return [
                 ['Overview', 'dashboard.php'],
+                ['Master Schedule', 'master-schedule.php'],
                 ['Anonymous Reports', 'reports.php'],
             ];
 
@@ -96,6 +96,39 @@ function page_start(
 			$adminSecurityLevel = 'Read-Only';
 		}
 	}
+
+	$facultyAccountName = trim((string) $name);
+	$facultyAccountId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
+	if ($role === 'Faculty' && $facultyAccountId > 0 && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
+		try {
+			$facultyAccountStmt = $GLOBALS['pdo']->prepare(
+				"SELECT f.faculty_ID, u.first_Name, u.middle_Name, u.last_Name
+				 FROM Faculty f
+				 JOIN User u ON u.user_ID = f.faculty_ID
+				 WHERE f.faculty_ID = ? AND u.user_Type = 'Faculty'"
+			);
+			$facultyAccountStmt->execute([$facultyAccountId]);
+			$facultyAccount = $facultyAccountStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+			if ($facultyAccount !== null) {
+				$facultyAccountId = (int) $facultyAccount['faculty_ID'];
+				$facultyAccountName = trim(implode(' ', array_filter([
+					(string) ($facultyAccount['first_Name'] ?? ''),
+					(string) ($facultyAccount['middle_Name'] ?? ''),
+					(string) ($facultyAccount['last_Name'] ?? ''),
+				], static fn(string $part): bool => trim($part) !== '')));
+			}
+		} catch (Throwable $exception) {
+			// Keep the authenticated session values available if the optional profile lookup fails.
+		}
+	}
+	if ($facultyAccountName === '') $facultyAccountName = trim((string) ($name ?? ''));
+	$facultyInitials = '';
+	$facultyInitialCount = 0;
+	foreach (preg_split('/\s+/', $facultyAccountName, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $namePart) {
+		$facultyInitials .= function_exists('mb_substr') ? mb_substr($namePart, 0, 1, 'UTF-8') : substr($namePart, 0, 1);
+		if (++$facultyInitialCount >= 2) break;
+	}
+	$facultyInitials = strtoupper($facultyInitials);
 
     ?>
 
@@ -136,8 +169,9 @@ function page_start(
 
     </head>
 
-    <body class="<?= $role === 'Student' ? 'student-portal-theme ashford-admin-collapsible' : ($role === 'Faculty' ? 'ashford-admin-collapsible faculty-portal-shell' : ($role === 'Admin' ? 'ashford-admin-collapsible admin-portal-shell' : '')) ?>">
+    <body class="<?= $role === 'Student' ? 'student-portal-theme ashford-admin-collapsible' : ($role === 'Faculty' ? 'faculty-portal-shell' : ($role === 'Admin' ? 'ashford-admin-collapsible admin-portal-shell' : '')) ?>">
 
+    <?php if ($role !== 'Faculty'): ?>
     <header class="topbar">
 
 
@@ -185,22 +219,9 @@ function page_start(
         </div>
 
     </header>
-
+    <?php endif; ?>
 
     <div class="shell">
-<?php if ($role === 'Faculty'): ?>
-<button type="button" id="admin-sidebar-toggle" class="admin-sidebar-toggle faculty-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Collapse navigation" title="Collapse navigation">
-    <svg class="faculty-sidebar-icon faculty-sidebar-icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>
-    </svg>
-    <svg class="faculty-sidebar-icon faculty-sidebar-icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m13 9 3 3-3 3"/>
-    </svg>
-</button>
-<?php endif; ?>
-
-
-        
         <aside class="sidebar" <?= in_array($role, ['Admin', 'Student', 'Faculty'], true) ? 'id="admin-sidebar"' : '' ?>>
 <?php if ($role === 'Admin'): ?>
             <div class="admin-sidebar-brand">
@@ -211,6 +232,15 @@ function page_start(
                 <button type="button" id="admin-sidebar-toggle" class="admin-sidebar-toggle" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Collapse navigation" title="Collapse navigation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-12 3 3-3 3"/></svg></button>
             </div>
             <nav class="admin-sidebar-nav" aria-label="Admin navigation">
+<?php endif; ?>
+<?php if ($role === 'Faculty'): ?>
+            <div class="admin-sidebar-brand faculty-sidebar-brand">
+                <a class="admin-sidebar-identity" href="dashboard.php" aria-label="Ashford University Faculty Portal">
+                    <span class="admin-sidebar-cap" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 20-10 20 10-20 10L4 17Z"/><path d="M12 22v10c7 6 17 6 24 0V22M42 18v13"/><circle cx="42" cy="34" r="2" fill="currentColor" stroke="none"/></svg></span>
+                    <span class="admin-sidebar-brand-copy"><strong>Ashford University</strong><small>Faculty Portal</small></span>
+                </a>
+            </div>
+            <nav class="admin-sidebar-nav faculty-sidebar-nav" aria-label="Faculty navigation">
 <?php endif; ?>
 <?php if ($role === 'Student'): ?>
 <button type="button"
@@ -229,7 +259,7 @@ function page_start(
 
                 if (in_array($role, ['Faculty', 'Admin'], true) && ($item[0] ?? '') === '__section'):
                     ?>
-                    <h2 class="<?= $role === 'Admin' ? 'admin-nav-section' : 'faculty-nav-section' ?>"><?= e($item[1]) ?></h2>
+                    <h2 class="admin-nav-section"><?= e($item[1]) ?></h2>
                     <?php
                     continue;
                 endif;
@@ -237,13 +267,16 @@ function page_start(
                 $label = $item[0];
                 $url = $item[1];
 
-                $isActive = $active === $url && !($role === 'Admin' && $label === 'Enrollment Management');
+                $isActive = $active === $url;
                 if ($role === 'Faculty' && $label === 'Attendance') {
                     $isActive = in_array($active, [
                         'attendance-weekly.php',
                         'attendance-calendar.php',
                         'attendance-history.php',
                     ], true);
+                }
+                if ($role === 'Faculty' && $label === 'My Advisees' && $active === 'advisee_swap.php') {
+                    $isActive = true;
                 }
 
                 if ($isActive) {
@@ -291,7 +324,7 @@ $studentIcons = [
                         'Degree Audit' => '<path d="m3 10 9-6 9 6-9 6-9-6Z"/><path d="M7 13v5c3 2 7 2 10 0v-5"/>',
                         'Unofficial Transcript' => '<path d="M6 2h9l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
                         'Holds' => '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v4M12 17h.01"/>',
-                        'My Advisor' => '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+                        'Advising & Appointments' => '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/>',
                         'Majors & Minors' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="m10 8 2 2 4-4"/>',
                         'Catalog' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
                         'Buildings' => '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-5h6v5M8 7h1M15 7h1M8 11h1M15 11h1"/>',
@@ -317,9 +350,7 @@ $facultyIcons = [
                         'My Advisees' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
                         'Advising & Appointments' => '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/>',
                         'Master Schedule' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-                        'Catalog' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
-                        'My Profile' => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-                        'Log Out' => '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
+                        'Course Catalog' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
                     ];
 ?>
 <span class="admin-nav-icon" aria-hidden="true">
@@ -336,6 +367,7 @@ $facultyIcons = [
 $statstaffIcons = [
                         'Overview' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
                         'Anonymous Reports' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+                        'Master Schedule' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
 ];
 ?>
 <span class="admin-nav-icon" aria-hidden="true">
@@ -357,6 +389,16 @@ $statstaffIcons = [
             <div class="admin-sidebar-account">
                 <span class="admin-sidebar-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>
                 <span class="admin-sidebar-account-copy"><strong><?= e($name) ?></strong><small><?= e($adminSecurityLevel !== '' ? $adminSecurityLevel : 'Read-Only') ?></small></span>
+            </div>
+<?php endif; ?>
+<?php if ($role === 'Faculty'): ?>
+            </nav>
+            <div class="faculty-sidebar-account">
+                <span class="faculty-sidebar-avatar" aria-hidden="true"><?= e($facultyInitials) ?></span>
+                <div class="faculty-sidebar-account-copy">
+                    <a class="faculty-sidebar-name" href="profile.php" title="View profile" aria-label="View profile for <?= e($facultyAccountName) ?>" <?= $active === 'profile.php' ? 'aria-current="page"' : '' ?>><?= e($facultyAccountName) ?></a>
+                    <a class="faculty-sidebar-logout" href="<?= e(app_base_path() . '/logout.php') ?>">Log Out</a>
+                </div>
             </div>
 <?php endif; ?>
 
@@ -389,16 +431,17 @@ function page_end(): void
         const sidebar=document.getElementById('admin-sidebar');
         if(!toggle||!sidebar)return;
         const adminShell=body.classList.contains('admin-portal-shell');
-        const storageKey='ashford-admin-sidebar-collapsed';
-        let collapsed=adminShell ? (localStorage.getItem(storageKey)===null ? matchMedia('(max-width: 760px)').matches : localStorage.getItem(storageKey)==='true') : false;
+        const facultyShell=body.classList.contains('faculty-portal-shell');
+        const storageKey=facultyShell?'ashford-faculty-sidebar-collapsed':'ashford-admin-sidebar-collapsed';
+        let collapsed=(adminShell||facultyShell) ? (localStorage.getItem(storageKey)===null ? matchMedia('(max-width: 760px)').matches : localStorage.getItem(storageKey)==='true') : false;
         function render(){
           body.classList.toggle('admin-sidebar-collapsed',collapsed);
           toggle.setAttribute('aria-expanded',String(!collapsed));
           toggle.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation');
           toggle.title=collapsed?'Expand navigation':'Collapse navigation';
-          sidebar.querySelectorAll('a').forEach(a=>{if(a.classList.contains('admin-sidebar-identity'))return;a.title=collapsed?a.textContent.trim():'';});
+          sidebar.querySelectorAll('a').forEach(a=>{if(a.classList.contains('admin-sidebar-identity'))return;a.title=collapsed?(a.getAttribute('aria-label')||a.textContent.trim()):'';});
         }
-        toggle.addEventListener('click',function(){collapsed=!collapsed;if(adminShell)localStorage.setItem(storageKey,String(collapsed));render();});
+        toggle.addEventListener('click',function(){collapsed=!collapsed;if(adminShell||facultyShell)localStorage.setItem(storageKey,String(collapsed));render();});
         render();
       })();
     </script>

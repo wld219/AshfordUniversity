@@ -81,19 +81,15 @@ function check_already_registered(PDO $pdo, int $studentID, int $crn): ?string
 // A passing course cannot be retaken.
 function check_course_already_passed(PDO $pdo, int $studentID, array $section): ?string
 {
-	$passed = one(
-		$pdo,
-		"SELECT 1
-		FROM Student_History
-		WHERE student_ID = ?
-		AND course_ID = ?
-		AND Grade IN (
-			'A', 'A-', 'B+', 'B', 'B-',
-			'C+', 'C', 'C-', 'D+', 'D'
-		)
-		LIMIT 1",
-		[$studentID, $section['course_ID']]
-	);
+	$passed = false;
+	foreach (student_official_grade_records($pdo, $studentID) as $record) {
+		$points = grade_points((string) ($record['Grade'] ?? ''));
+		if ((string) $record['course_ID'] === (string) $section['course_ID']
+			&& $points !== null && $points >= 1.0) {
+			$passed = true;
+			break;
+		}
+	}
 
 	return $passed
 		? 'Registration blocked: you already passed this course.'

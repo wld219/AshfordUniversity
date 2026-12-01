@@ -252,7 +252,9 @@ declare(strict_types=1);
 						<td><?= e($course['location_Display']) ?></td>
 						<td><div class="drop-actions">
 							<?php foreach ($course['registrations'] as $registration): ?>
-								<?php if ($registration['grade'] !== null && trim((string) $registration['grade']) !== ''): ?>
+				<?php if (!empty($registration['grade_pending'])): ?>
+					<span class="grade-recorded">Grade record under review — drop is blocked</span>
+				<?php elseif ($registration['grade'] !== null && trim((string) $registration['grade']) !== ''): ?>
 									<span class="grade-recorded">Grade recorded — cannot drop Section <?= e($registration['section']) ?></span>
 								<?php else: ?>
 								<form class="drop-form" method="post" action="registration.php" onsubmit="return confirm('Drop Section <?= e($registration['section']) ?> from <?= e($course['course_ID']) ?>?');">

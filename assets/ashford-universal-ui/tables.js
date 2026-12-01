@@ -3,6 +3,13 @@
 "use strict";
 
   function csvCellValue(cell) {
+    const copyControl = cell.querySelector('.as-copy-crn');
+    if (copyControl) {
+      const valueCell = cell.cloneNode(true);
+      valueCell.querySelectorAll('.as-copy-crn').forEach(button => button.remove());
+      return valueCell.textContent.trim();
+    }
+
     const attendance = cell.querySelector('.wa-status-value');
     if (attendance) {
       return attendance.value === 'Present' || attendance.value === 'Absent'
@@ -44,7 +51,7 @@ function boot(){
   const statusCol=addToolbar?headings.findIndex(h=>/^(status|appointment status)$/i.test(h.textContent.trim())):-1;
   const holder=table.closest('.table-wrap')||table;
   holder.classList.add('as-enhanced-table');
-  let search=null,status=null,exportBtn=null;
+  let search=null,status=null,exportBtn=null,count=null;
   if(addToolbar){
    const tools=document.createElement('div');tools.className='as-ui-toolbar';
    search=document.createElement('input');search.type='search';search.placeholder='Search displayed rows…';search.setAttribute('aria-label','Search displayed table rows');
@@ -55,7 +62,7 @@ function boot(){
    }
    const clear=document.createElement('button');clear.type='button';clear.textContent='Reset';
    exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.textContent='Export CSV';
-   const count=document.createElement('small');count.className='as-ui-count';count.setAttribute('aria-live','polite');
+   count=document.createElement('small');count.className='as-ui-count';count.setAttribute('aria-live','polite');
    tools.append(search);
    if(statusCol>=0)tools.append(status);
    tools.append(clear,exportBtn,count);

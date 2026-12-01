@@ -31,9 +31,12 @@ $registrationNotice = $requestedSemesterID !== false && $requestedSemesterID !==
         : $defaultSemesterID;
 $windowOpen = false;
 $windowMessage = 'No registration semester is available.';
+$dropWindowOpen = false;
+$dropWindowMessage = 'Dropping is unavailable because no registration semester is selected.';
 $semesterName = 'No semester available';
 if ($registrationNotice !== null) {
     [$windowOpen, , $windowMessage] = registration_window_status($pdo, (int) $registrationNotice);
+    [$dropWindowOpen, $dropWindowMessage] = drop_window_status($pdo, (int) $registrationNotice);
     $term = one($pdo, 'SELECT semester_Name FROM Semester WHERE semester_ID = ?', [(int) $registrationNotice]);
     $semesterName = $term['semester_Name'] ?? $semesterName;
 }
@@ -88,6 +91,12 @@ $sections = [];
 if ($registrationNotice !== null) {
     $sql = 'SELECT c.course_ID, c.course_Name, c.course_Credits, c.course_Type, d.dept_Name,
                    cs.CRN, cs.section_No, cs.available_Seats, cs.time_Slot_ID,
+                   COALESCE(l.avail_Seats, lab.no_Of_Workstations, 0) AS room_capacity,
+                   (SELECT COUNT(*) FROM Enrollment seat_e
+                    WHERE seat_e.CRN=cs.CRN AND seat_e.semester_ID=cs.semester_ID) AS actual_enrolled,
+                   GREATEST(0, LEAST(10, COALESCE(l.avail_Seats, lab.no_Of_Workstations, 0)) -
+                    (SELECT COUNT(*) FROM Enrollment seat_e
+                     WHERE seat_e.CRN=cs.CRN AND seat_e.semester_ID=cs.semester_ID)) AS effective_seats,
                    cs.lecture_ID, cs.lab_ID,
                    CASE WHEN cs.lecture_ID IS NOT NULL AND cs.lab_ID IS NOT NULL THEN "Lecture / Lab"
                         WHEN cs.lab_ID IS NOT NULL THEN "Lab" ELSE "Lecture" END AS section_Type,
@@ -106,6 +115,8 @@ if ($registrationNotice !== null) {
             JOIN Department d ON d.dept_ID = c.dept_ID
             LEFT JOIN Faculty f ON f.faculty_ID = cs.faculty_ID
             LEFT JOIN User u ON u.user_ID = f.faculty_ID
+            LEFT JOIN Lecture l ON l.lecture_ID = cs.lecture_ID
+            LEFT JOIN Lab lab ON lab.lab_ID = cs.lab_ID
             LEFT JOIN Room lr ON lr.room_ID = cs.lecture_ID
             LEFT JOIN Building lb ON lb.Bldg_ID = lr.Bldg_ID
             LEFT JOIN Room labr ON labr.room_ID = cs.lab_ID
@@ -148,9 +159,11 @@ if ($registrationNotice !== null) {
     }
 
     if ($seatsFilter === 'open') {
-        $sql .= ' AND cs.available_Seats > 0';
+        $sql .= ' AND GREATEST(0, LEAST(10, COALESCE(l.avail_Seats, lab.no_Of_Workstations, 0)) -
+            (SELECT COUNT(*) FROM Enrollment seat_e WHERE seat_e.CRN=cs.CRN AND seat_e.semester_ID=cs.semester_ID)) > 0';
     } elseif ($seatsFilter === 'full') {
-        $sql .= ' AND cs.available_Seats <= 0';
+        $sql .= ' AND GREATEST(0, LEAST(10, COALESCE(l.avail_Seats, lab.no_Of_Workstations, 0)) -
+            (SELECT COUNT(*) FROM Enrollment seat_e WHERE seat_e.CRN=cs.CRN AND seat_e.semester_ID=cs.semester_ID)) <= 0';
     }
 
     if ($levelFilter !== '') {
@@ -228,6 +241,11 @@ $myRegisteredCRNs = array_fill_keys(array_map(
 // Prerequisite check: which prerequisites are not met for each section.
 $sectionPrereqStatus = [];
 if ($registrationNotice !== null && count($sections) > 0) {
+	$prerequisiteTargetSemester = one(
+		$pdo,
+		'SELECT semester_Start, semester_Name FROM Semester WHERE semester_ID = ?',
+		[(int) $registrationNotice]
+	);
     $crns = array_map(static fn($row) => (int) $row['CRN'], $sections);
     $placeholders = implode(',', array_fill(0, count($crns), '?'));
     $prereqRows = all_rows(
@@ -246,19 +264,9 @@ if ($registrationNotice !== null && count($sections) > 0) {
             )",
         $crns
     ) ?? [];
-    // Build passed courses set for this student
-    $passedCourses = [];
-    $passedRows = all_rows(
-        $pdo,
-        "SELECT sh.course_ID, sh.Grade FROM Student_History sh WHERE sh.student_ID = ?",
-        [$studentID]
-    ) ?? [];
-    foreach ($passedRows as $row) {
-        $points = grade_points($row['Grade']);
-        if ($points !== null) {
-            $passedCourses[(string) $row['course_ID']] = $row['Grade'];
-        }
-    }
+	// Share the server validator's prior-term and minimum-grade check so the
+	// course list cannot incorrectly treat future-term grades as prerequisites.
+	$passedRows = student_official_grade_records($pdo, $studentID);
     // Group prereqs by course_ID
     $prereqByCourse = [];
     foreach ($prereqRows as $row) {
@@ -270,10 +278,12 @@ if ($registrationNotice !== null && count($sections) > 0) {
         $prereqs = $prereqByCourse[$courseID] ?? [];
         $unmet = [];
         foreach ($prereqs as $prereq) {
-            $passedGrade = $passedCourses[(string) $prereq['prerequisite_course_ID']] ?? null;
-            $points = grade_points($passedGrade);
-            $requiredPoints = grade_points($prereq['min_Grade_Req']);
-            if ($points === null || ($requiredPoints !== null && $points < $requiredPoints)) {
+			if (!$prerequisiteTargetSemester || !student_has_qualifying_prerequisite(
+				$passedRows,
+				(string) $prereq['prerequisite_course_ID'],
+				(string) $prereq['min_Grade_Req'],
+				$prerequisiteTargetSemester
+			)) {
                 $unmet[] = $prereq;
             }
         }
@@ -284,8 +294,11 @@ if ($registrationNotice !== null && count($sections) > 0) {
     }
 }
 
-// Time conflict check: registered course time slots for this semester.
+// Precompute overlaps against every registered interval. The UI warning uses
+// the same shared-day interval rule as the server validator (not just equal
+// time_Slot_ID values).
 $registeredTimeSlots = [];
+$sectionConflictByCRN = [];
 if ($registrationNotice !== null && count($myRegisteredCourses) > 0) {
     $registeredCRNs = array_map(static fn($row) => (int) $row['CRN'], $myRegisteredCourses);
     $regPlaceholders = implode(',', array_fill(0, count($registeredCRNs), '?'));
@@ -307,6 +320,45 @@ if ($registrationNotice !== null && count($myRegisteredCourses) > 0) {
             ORDER BY d.day_ID, p.start_Time",
         $registeredCRNs
     ) ?? [];
+}
+if ($registeredTimeSlots !== [] && $sections !== []) {
+	$timeSlotIDs = array_values(array_unique(array_filter(array_map(
+		static fn(array $row): int => (int) ($row['time_Slot_ID'] ?? 0),
+		$sections
+	), static fn(int $id): bool => $id > 0)));
+	if ($timeSlotIDs !== []) {
+		$marks = implode(',', array_fill(0, count($timeSlotIDs), '?'));
+		$availableIntervals = all_rows(
+			$pdo,
+			"SELECT tsd.time_Slot_ID,d.day_Of_Week,p.start_Time,p.end_Time
+			 FROM Time_Slot_Day tsd JOIN Day d ON d.day_ID=tsd.day_ID
+			 JOIN Time_Slot_Period tsp ON tsp.time_Slot_ID=tsd.time_Slot_ID
+			 JOIN Period p ON p.period_ID=tsp.period_ID
+			 WHERE tsd.time_Slot_ID IN ($marks)
+			 ORDER BY tsd.time_Slot_ID,d.day_ID,p.start_Time",
+			$timeSlotIDs
+		);
+		$intervalsBySlot = [];
+		foreach ($availableIntervals as $row) {
+			$intervalsBySlot[(int) $row['time_Slot_ID']][] = $row;
+		}
+		foreach ($sections as $candidate) {
+			$targetCRN = (int) $candidate['CRN'];
+			$candidateIntervals = $intervalsBySlot[(int) $candidate['time_Slot_ID']] ?? [];
+			foreach ($registeredTimeSlots as $registered) {
+				if ((int) $registered['CRN'] === $targetCRN) continue;
+				foreach ($candidateIntervals as $interval) {
+					$sameDay = (string) $interval['day_Of_Week'] === (string) $registered['day_Of_Week'];
+					$overlaps = (string) $registered['start_Time'] < (string) $interval['end_Time']
+						&& (string) $interval['start_Time'] < (string) $registered['end_Time'];
+					if ($sameDay && $overlaps) {
+						$sectionConflictByCRN[$targetCRN] = (string) $registered['CRN'];
+						break 2;
+					}
+				}
+			}
+		}
+	}
 }
 
 // Waitlist status for each section.

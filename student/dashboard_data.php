@@ -5,7 +5,7 @@ declare(strict_types=1);
 // All overview data is scoped to the authenticated Student session.
 $student = one(
 	$pdo,
-	"SELECT u.user_ID, u.first_Name, u.middle_Name, u.last_Name,
+	"SELECT u.user_ID, u.first_Name, u.middle_Name, u.last_Name, u.is_active,
 			st.student_Type, st.major_ID, m.major_Name AS stored_major_Name,
 			gs.Program AS graduate_Program
 	 FROM Student st
@@ -31,8 +31,6 @@ $studentProgramDisplay = ($student['student_Type'] ?? '') === 'Graduate'
 	? (string) $studentAcademicProgram['degree_program_display']
 	: $studentMajorDisplay;
 $studentAdditionalMajors = $studentAcademicProgram['additional_major_names'];
-$studentMajorCandidates = $studentAcademicProgram['candidate_major_names'];
-$studentProgramReviewMessage = $studentAcademicProgram['review_message'];
 
 // Select only Fall 2026 or Spring 2027, with Fall 2026 as the safe default.
 $availableSemesters = student_portal_semesters($pdo);
@@ -120,14 +118,7 @@ $registrationHoldDisplay = $holdTypes === []
 	: count($holdTypes) . ' Active Hold' . (count($holdTypes) === 1 ? '' : 's') . ': ' . implode(', ', $holdTypes);
 
 // Keep the existing grade-point scale and credit-weighted transcript behavior.
-$historyGrades = all_rows(
-	$pdo,
-	"SELECT sh.Grade, c.course_Credits
-	 FROM Student_History sh
-	 JOIN Course c ON c.course_ID = sh.course_ID
-	 WHERE sh.student_ID = ? AND sh.Grade IS NOT NULL",
-	[$studentID]
-);
+$historyGrades = student_official_grade_records($pdo, $studentID);
 $weightedPoints = 0.0;
 $gradedCredits = 0;
 foreach ($historyGrades as $row) {

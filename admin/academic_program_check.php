@@ -11,7 +11,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
 
 try {
-	require_role(['Admin', 'StatStaff']);
+	require_role(['Admin']);
 	$adminID = (int) ($_SESSION['user_id'] ?? 0);
 	$securityLevel = one($pdo, 'SELECT security_Level FROM Admin WHERE user_ID = ?', [$adminID])['security_Level'] ?? 'Read-Only';
 	if ($securityLevel !== 'Full-Access') {

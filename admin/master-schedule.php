@@ -7,7 +7,7 @@ require_once '../includes/layout.php';
 require_once '../includes/functions.php';
 require_once '../includes/helpers.php';
 
-require_role(['Admin', 'StatStaff']);
+require_role(['Admin']);
 
 // Numeric levels are checked against the database, not browser input.
 require_once __DIR__ . '/../includes/admin_security.php';

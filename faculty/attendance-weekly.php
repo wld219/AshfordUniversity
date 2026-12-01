@@ -47,14 +47,15 @@ if (!$section && $selectedCRN === 0 && $sections) {
 $crn = $section ? (int) $section['CRN'] : 0;
 
 $attendanceOpen = false;
-$attendanceMessage = $section ? 'Attendance is available only during the scheduled class.' : 'No course selected.';
+$attendanceMessage = $section ? 'Attendance is available for the full scheduled class date.' : 'No course selected.';
 
 if ($crn) {
     [$dateAllowed, $attendanceMessage] = attendance_date_allowed(
         $pdo, $crn, $today->format('Y-m-d')
     );
-    if ($dateAllowed) {
-        [$attendanceOpen, $attendanceMessage] = attendance_window_status($pdo, $crn);
+    $attendanceOpen = $dateAllowed;
+    if ($attendanceOpen) {
+        $attendanceMessage = 'Attendance is available for the full scheduled class date.';
     }
 }
 
@@ -117,8 +118,8 @@ if ($section) {
             $meetingDays[] = [
                 'date' => $date->format('Y-m-d'),
                 'label' => $date->format('D, M j'),
-                'editable' => $allowed && $attendanceOpen,
-                'reason' => $attendanceOpen ? $reason : $attendanceMessage
+                'editable' => $allowed,
+                'reason' => $reason
             ];
         }
     }
@@ -128,7 +129,7 @@ if ($section) {
         "SELECT student_ID, attendance_Date, Present_Absent
          FROM Attendance
          WHERE CRN = ?
-           AND attendance_Date <= CURDATE()
+           AND attendance_Date <= ?
            AND student_ID IN (
                SELECT student_ID
                FROM Enrollment
@@ -137,6 +138,7 @@ if ($section) {
            AND attendance_Date BETWEEN ? AND ?",
         [
             $crn,
+            $today->format('Y-m-d'),
             $crn,
             (int)$section['semester_ID'],
             $weekStart->format('Y-m-d'),
@@ -265,8 +267,12 @@ flash();
 }
 .wa-present-label { color: #166534; }
 .wa-absent-label { color: #991b1b; }
+.wa-late-label { color: #854d0e; }
+.wa-excused-label { color: #1e40af; }
 .wa-present-label input { accent-color: #16a34a; }
 .wa-absent-label input { accent-color: #dc2626; }
+.wa-late-label input { accent-color: #d97706; }
+.wa-excused-label input { accent-color: #2563eb; }
 .wa-status-check {
     width: 17px;
     height: 17px;
@@ -430,7 +436,7 @@ flash();
                 <?= (int)$item['CRN'] === $crn ? 'aria-current="page"' : '' ?>
             >
                 <strong><?= e($item['course_ID']) ?></strong>
-                <small>CRN <?= e($item['CRN']) ?></small>
+                <small>CRN <?= e($item['CRN']) ?> · <?= (int)($item['actual_enrollment'] ?? 0) ?>/<?= (int)($item['maximum_capacity'] ?? 0) ?> enrolled</small>
             </a>
         <?php endforeach; ?>
     </nav>
@@ -444,7 +450,7 @@ flash();
                             <?= (int)$item['CRN'] === $crn ? 'selected' : '' ?>>
                             <?= e($item['semester_Name'] . ' · ' . $item['course_ID'] . ' — ' .
                                   $item['course_Name'] .
-                                  ' (CRN ' . $item['CRN'] . ')') ?>
+                                  ' (CRN ' . $item['CRN'] . ' · ' . (int)($item['actual_enrollment'] ?? 0) . '/' . (int)($item['maximum_capacity'] ?? 0) . ' enrolled)') ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -463,6 +469,7 @@ flash();
                        $section['course_Name']) ?></h3>
             <p class="wa-muted">
                 <?= count($roster) ?> enrolled students ·
+                <?= (int)($section['maximum_capacity'] ?? 0) ?> maximum ·
                 <?= count($meetingDays) ?> scheduled class days today
             </p>
 
@@ -506,29 +513,21 @@ flash();
                                             <td class="wa-center">
                                                 <?php if ($day['editable']): ?>
                                                     <div class="wa-checkbox-group">
-                                                        <label class="wa-checkbox-label wa-present-label">
-                                                            <input type="checkbox"
-                                                                class="wa-status-check"
-                                                                data-status="Present"
-                                                                <?= $value === 'Present' ? 'checked' : '' ?>>
-                                                            <span>Present</span>
-                                                        </label>
-                                                        <label class="wa-checkbox-label wa-absent-label">
-                                                            <input type="checkbox"
-                                                                class="wa-status-check"
-                                                                data-status="Absent"
-                                                                <?= $value === 'Absent' ? 'checked' : '' ?>>
-                                                            <span>Absent</span>
-                                                        </label>
+                                                        <?php foreach (['Present', 'Absent', 'Late', 'Excused'] as $status): ?>
+                                                            <label class="wa-checkbox-label wa-<?= strtolower($status) ?>-label">
+                                                                <input type="radio"
+                                                                    class="wa-status-check"
+                                                                    name="attendance[<?= e($student['student_ID']) ?>][<?= e($day['date']) ?>]"
+                                                                    value="<?= e($status) ?>"
+                                                                    <?= $value === $status ? 'checked' : '' ?>>
+                                                                <span><?= e($status) ?></span>
+                                                            </label>
+                                                        <?php endforeach; ?>
                                                     </div>
-                                                    <input type="hidden"
-                                                        class="wa-status-value"
-                                                        name="attendance[<?= e($student['student_ID']) ?>][<?= e($day['date']) ?>]"
-                                                        value="<?= e($value) ?>">
                                                 <?php else: ?>
                                                     <span class="wa-disabled"
                                                         title="<?= e($day['reason']) ?>">
-                                                        <?= $value === 'Present' ? 'Present' : ($value === 'Absent' ? 'Absent' : '—') ?>
+                                                        <?= e($value !== '' ? $value : 'Not recorded') ?>
                                                     </span>
                                                 <?php endif; ?>
                                             </td>
@@ -576,20 +575,8 @@ flash();
     updateClock();
     setInterval(updateClock, 30000);
 
-    document.querySelectorAll('.wa-status-check').forEach(box => {
-        box.addEventListener('change', () => {
-            const group = box.closest('.wa-checkbox-group');
-            const hidden = group.nextElementSibling;
-
-            if (box.checked) {
-                group.querySelectorAll('.wa-status-check').forEach(other => {
-                    if (other !== box) other.checked = false;
-                });
-                hidden.value = box.dataset.status;
-            } else {
-                hidden.value = '';
-            }
-
+    document.querySelectorAll('.wa-status-check').forEach(input => {
+        input.addEventListener('change', () => {
             const hint = document.getElementById('save-hint');
             if (hint) hint.textContent = 'Unsaved changes';
         });
@@ -597,9 +584,8 @@ flash();
 
     document.getElementById('mark-all-present')?.addEventListener('click', () => {
         document.querySelectorAll('.wa-checkbox-group').forEach(group => {
-            group.querySelector('[data-status="Present"]').checked = true;
-            group.querySelector('[data-status="Absent"]').checked = false;
-            group.nextElementSibling.value = 'Present';
+            const present = group.querySelector('input[value="Present"]');
+            if (present) present.checked = true;
         });
 
         const hint = document.getElementById('save-hint');

@@ -49,6 +49,41 @@ function require_role(array $roles): void
 			'403 - You do not have permission to view this page.'
 		);
 	}
+
+	// Admin authorization is tied to the current database records, not only
+	// the role captured at login. This closes stale sessions after an account
+	// is demoted, deactivated, or removed from the Admin role table, while
+	// preserving read access for both Full-Access and Read-Only Admins.
+	if ($userType === 'Admin' && in_array('Admin', $roles, true)) {
+		global $pdo;
+		if (!$pdo instanceof PDO) {
+			http_response_code(403);
+			exit('403 - Administrator access could not be verified.');
+		}
+
+		try {
+			$stmt = $pdo->prepare(
+				"SELECT u.user_Type, u.is_active, a.user_ID
+				 FROM User u
+				 JOIN Admin a ON a.user_ID = u.user_ID
+				 WHERE u.user_ID = ?
+				 LIMIT 1"
+			);
+			$stmt->execute([(int) ($_SESSION['user_id'] ?? 0)]);
+			$adminIdentity = $stmt->fetch(PDO::FETCH_ASSOC);
+		} catch (Throwable $error) {
+			$adminIdentity = false;
+		}
+
+		if (
+			!is_array($adminIdentity)
+			|| $adminIdentity['user_Type'] !== 'Admin'
+			|| !(bool) $adminIdentity['is_active']
+		) {
+			http_response_code(403);
+			exit('403 - Administrator access is no longer active.');
+		}
+	}
 }
 
 
@@ -97,14 +132,22 @@ function is_read_only(): bool
 	return ($_SESSION['user_type'] ?? '') === 'StatStaff';
 }
 
-// Block all state-changing operations for read-only users.
+// Block state-changing operations unless the authenticated account is a
+// Full-Access Admin. This is the server-side boundary shared by Admin pages
+// and action handlers; UI visibility is not an authorization check.
 function require_write_access(): void
 {
-	if (is_read_only()) {
+	if (($_SESSION['user_type'] ?? '') !== 'Admin') {
 		http_response_code(403);
-
-		exit(
-			'403 - Read-only account: changes are not permitted.'
-		);
+		exit('403 - Administrator write access is required.');
 	}
+
+	global $pdo;
+	if (!$pdo instanceof PDO) {
+		http_response_code(403);
+		exit('403 - Administrator write access could not be verified.');
+	}
+
+	require_once __DIR__ . '/admin_security.php';
+	ashford_admin_require_level($pdo, 2);
 }

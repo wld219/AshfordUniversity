@@ -10,15 +10,19 @@ require_once '../includes/functions/faculty_teaching_load.php';
 require_role(['Faculty']);
 $facultyID = (int) $_SESSION['user_id'];
 
-// Show only the two current demo semesters. IDs come from Semester, not hardcoded.
+// Include the current terms and terms with this faculty member's historical
+// assignments. Historical rosters are displayed read-only below.
 $semesterOptions = all_rows(
     $pdo,
-    "SELECT semester_ID, semester_Name, semester_Start
-     FROM Semester
-     WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-     ORDER BY CASE semester_Name
+    "SELECT DISTINCT s.semester_ID, s.semester_Name, s.semester_Start
+     FROM Semester s
+     WHERE s.semester_Name IN ('Fall 2026', 'Spring 2027')
+        OR EXISTS (SELECT 1 FROM Faculty_History fh
+                   WHERE fh.faculty_ID=? AND fh.semester_ID=s.semester_ID)
+     ORDER BY CASE s.semester_Name
         WHEN 'Fall 2026' THEN 1 WHEN 'Spring 2027' THEN 2 ELSE 3 END,
-        semester_Start, semester_ID"
+        s.semester_Start DESC, s.semester_ID DESC",
+    [$facultyID]
 );
 $semesterOptionsById = [];
 foreach ($semesterOptions as $option) {
@@ -64,121 +68,6 @@ if (in_array($semesterName, ['Fall 2026', 'Spring 2027'], true)) {
     $rosterWorkload = faculty_teaching_workload_summary($rosterSectionsForWorkload);
 }
 
-// Handle midterm grade submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_midterm_grade') {
-    csrf_verify();
-    if ($isHistoricalSemester) {
-        redirect_with_flash(
-            url('faculty/rosters.php?term=' . $semester),
-            'error',
-            'Historical academic records are read-only.'
-        );
-    }
-    $studentID = filter_var($_POST['student_id'] ?? null, FILTER_VALIDATE_INT);
-    $crn = filter_var($_POST['crn'] ?? null, FILTER_VALIDATE_INT);
-    $midtermGrade = trim((string) ($_POST['midterm_grade'] ?? ''));
-
-    if (!$studentID || !$crn) {
-        redirect_with_flash(
-            url('faculty/rosters.php'),
-            'error',
-            'Invalid student or course section.'
-        );
-    }
-
-    // Verify the section belongs to this faculty
-    $section = one(
-        $pdo,
-        'SELECT cs.CRN
-         FROM Course_Section cs
-         JOIN Enrollment e ON e.CRN = cs.CRN AND e.semester_ID = cs.semester_ID
-         WHERE cs.CRN = ? AND cs.faculty_ID = ? AND cs.semester_ID = ?
-           AND cs.is_Cancelled = 0 AND e.student_ID = ?',
-        [$crn, $facultyID, $semesterId, $studentID]
-    );
-
-    if (!$section) {
-        redirect_with_flash(
-            url('faculty/rosters.php'),
-            'error',
-            'Course section not found or not assigned to you.'
-        );
-    }
-
-    // Validate grade
-    $validGrades = ['A','A-','B+','B','B-','C+','C','C-','D+','D','F','W','I',''];
-    if (!in_array($midtermGrade, $validGrades, true)) {
-        redirect_with_flash(
-            url('faculty/rosters.php'),
-            'error',
-            'Invalid midterm grade.'
-        );
-    }
-
-    try {
-        $pdo->beginTransaction();
-
-        // Recheck and lock ownership plus enrollment before the write. This
-        // keeps authorization valid if the section or enrollment changes
-        // between the initial request check and the transaction.
-        $lockedSection = one(
-            $pdo,
-            "SELECT cs.CRN, cs.semester_ID, cs.faculty_ID, cs.is_Cancelled,
-                    e.student_ID, e.semester_ID AS enrollment_semester_ID
-             FROM Course_Section cs
-             JOIN Semester s ON s.semester_ID = cs.semester_ID
-             JOIN Enrollment e
-               ON e.CRN = cs.CRN AND e.semester_ID = cs.semester_ID
-             WHERE cs.CRN = ? AND cs.faculty_ID = ? AND cs.semester_ID = ?
-               AND cs.is_Cancelled = 0
-               AND s.semester_Name IN ('Fall 2026', 'Spring 2027')
-               AND e.student_ID = ?
-             FOR UPDATE",
-            [$crn, $facultyID, $semesterId, $studentID]
-        );
-
-        if (!$lockedSection
-            || (int) $lockedSection['faculty_ID'] !== $facultyID
-            || (int) $lockedSection['semester_ID'] !== $semesterId
-            || (int) $lockedSection['enrollment_semester_ID'] !== $semesterId
-            || (int) $lockedSection['is_Cancelled'] !== 0) {
-            throw new DomainException('Course section or enrollment is no longer available to you.');
-        }
-
-        [$gradeOpen, $gradeMessage] = grade_submission_status($pdo, $studentID, $crn);
-        if (!$gradeOpen) {
-            throw new DomainException($gradeMessage);
-        }
-
-        $pdo->prepare(
-            'UPDATE Enrollment
-             SET midterm_Grade = ?,
-                 midterm_Submitted_At = CASE WHEN ? <> "" THEN NOW() ELSE NULL END
-             WHERE student_ID = ? AND CRN = ? AND semester_ID = ?'
-        )->execute([$midtermGrade, $midtermGrade, $studentID, $crn, $semesterId]);
-        audit_log($pdo, 'Update', 'Enrollment', (string) $crn, 'Midterm grade updated for student ' . (string) $studentID);
-        $pdo->commit();
-        redirect_with_flash(
-            url('faculty/rosters.php?term=' . $semester . '&crn=' . $crn),
-            'success',
-            'Midterm grade updated successfully.'
-        );
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) $pdo->rollBack();
-        if (!$e instanceof DomainException) {
-            error_log('Midterm grade update failed: ' . $e->getMessage());
-        }
-        redirect_with_flash(
-            url('faculty/rosters.php'),
-            'error',
-            $e instanceof DomainException
-                ? $e->getMessage()
-                : 'Midterm grade could not be updated.'
-        );
-    }
-    exit;
-}
-
 $sections = [];
 $roster = [];
 $attendanceHistory = [];
@@ -186,24 +75,9 @@ $crn = 0;
 $selectedSection = null;
 
 if ($isHistoricalSemester) {
-    $sections = all_rows($pdo,
-        "SELECT fh.CRN, fh.course_ID, c.course_Name
-         FROM Faculty_History fh
-         JOIN Course c ON c.course_ID = fh.course_ID
-         WHERE fh.faculty_ID = ? AND fh.semester_ID = ?
-         ORDER BY c.course_ID, fh.CRN",
-        [$facultyID, $semesterId]
-    );
+	$sections = faculty_teaching_history_sections($pdo, $facultyID, $semesterId);
 } else {
-    $sections = all_rows($pdo,
-        "SELECT cs.CRN, c.course_ID, c.course_Name
-         FROM Course_Section cs
-         JOIN Course c ON c.course_ID = cs.course_ID
-         WHERE cs.faculty_ID = ? AND cs.semester_ID = ?
-           AND cs.is_Cancelled = 0
-         ORDER BY c.course_ID, cs.CRN",
-        [$facultyID, $semesterId]
-    );
+	$sections = faculty_teaching_sections($pdo, $facultyID, $semesterId);
 }
 
 $allowedCRNs = array_map(
@@ -229,6 +103,14 @@ if ($crn > 0) {
                 h.student_ID,
                 NULL AS midterm_Grade,
                 h.Grade,
+                NULL AS final_Grade,
+                NULL AS overall_Grade,
+                NULL AS midterm_is_Published,
+                NULL AS final_is_Published,
+                NULL AS overall_is_Published,
+                NULL AS legacy_midterm_Grade,
+                NULL AS legacy_Grade,
+                h.Grade AS protected_history_Grade,
                 u.first_Name,
                 u.last_Name,
                 l.user_Email,
@@ -253,8 +135,11 @@ if ($crn > 0) {
         $roster = all_rows($pdo,
             "SELECT
                 e.student_ID,
-                e.midterm_Grade,
-                e.Grade,
+				 mg.midterm_Grade, mg.is_Published AS midterm_is_Published,
+				 fg.final_Grade, fg.is_Published AS final_is_Published,
+				 og.overall_Grade, og.is_Published AS overall_is_Published,
+				 e.midterm_Grade AS legacy_midterm_Grade, e.Grade AS legacy_Grade,
+				 sh.Grade AS protected_history_Grade,
                 u.first_Name,
                 u.last_Name,
                 l.user_Email,
@@ -271,6 +156,10 @@ if ($crn > 0) {
              JOIN Course_Section cs
                ON cs.CRN = e.CRN AND cs.semester_ID = e.semester_ID
              JOIN Semester sem ON sem.semester_ID = cs.semester_ID
+             LEFT JOIN Midterm_Grade mg ON mg.student_ID=e.student_ID AND mg.CRN=e.CRN
+             LEFT JOIN Final_Grade fg ON fg.student_ID=e.student_ID AND fg.CRN=e.CRN
+             LEFT JOIN Overall_Grade og ON og.student_ID=e.student_ID AND og.CRN=e.CRN
+             LEFT JOIN Student_History sh ON sh.student_ID=e.student_ID AND sh.CRN=e.CRN AND sh.semester_ID=e.semester_ID
              LEFT JOIN (
                 SELECT student_ID, CRN,
                     SUM(CASE WHEN Present_Absent = 'Present' THEN 1 ELSE 0 END)
@@ -319,16 +208,60 @@ $gradesPosted = 0;
 $midtermPosted = 0;
 $totalPresent = 0;
 $totalRecorded = 0;
+$gradeWindowByStudent = [];
+$gradeRequestsByStudent = [];
+$gradeWindowOpenForAny = false;
+$midtermPublishAvailable = false;
+$finalPublishAvailable = false;
+$correctionWindow = $isHistoricalSemester
+	? [false, 'Historical grade records are read-only.']
+	: grade_correction_deadline_status($pdo, $crn);
 
 foreach ($roster as $student) {
-    if ($student['Grade'] !== null && trim((string)$student['Grade']) !== '') {
+    if ((int)($student['final_is_Published'] ?? 0) === 1 && trim((string)($student['final_Grade'] ?? '')) !== '') {
         $gradesPosted++;
     }
-    if ($student['midterm_Grade'] !== null && trim((string)$student['midterm_Grade']) !== '') {
+    if ((int)($student['midterm_is_Published'] ?? 0) === 1 && trim((string)($student['midterm_Grade'] ?? '')) !== '') {
         $midtermPosted++;
     }
     $totalPresent += (int)$student['present_count'];
     $totalRecorded += (int)$student['record_count'];
+    if (!$isHistoricalSemester) {
+        [$canGrade, $windowMessage] = grade_submission_status($pdo, (int)$student['student_ID'], $crn);
+        $gradeWindowByStudent[(int)$student['student_ID']] = [
+            'allowed' => $canGrade,
+            'message' => $windowMessage,
+            'correction_allowed' => $correctionWindow[0],
+            'correction_message' => $correctionWindow[1],
+        ];
+        $hasProtectedLegacy = trim((string)($student['legacy_Grade'] ?? '')) !== ''
+            || trim((string)($student['legacy_midterm_Grade'] ?? '')) !== ''
+            || trim((string)($student['protected_history_Grade'] ?? '')) !== '';
+        $hasEditableStage = ($student['midterm_Grade'] ?? null) !== null || ($student['final_Grade'] ?? null) !== null;
+        $gradeWindowOpenForAny = $gradeWindowOpenForAny || ($canGrade && (!$hasProtectedLegacy || $hasEditableStage));
+        if ($canGrade && (!$hasProtectedLegacy || ($student['midterm_Grade'] ?? null) !== null)
+            && trim((string)($student['midterm_Grade'] ?? '')) !== '') $midtermPublishAvailable = true;
+        if ($canGrade && (!$hasProtectedLegacy || ($student['final_Grade'] ?? null) !== null)
+            && trim((string)($student['final_Grade'] ?? '')) !== '') $finalPublishAvailable = true;
+    }
+}
+
+if (!$isHistoricalSemester && $roster) {
+    $rosterStudentIDs = array_values(array_unique(array_map(static fn(array $row): int => (int)$row['student_ID'], $roster)));
+    $requestMarks = implode(',', array_fill(0, count($rosterStudentIDs), '?'));
+    $requestRows = all_rows(
+        $pdo,
+        "SELECT request_ID,student_ID,grade_component,requested_action,requested_grade,
+                original_Grade,reason,status,review_notes,created_At,reviewed_At
+         FROM Final_Grade_Correction_Request
+         WHERE CRN=? AND student_ID IN ({$requestMarks})
+         ORDER BY created_At DESC,request_ID DESC",
+        array_merge([$crn], $rosterStudentIDs)
+    );
+    foreach ($requestRows as $requestRow) {
+        $studentKey = (int)$requestRow['student_ID'];
+        if (!isset($gradeRequestsByStudent[$studentKey])) $gradeRequestsByStudent[$studentKey] = $requestRow;
+    }
 }
 
 $averageAttendance = $totalRecorded > 0

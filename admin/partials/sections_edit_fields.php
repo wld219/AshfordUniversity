@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Edit popup fields. When the schedule is locked, fields are disabled
 // and hidden inputs keep the submitted values.

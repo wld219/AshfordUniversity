@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Holds view — with resolution workflow.
 
@@ -125,7 +128,7 @@ declare(strict_types=1);
 	</div>
 
 	<p class="muted">
-		A hold blocks course registration until it is removed or resolved.
+		A hold blocks course registration until it is removed.
 	</p>
 
 	<?php if ($error !== ''): ?>
@@ -185,80 +188,31 @@ declare(strict_types=1);
 			<th>Student ID</th>
 			<th>Student</th>
 			<th>Hold type</th>
-			<th>Reason</th>
 			<th>Date</th>
-			<th>Expires</th>
 			<th>Status</th>
 			<?php if ($isFullAccess): ?>
 				<th>Actions</th>
 			<?php endif; ?>
 		</tr>
 
-		<?php foreach ($holds as $hold): $isResolved = (int) $hold['hold_Resolved'] === 1; ?>
+		<?php foreach ($holds as $hold): ?>
 			<tr>
 				<td><?= e($hold['student_ID']) ?></td>
 				<td><?= e($hold['student_Name']) ?></td>
 				<td><?= e($hold['hold_Type']) ?></td>
-				<td class="hold-reason" title="<?= e($hold['hold_Reason'] ?? '') ?>">
-					<?= e($hold['hold_Reason'] ?? '—') ?>
-				</td>
 				<td><?= e($hold['hold_Date']) ?></td>
-				<td><?= e($hold['hold_Expires'] ?? '—') ?></td>
 				<td>
-					<span class="hold-status-badge <?= $isResolved ? 'resolved' : 'active' ?>">
-						<?= $isResolved ? 'Resolved' : 'Active' ?>
-					</span>
-					<?php if ($isResolved): ?>
-						<div class="hold-resolved-by">
-							Resolved <?= e($hold['hold_Resolved_At']) ?>
-							<?php if ($hold['resolver_First_Name']): ?>
-								by <?= e($hold['resolver_First_Name'] . ' ' . $hold['resolver_Last_Name']) ?>
-							<?php endif; ?>
-						</div>
-					<?php endif; ?>
+					<span class="hold-status-badge active">Active</span>
 				</td>
 				<?php if ($isFullAccess): ?>
 					<td class="hold-actions">
-						<?php if (!$isResolved): ?>
-							<dialog class="resolve-dialog" id="resolve-dialog-<?= e($hold['hold_ID']) ?>">
-								<div class="resolve-panel">
-									<h3>Resolve Hold</h3>
-									<p>Mark hold #<?= e($hold['hold_ID']) ?> for <?= e($hold['student_Name']) ?> as resolved.</p>
-									<form method="post" action="holds.php?view=<?= e($hold['student_ID']) ?>">
-										<?= csrf_field() ?>
-										<input type="hidden" name="action" value="resolve_hold">
-										<input type="hidden" name="hold_id" value="<?= e($hold['hold_ID']) ?>">
-										<label>Resolution notes</label>
-										<textarea name="resolution_notes" rows="3" placeholder="e.g. Student paid outstanding balance"></textarea>
-										<div class="resolve-actions">
-											<button type="button" class="btn" onclick="document.getElementById('resolve-dialog-<?= e($hold['hold_ID']) ?>').close()">Cancel</button>
-											<button type="submit" class="btn confirm">Resolve Hold</button>
-										</div>
-									</form>
-								</div>
-							</dialog>
-
-							<button type="button" class="btn small"
-								onclick="document.getElementById('resolve-dialog-<?= e($hold['hold_ID']) ?>').showModal()">
-								Resolve
-							</button>
-
-							<form method="post" style="display: inline-block; margin-top: 6px;">
-								<?= csrf_field() ?>
-								<input type="hidden" name="action" value="remove_hold">
-								<input type="hidden" name="student_id" value="<?= e($hold['student_ID']) ?>">
-								<input type="hidden" name="hold_id" value="<?= e($hold['hold_ID']) ?>">
-								<button
-									type="submit"
-									class="btn danger small"
-									onclick="return confirm('Remove this hold completely?');"
-								>
-									Remove
-								</button>
-							</form>
-						<?php else: ?>
-							<span class="muted small">Resolved</span>
-						<?php endif; ?>
+						<form method="post" style="display: inline-block;">
+							<?= csrf_field() ?>
+							<input type="hidden" name="action" value="remove_hold">
+							<input type="hidden" name="student_id" value="<?= e($hold['student_ID']) ?>">
+							<input type="hidden" name="hold_id" value="<?= e($hold['hold_ID']) ?>">
+							<button type="submit" class="btn danger small" onclick="return confirm('Remove this hold completely?');">Remove</button>
+						</form>
 					</td>
 				<?php endif; ?>
 			</tr>

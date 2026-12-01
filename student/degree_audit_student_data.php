@@ -6,7 +6,7 @@ declare(strict_types=1);
 $studentAuditProfile = one(
 	$pdo,
 	"SELECT u.user_ID, u.first_Name, u.middle_Name, u.last_Name,
-			st.student_Type, st.major_ID, m.major_Name,
+			st.student_Type, st.student_Year, st.major_ID, m.major_Name,
 			gs.Program AS graduate_Program
 	 FROM Student st
 	 JOIN User u ON u.user_ID = st.student_ID AND u.user_Type = 'Student'
@@ -29,8 +29,16 @@ $studentAuditProfile['major_Name'] = $studentAcademicProgram['major_display'];
 $studentAuditDegreeProgram = (string) $studentAcademicProgram['degree_program_display'];
 $studentAuditDeclaredMajors = $studentAcademicProgram['additional_major_names'];
 $studentAuditDeclaredMinors = $studentAcademicProgram['minor_names'];
-$studentAuditMajorCandidates = $studentAcademicProgram['candidate_major_names'];
-$studentAuditProgramReviewMessage = $studentAcademicProgram['review_message'];
+$studentAuditAdvisor = one(
+	$pdo,
+	"SELECT CONCAT_WS(' ', u.first_Name, u.last_Name) AS advisor_Name
+	 FROM Advisor a JOIN User u ON u.user_ID = a.faculty_ID
+	 WHERE a.student_ID = ?
+	 ORDER BY a.date_Of_Appnt DESC, a.faculty_ID
+	 LIMIT 1",
+	[$studentID]
+);
+$studentAuditAdvisorName = trim((string) ($studentAuditAdvisor['advisor_Name'] ?? '')) ?: 'Not assigned';
 
 $studentAuditSemesters = student_portal_semesters($pdo);
 $studentAuditRequestedSemesterID = filter_input(INPUT_GET, 'semester', FILTER_VALIDATE_INT);
@@ -59,7 +67,7 @@ $studentAuditCurrentCourseStatusByCourse = [];
 if ($studentAuditSemesterID !== null) {
 	$currentEnrollmentRows = all_rows(
 		$pdo,
-		"SELECT e.CRN, e.Grade AS enrollment_Grade, sh.Grade AS history_Grade,
+		"SELECT e.CRN, og.overall_Grade AS official_Grade,
 				c.course_ID, sem.semester_Name
 		 FROM Enrollment e
 		 JOIN Course_Section cs
@@ -68,10 +76,8 @@ if ($studentAuditSemesterID !== null) {
 			AND cs.is_Cancelled = 0
 		 JOIN Course c ON c.course_ID = cs.course_ID
 		 JOIN Semester sem ON sem.semester_ID = e.semester_ID
-		 LEFT JOIN Student_History sh
-			ON sh.student_ID = e.student_ID
-			AND sh.CRN = e.CRN
-			AND sh.semester_ID = e.semester_ID
+		 LEFT JOIN Overall_Grade og
+			ON og.student_ID = e.student_ID AND og.CRN = e.CRN AND og.is_Published = 1
 		 WHERE e.student_ID = ? AND e.semester_ID = ?
 		 ORDER BY c.course_ID, e.CRN",
 		[$studentID, $studentAuditSemesterID]
@@ -84,21 +90,19 @@ if ($studentAuditSemesterID !== null) {
 		$crn = (int) $registeredCourse['CRN'];
 		$currentRow = $currentRowsByCRN[$crn] ?? null;
 		if ($currentRow === null) continue;
-		$historyGrade = trim((string) ($currentRow['history_Grade'] ?? ''));
-		$grade = $historyGrade !== ''
-			? $historyGrade
-			: ($currentRow['enrollment_Grade'] !== null ? (string) $currentRow['enrollment_Grade'] : null);
-		$gradeFromHistory = $historyGrade !== '';
-		if (!$gradeFromHistory && (string) $currentRow['semester_Name'] === 'Spring 2027') {
-			$grade = null;
-		}
+		$officialGrade = trim((string) ($currentRow['official_Grade'] ?? ''));
+		// The selected current/upcoming semester displays only a published
+		// Overall_Grade. Draft component grades and legacy Enrollment values
+		// are not official grades for this view.
+		$grade = $officialGrade !== '' ? $officialGrade : null;
+		$gradeIsOfficial = $officialGrade !== '';
 		$status = student_course_status(
 			$grade,
 			(string) $currentRow['semester_Name'],
-			!$gradeFromHistory
+			!$gradeIsOfficial
 		);
 		$registeredCourse['Grade'] = $grade;
-		$registeredCourse['grade_from_history'] = $gradeFromHistory;
+		$registeredCourse['grade_is_official'] = $gradeIsOfficial;
 		$registeredCourse['status'] = $status;
 		$studentAuditCurrentCourseStatuses[] = $registeredCourse;
 		$studentAuditCurrentCourseStatusByCourse[(string) $registeredCourse['course_ID']][] = [
@@ -112,17 +116,7 @@ if ($studentAuditSemesterID !== null) {
 // Student_History is the sole completed-course source. Keep the existing
 // best-grade behavior and preserve history rows regardless of section status.
 $studentAuditHistory = $studentAuditProfile
-	? all_rows(
-		$pdo,
-		' SELECT sh.CRN, sh.course_ID, sh.Grade, c.course_Credits,
-				sem.semester_Name, sem.semester_Start
-		  FROM Student_History sh
-		  JOIN Course c ON c.course_ID = sh.course_ID
-		  JOIN Semester sem ON sem.semester_ID = sh.semester_ID
-		  WHERE sh.student_ID = ? AND sh.Grade IS NOT NULL
-		  ORDER BY sem.semester_Start DESC, sh.CRN DESC',
-		[$studentID]
-	)
+	? student_official_grade_records($pdo, $studentID)
 	: [];
 
 $studentAuditBestGrades = [];
@@ -169,7 +163,7 @@ foreach ($studentAuditHistory as $historyRow) {
 		$studentAuditEarnedCourses[$courseID] = $credits;
 	}
 }
-$studentAuditEarnedCredits = array_sum($studentAuditEarnedCourses);
+$studentAuditEarnedCredits = student_earned_credits_from_records($studentAuditHistory);
 $studentAuditGpa = $studentAuditGpaCredits > 0
 	? round($studentAuditGpaPoints / $studentAuditGpaCredits, 2)
 	: null;
@@ -255,7 +249,7 @@ $evaluateStudentAuditRequirements = static function (array $requirements) use (
 
 $studentAuditPrograms = [];
 $studentAuditDeclaredMinors = $studentAcademicProgram['minor_names'];
-$studentAuditDeclaredMajors = [];
+$studentAuditDeclaredMajors = $studentAcademicProgram['additional_major_names'];
 $studentAuditGraduateMessage = null;
 
 if (($studentAuditProfile['student_Type'] ?? null) === 'Undergraduate') {

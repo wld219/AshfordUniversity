@@ -7,7 +7,7 @@ require_once '../includes/layout.php';
 require_once '../includes/functions.php';
 require_once '../includes/helpers.php';
 
-require_role(['Admin', 'StatStaff']);
+require_role(['Admin']);
 
 $adminID = (int) $_SESSION['user_id'];
 

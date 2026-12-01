@@ -76,7 +76,7 @@
 .admin-portal-shell .ms-semester-context { color: #4f6686; font-weight: 500; white-space: nowrap; }
 .admin-portal-shell .ms-record-total { flex: 0 0 auto; border: 1px solid #a9c6e7; border-radius: 999px; padding: 4px 10px; color: #214b7c; background: #edf5ff; font-size: .8rem; font-weight: 700; }
 .admin-portal-shell .ms-table-scroll { max-width: 100%; max-height: min(68vh, 760px); overflow: auto; overscroll-behavior-inline: contain; }
-.admin-portal-shell .ms-schedule-table { width: 100%; min-width: 1255px; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: #142a4b; font-size: .81rem; }
+.admin-portal-shell .ms-schedule-table { width: 100%; min-width: 1510px; table-layout: fixed; border-collapse: separate; border-spacing: 0; color: #142a4b; font-size: .81rem; }
 .admin-portal-shell .ms-schedule-table .sort-crn { width: 75px; }
 .admin-portal-shell .ms-schedule-table .sort-course_id { width: 90px; }
 .admin-portal-shell .ms-schedule-table .sort-credits { width: 71px; }
@@ -86,11 +86,12 @@
 .admin-portal-shell .ms-schedule-table .sort-room { width: 75px; }
 .admin-portal-shell .ms-schedule-table .sort-days { width: 75px; }
 .admin-portal-shell .ms-schedule-table .sort-time { width: 130px; }
-.admin-portal-shell .ms-schedule-table .sort-minimum { width: 85px; }
-.admin-portal-shell .ms-schedule-table .sort-capacity { width: 90px; }
-.admin-portal-shell .ms-schedule-table .sort-enrolled { width: 110px; }
-.admin-portal-shell .ms-schedule-table .sort-mode { width: 70px; }
-.admin-portal-shell .ms-schedule-table .sort-status { width: 90px; }
+.admin-portal-shell .ms-schedule-table .sort-department { width: 125px; }
+.admin-portal-shell .ms-schedule-table .sort-minimum, .admin-portal-shell .ms-schedule-table .sort-available, .admin-portal-shell .ms-schedule-table .sort-capacity { width: 88px; }
+.admin-portal-shell .ms-schedule-table .sort-enrolled { width: 95px; }
+.admin-portal-shell .ms-schedule-table .sort-mode { width: 75px; }
+.admin-portal-shell .ms-schedule-table .sort-status { width: 100px; }
+.admin-portal-shell .ms-schedule-table .sort-enrollment_status { width: 120px; }
 .admin-portal-shell .ms-schedule-table th, .admin-portal-shell .ms-schedule-table td { padding: 8px 9px; border-bottom: 1px solid #dce5ef; text-align: left; vertical-align: middle; }
 .admin-portal-shell .ms-schedule-table thead th { position: sticky; top: 0; z-index: 2; background: #e6eef8; color: #112c52; font-size: .78rem; font-weight: 750; white-space: normal; line-height: 1.2; }
 .admin-portal-shell .ms-schedule-table thead th a { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
@@ -115,6 +116,10 @@
 .admin-portal-shell .ms-schedule-table td:nth-child(13) { font-size: .76rem; }
 .admin-portal-shell .ms-section-status.is-scheduled { border-color: #9bc7aa; background: #eef8f0; color: #1c6838; }
 .admin-portal-shell .ms-section-status.needs-attention { border-color: #e3b5a7; background: #fff2ed; color: #9a3923; }
+.admin-portal-shell .ms-section-status.is-canceled, .admin-portal-shell .ms-enrollment-status.is-canceled, .admin-portal-shell .ms-enrollment-status.is-empty { border-color: #cad5e3; background: #f2f5f9; color: #596b82; }
+.admin-portal-shell .ms-enrollment-status { display: inline-block; border: 1px solid #adc4e0; border-radius: 999px; padding: 2px 6px; background: #f4f8fd; color: #24466f; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.admin-portal-shell .ms-enrollment-status.is-open { border-color: #9bc7aa; background: #eef8f0; color: #1c6838; }
+.admin-portal-shell .ms-enrollment-status.is-below-minimum, .admin-portal-shell .ms-enrollment-status.is-full { border-color: #e3b5a7; background: #fff2ed; color: #9a3923; }
 .admin-portal-shell .ms-empty-cell { height: 100px; text-align: center !important; color: #4c6380; }
 .admin-portal-shell .ms-empty-cell strong, .admin-portal-shell .ms-empty-cell span { display: block; }
 .admin-portal-shell .ms-empty-cell span { margin-top: 3px; font-size: .85rem; }

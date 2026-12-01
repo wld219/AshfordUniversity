@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 ?>
 <section class="sections-list-tools" aria-label="Section list filters">
   <form method="get" action="sections.php" id="sections-filter-form" class="sections-filter-row">
@@ -21,8 +24,8 @@ declare(strict_types=1);
       </select>
     </div>
     <div class="section-filter-field section-filter-search">
-      <label for="search">Search by course ID, course name, or CRN</label>
-      <input type="search" id="search" name="search" value="<?= e($search) ?>" placeholder="Course ID, course name, or CRN">
+      <label for="search">Search by course ID, course name, instructor, or CRN</label>
+      <input type="search" id="search" name="search" value="<?= e($search) ?>" placeholder="Course, instructor name, or CRN">
     </div>
     <div class="section-filter-actions">
       <button type="submit" class="btn">Filter</button>

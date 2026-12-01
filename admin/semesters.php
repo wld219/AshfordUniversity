@@ -7,7 +7,7 @@ require_once '../includes/layout.php';
 require_once '../includes/functions.php';
 require_once '../includes/helpers.php';
 
-require_role(['Admin', 'StatStaff']);
+require_role(['Admin']);
 
 $adminID = (int) $_SESSION['user_id'];
 
@@ -59,6 +59,13 @@ if ($editID !== null && $isFullAccess) {
 		[$editID]
 	);
 }
+$isCalendarDeadlineRequired = $editSemester === null
+	? true
+	: calendar_semester_requires_deadlines(
+		$pdo,
+		(string) $editSemester['semester_Name'],
+		$editSemester['semester_Start'] === null ? null : (string) $editSemester['semester_Start']
+	);
 
 page_start(
 	'Semesters',

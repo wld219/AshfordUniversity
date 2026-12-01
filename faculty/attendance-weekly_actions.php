@@ -38,16 +38,11 @@ if (!$section) {
 	$finish('error', 'This active course section is not assigned to you for the selected semester.');
 }
 
-$today = (new DateTimeImmutable('today'))->format('Y-m-d');
+$today = (new DateTimeImmutable('today', new DateTimeZone('America/New_York')))->format('Y-m-d');
 [$dateAllowed, $dateMessage] = attendance_date_allowed($pdo, $crn, $today);
 if (!$dateAllowed) {
 	$finish('error', $dateMessage);
 }
-[$attendanceOpen, $windowMessage] = attendance_window_status($pdo, $crn);
-if (!$attendanceOpen) {
-	$finish('error', $windowMessage);
-}
-
 $attendanceData = $_POST['attendance'] ?? [];
 if (!is_array($attendanceData)) {
 	$finish('error', 'Invalid attendance submission.');
@@ -84,8 +79,8 @@ foreach ($attendanceData as $studentIdRaw => $dates) {
 		if ($status === '') {
 			continue; // Unmarked cells leave existing attendance unchanged.
 		}
-		if (!in_array($status, ['Present', 'Absent'], true)) {
-			$finish('error', 'Invalid attendance status. This database supports Present and Absent.');
+		if (!in_array($status, ['Present', 'Absent', 'Late', 'Excused'], true)) {
+			$finish('error', 'Invalid attendance status.');
 		}
 		$updates[] = [$studentId, $date, $status];
 	}
@@ -93,6 +88,29 @@ foreach ($attendanceData as $studentIdRaw => $dates) {
 
 try {
 	$pdo->beginTransaction();
+	$lockedSection = one(
+		$pdo,
+		"SELECT cs.course_ID,cs.semester_ID,cs.faculty_ID,cs.is_Cancelled
+		 FROM Course_Section cs WHERE cs.CRN=? FOR UPDATE",
+		[$crn]
+	);
+	if (!$lockedSection
+		|| (int) $lockedSection['faculty_ID'] !== $facultyId
+		|| (int) $lockedSection['semester_ID'] !== $semesterId
+		|| (int) $lockedSection['is_Cancelled'] !== 0) {
+		throw new DomainException('This section is no longer assigned to you for the selected semester.');
+	}
+	foreach ($updates as [$studentId, $date, $status]) {
+		$enrollment = one(
+			$pdo,
+			"SELECT e.student_ID FROM Enrollment e
+			 JOIN Course_Section cs ON cs.CRN=e.CRN AND cs.semester_ID=e.semester_ID
+			 WHERE e.student_ID=? AND e.CRN=? AND e.semester_ID=?
+			   AND cs.faculty_ID=? AND cs.is_Cancelled=0 FOR UPDATE",
+			[$studentId, $crn, $semesterId, $facultyId]
+		);
+		if (!$enrollment) throw new DomainException('A selected student is no longer enrolled in this section.');
+	}
 	$save = $pdo->prepare(
 		"INSERT INTO Attendance
 		 (student_ID, CRN, course_ID, attendance_Date, Present_Absent)
@@ -114,6 +132,9 @@ try {
 } catch (Throwable $exception) {
 	if ($pdo->inTransaction()) {
 		$pdo->rollBack();
+	}
+	if ($exception instanceof DomainException) {
+		$finish('error', $exception->getMessage());
 	}
 	error_log('Weekly attendance error: ' . $exception->getMessage());
 	$finish('error', 'Unable to save attendance. Please try again.');

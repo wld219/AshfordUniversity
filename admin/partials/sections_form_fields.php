@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 $createSemesterValue = (int) ($createSectionDraft['semester_id'] ?? $spring2027SemesterID);
 if ($createSemesterValue !== $spring2027SemesterID) $createSemesterValue = $spring2027SemesterID;
 ?>
@@ -30,6 +33,12 @@ if ($createSemesterValue !== $spring2027SemesterID) $createSemesterValue = $spri
       <label for="section_no">Section number</label>
       <div class="section-auto-control"><select name="section_no" id="section_no" required disabled><option value="">Auto-assign section number</option><?php for ($number = 1; $number <= 999; $number++): ?><option value="<?= $number ?>" <?= (int) ($createSectionDraft['section_no'] ?? 0) === $number ? 'selected' : '' ?>><?= str_pad((string) $number, 3, '0', STR_PAD_LEFT) ?></option><?php endfor; ?></select><button type="button" class="btn light" id="auto-section-number">Auto</button></div>
       <small id="create-section-availability" class="section-field-note" role="status" aria-live="polite">Choose a course to find the next available section number.</small>
+    </div>
+    <div class="section-field">
+      <label for="manual_crn">CRN (optional manual override)</label>
+      <input type="text" id="manual_crn" name="manual_crn" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]{5}" placeholder="Auto-generated if blank" value="<?= e((string) ($createSectionDraft['manual_crn'] ?? '')) ?>" aria-describedby="manual-crn-help<?= $action === 'create' && $error !== '' && str_contains(strtolower($error), 'crn') ? ' manual-crn-error' : '' ?>">
+      <small id="manual-crn-help" class="section-field-note">Enter exactly five digits. Existing six-digit CRNs are unchanged.</small>
+      <?php if ($action === 'create' && $error !== '' && str_contains(strtolower($error), 'crn')): ?><small id="manual-crn-error" class="section-field-note" role="alert"><?= e($error) ?></small><?php endif; ?>
     </div>
   </div>
 </fieldset>

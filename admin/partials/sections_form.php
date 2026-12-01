@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 $sectionListQuery = http_build_query(['semester' => $filterSemester, 'dept' => $filterDept, 'search' => $search]);
 ?>
 <section class="sections-create-card" aria-labelledby="sections-create-title">

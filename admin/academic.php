@@ -7,7 +7,7 @@ require_once '../includes/layout.php';
 require_once '../includes/functions.php';
 require_once '../includes/helpers.php';
 
-require_role(['Admin', 'StatStaff']);
+require_role(['Admin']);
 
 $adminID = (int) $_SESSION['user_id'];
 
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 	if ($action === 'update_department') {
 		require_once __DIR__ . '/actions/academic_department.php';
-	} elseif (in_array($action, ['save_course', 'delete_course', 'add_prerequisite', 'remove_prerequisite', 'remove_prerequisites_bulk'], true)) {
+	} elseif (in_array($action, ['save_course', 'delete_course', 'add_prerequisite', 'decide_prerequisite_review', 'remove_prerequisite', 'remove_prerequisites_bulk'], true)) {
 		require_once __DIR__ . '/actions/academic_courses.php';
 	} elseif (in_array($action, ['save_program', 'delete_program', 'add_requirements', 'update_requirement', 'remove_requirement', 'remove_requirements_bulk'], true)) {
 		require_once __DIR__ . '/actions/academic_programs.php';

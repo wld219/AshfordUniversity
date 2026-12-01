@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 ?>
 
 <style>
@@ -20,11 +23,16 @@ declare(strict_types=1);
 .admin-audit-stat small { display:block; opacity:.75; margin-bottom:8px; }
 .admin-audit-stat strong { font-size:26px; }
 .admin-audit-info {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:16px;
+	 display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+	 gap:12px 18px;
 }
 .admin-audit-info small { display:block; opacity:.7; margin-bottom:5px; }
 .admin-audit-info strong { display:block; }
+.admin-audit-info > div { min-width:0; }
+.admin-audit-semester-form { display:flex; align-items:end; gap:8px; }
+.admin-audit-semester-form label { display:block; font-size:12px; margin-bottom:4px; color:#536780; }
+.admin-audit-semester-form select { min-height:36px; }
+.admin-audit-semester-form button { min-height:36px; padding:6px 12px; }
 .admin-audit-term-heading {
     display:flex; justify-content:space-between;
     align-items:center; flex-wrap:wrap; gap:14px;
@@ -49,10 +57,20 @@ declare(strict_types=1);
     border-radius:999px;
 }
 .admin-audit-requirement { margin-top:18px; }
+.admin-audit-review { border:1px solid #d9a441; border-left:4px solid #c78b13; border-radius:9px; padding:10px 14px; background:#fffaf0; color:#513d16; }
+.admin-audit-review summary { cursor:pointer; font-weight:700; color:#513d16; }
+.admin-audit-diagnostic { padding-top:10px; }
+.admin-audit-diagnostic h3 { margin:0 0 8px; font-size:16px; }
+.admin-audit-diagnostic p { margin:6px 0; }
+.admin-audit-diagnostic ul { margin:8px 0 0; padding-left:22px; }
 @media(max-width:700px) {
     .admin-audit-grid { grid-template-columns:1fr; }
     .admin-audit-info { grid-template-columns:1fr; }
+    .admin-audit-semester-form { align-items:stretch; flex-wrap:wrap; }
     .admin-audit-gpa { text-align:left; }
+}
+@media(min-width:701px) and (max-width:1050px) {
+    .admin-audit-info { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 </style>
 
@@ -145,48 +163,122 @@ declare(strict_types=1);
 <?php if ($selectedStudent): ?>
 
 <section class="card">
-    <h2>Student Information</h2>
+    <div class="admin-audit-heading">
+        <h2>Student Information</h2>
+        <?php if ($studentAuditSemesters): ?>
+        <form method="get" action="degree-audit.php" class="admin-audit-semester-form">
+            <input type="hidden" name="student_id" value="<?= (int)$selectedStudent['user_ID'] ?>">
+            <div>
+                <label for="admin-audit-semester">Semester enrollment</label>
+                <select id="admin-audit-semester" name="semester">
+                    <?php foreach ($studentAuditSemesters as $term): ?>
+                        <option value="<?= (int)$term['semester_ID'] ?>" <?= (int)$studentAuditSemesterID === (int)$term['semester_ID'] ? 'selected' : '' ?>><?= e($term['semester_Name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <button class="btn" type="submit">View</button>
+        </form>
+        <?php endif; ?>
+    </div>
     <div class="admin-audit-info">
         <div>
-            <small>Student Name</small>
-            <strong><?= e($selectedStudent['first_Name'].' '.$selectedStudent['last_Name']) ?></strong>
+            <small>Full name</small>
+            <strong><?= e($studentAuditFullName ?: $selectedStudent['first_Name'].' '.$selectedStudent['last_Name']) ?></strong>
         </div>
         <div>
             <small>Student ID</small>
             <strong><?= e((string)$selectedStudent['user_ID']) ?></strong>
         </div>
         <div>
-            <small>Declared Major(s)</small>
-            <strong><?= e($majorNames ? implode(', ', $majorNames) : 'Not declared') ?></strong>
+            <small>Class standing</small>
+            <?php
+                $classStandingYear = trim((string)($studentAuditProfile['student_Year'] ?? ''));
+                $classStandingYear = preg_replace('/^Year\s*/i', '', $classStandingYear);
+                $classStanding = [
+                    '1' => 'Freshman',
+                    '2' => 'Sophomore',
+                    '3' => 'Junior',
+                    '4' => 'Senior',
+                ][$classStandingYear] ?? ($classStandingYear !== '' ? $classStandingYear : 'Not assigned');
+            ?>
+            <strong><?= e($classStanding) ?></strong>
+        </div>
+        <div>
+            <small>Degree type</small>
+            <strong><?= e((string)($studentAuditProfile['student_Type'] ?? 'Unavailable')) ?></strong>
+        </div>
+        <div>
+            <small>Cumulative GPA</small>
+            <strong><?= e($studentAuditGpa === null ? 'N/A' : number_format((float)$studentAuditGpa, 2)) ?></strong>
+        </div>
+        <div>
+            <small>Earned credits</small>
+            <strong><?= e((string)$studentAuditEarnedCredits) ?></strong>
+        </div>
+        <div>
+            <small>Registered credits · <?= e($studentAuditSemesterName ?: 'Selected semester') ?></small>
+            <strong><?= e((string)($studentAuditSemesterStatus['registered_credits'] ?? 0)) ?></strong>
+        </div>
+        <div>
+            <small>Semester enrollment status</small>
+            <strong><?= e((string)($studentAuditSemesterStatus['status'] ?? 'Unavailable')) ?></strong>
+        </div>
+        <div>
+            <small>Primary Major</small>
+            <strong><?= e(($studentAcademicProgram['academic_level'] ?? '') === 'Graduate' ? 'Not applicable' : $primaryMajorName) ?></strong>
+        </div>
+        <div>
+            <small>Additional / Declared Majors</small>
+            <strong><?= e($majorNames ? implode(', ', $majorNames) : 'None recorded') ?></strong>
         </div>
         <div>
             <small>Minor</small>
             <strong><?= e($minorName) ?></strong>
         </div>
+        <div>
+            <small>Degree Program</small>
+            <strong><?= e($degreeProgramName) ?></strong>
+        </div>
+        <div>
+            <small>Academic Advisor</small>
+            <strong><?= e($adminAdvisorName) ?></strong>
+        </div>
     </div>
 </section>
 
-<section class="card">
-    <h2>Academic Summary</h2>
-    <div class="admin-audit-grid">
-        <div class="admin-audit-stat">
-            <small>Cumulative GPA</small>
-            <strong><?= e($cumulativeGpa) ?></strong>
-        </div>
-        <div class="admin-audit-stat">
-            <small>Credits Earned</small>
-            <strong><?= e((string)$earnedCredits) ?></strong>
-        </div>
-        <div class="admin-audit-stat">
-            <small>GPA Credits</small>
-            <strong><?= e((string)$cumulativeGpaCredits) ?></strong>
-        </div>
-    </div>
-    <p class="muted" style="margin-top:12px">
-        GPA is calculated from available recorded letter grades.
-        Credits and GPA shown here are based on the academic records available.
+<?php if (!empty($studentAcademicProgram['needs_review']) || ($adminAdvisorDiagnostic && !$adminAdvisorDiagnostic['matches_student_department']) || !empty($adminAcademicProgramSources['missing_undergraduate_subtype'])): ?>
+<details class="admin-audit-review">
+    <summary>Academic Record Review</summary>
+    <div class="admin-audit-diagnostic" aria-labelledby="program-data-review-title">
+    <h3 id="program-data-review-title">Academic Data Diagnostic Details</h3>
+    <?php if (!empty($studentAcademicProgram['needs_review'])): ?>
+    <p><strong>Program review status:</strong> <?= e((string) $studentAcademicProgram['resolution_status']) ?></p>
+    <p><?= e((string) ($studentAcademicProgram['review_message'] ?? 'Program data needs review.')) ?></p>
+    <p><strong>Stored Student.major_ID:</strong>
+        <?= e((string) ($adminAcademicProgramSources['stored_major_ID'] ?? 'Not recorded')) ?>
+        — <?= e((string) ($adminAcademicProgramSources['stored_major_Name'] ?? 'No valid Major record')) ?>
     </p>
-</section>
+    <p><strong>Graduate_Student.Program:</strong> <?= e((string) ($adminAcademicProgramSources['graduate_Program'] ?? 'Not applicable')) ?></p>
+    <?php if ($studentAcademicProgram['audit_major_rows']): ?>
+        <p><strong>Major records considered by the audit:</strong></p>
+        <ul><?php foreach ($studentAcademicProgram['audit_major_rows'] as $major): ?>
+            <li><?= e((string) $major['major_ID']) ?> — <?= e((string) $major['major_Name']) ?><?= !empty($major['primary']) ? ' (primary field)' : '' ?></li>
+        <?php endforeach; ?></ul>
+    <?php endif; ?>
+    <p><strong>Minor records:</strong> <?= e($minorName) ?></p>
+    <?php endif; ?>
+    <?php if (!empty($adminAcademicProgramSources['missing_undergraduate_subtype'])): ?>
+        <p><strong>Undergraduate subtype:</strong> No Undergraduate row is recorded. Department and Full-Time/Part-Time subtype were not inferred or changed.</p>
+    <?php endif; ?>
+    <?php if ($adminAdvisorDiagnostic): ?>
+        <p><strong>Advisor:</strong> <?= e($adminAdvisorName) ?> (<?= e($adminAdvisorDiagnostic['faculty_Type']) ?>)</p>
+        <p><strong>Advisor department affiliations:</strong> <?= e($adminAdvisorDiagnostic['departments'] ? implode(', ', $adminAdvisorDiagnostic['departments']) : 'None recorded') ?></p>
+        <?php if (!$adminAdvisorDiagnostic['matches_student_department']): ?><p><strong>Advisor department review:</strong> No affiliation matches the student’s recorded program department.</p><?php endif; ?>
+    <?php endif; ?>
+    <p>No records are changed by this diagnostic.</p>
+    </div>
+</details>
+<?php endif; ?>
 
 <section class="card">
     <h2>Degree Requirements</h2>
@@ -274,7 +366,8 @@ declare(strict_types=1);
         <div class="admin-audit-term-heading">
             <div>
                 <h2><?= e($semester['name']) ?></h2>
-                <p class="muted">Semester ID: <?= $sid ?></p>
+                <?php $enrollmentStatus = $semesterEnrollmentStatuses[$sid] ?? null; ?>
+                <p class="muted">Semester ID: <?= $sid ?> · Enrollment: <?= e($enrollmentStatus['status'] ?? 'Not Enrolled') ?> · <?= number_format((int) ($enrollmentStatus['registered_credits'] ?? 0)) ?> credits</p>
             </div>
         </div>
 

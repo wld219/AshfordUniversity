@@ -10,8 +10,9 @@ declare(strict_types=1);
  *
  * @return array<int, array<string, mixed>>
  */
-function schedule_section_rows(PDO $pdo, int $semesterID): array
+function schedule_section_rows(PDO $pdo, int $semesterID, bool $includeCancelled = false): array
 {
+	$cancelledFilter = $includeCancelled ? '' : ' AND cs.is_Cancelled = 0';
 	$sections = all_rows(
 		$pdo,
 		"SELECT
@@ -24,7 +25,7 @@ function schedule_section_rows(PDO $pdo, int $semesterID): array
 			c.dept_ID,
 			d.dept_Name,
 			cs.faculty_ID,
-			CONCAT(u.first_Name, ' ', u.last_Name) AS faculty_Name,
+			COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_Name, u.last_Name)), ''), 'Unassigned') AS faculty_Name,
 			f.faculty_Type,
 			CASE WHEN COALESCE(cs.lecture_ID, cs.lab_ID) IS NOT NULL THEN 'In-Person' ELSE '—' END AS instruction_Mode,
 			cs.time_Slot_ID,
@@ -37,21 +38,24 @@ function schedule_section_rows(PDO $pdo, int $semesterID): array
                 l.avail_Seats,
                 b.no_Of_Workstations,
                 cs.available_Seats
-            ) AS capacity, bd.Bldg_Name AS building_Name, rm.room_Number AS room_Number,
+            ) AS capacity,
+            LEAST(10, COALESCE(l.avail_Seats, b.no_Of_Workstations, 0)) AS maximum_enrollment,
+            bd.Bldg_Name AS building_Name, rm.room_Number AS room_Number,
             bd.Bldg_Name AS building_Code,
             bd.Bldg_ID AS building_Abbreviation,
-			(SELECT COUNT(*) FROM Enrollment e WHERE e.CRN = cs.CRN) AS enrolled
+			(SELECT COUNT(DISTINCT e.student_ID) FROM Enrollment e
+			 WHERE e.CRN = cs.CRN AND e.semester_ID = cs.semester_ID) AS enrolled
 		FROM Course_Section cs
 		JOIN Course c ON c.course_ID = cs.course_ID
 		JOIN Department d ON d.dept_ID = c.dept_ID
-		JOIN User u ON u.user_ID = cs.faculty_ID
-		JOIN Faculty f ON f.faculty_ID = cs.faculty_ID
+		LEFT JOIN User u ON u.user_ID = cs.faculty_ID
+		LEFT JOIN Faculty f ON f.faculty_ID = cs.faculty_ID
         LEFT JOIN Lecture l ON l.lecture_ID = cs.lecture_ID
 		LEFT JOIN Lab b ON b.lab_ID = cs.lab_ID
         LEFT JOIN Room rm ON rm.room_ID = COALESCE(cs.lecture_ID,cs.lab_ID)
         LEFT JOIN Building bd ON bd.Bldg_ID = rm.Bldg_ID
 		WHERE cs.semester_ID = ?
-			AND cs.is_Cancelled = 0
+			{$cancelledFilter}
 		ORDER BY d.dept_Name, c.course_ID, cs.section_No",
 		[$semesterID]
 	);
@@ -142,14 +146,23 @@ function schedule_section_rows(PDO $pdo, int $semesterID): array
 		$section['faculty_Section_Count'] = $facultyWorkload['sections'];
 		$section['faculty_Teaching_Credits'] = $facultyWorkload['credits'];
 		$section['faculty_Workload_Status'] = $facultyWorkload['status'];
+		$section['minimum_enrollment'] = 5;
+		$section['room_Capacity'] = (int) ($section['room_Capacity'] ?? 0);
+		$section['maximum_enrollment'] = max(0, min(10, $section['room_Capacity']));
+		$section['stored_available_Seats'] = (int) ($section['available_Seats'] ?? 0);
+		$section['enrolled'] = (int) ($section['enrolled'] ?? 0);
+		$section['remaining_Seats'] = max(0, $section['maximum_enrollment'] - $section['enrolled']);
+		// Display availability from authoritative Enrollment and room capacity,
+		// not the legacy available_Seats value that can drift after imports.
+		$section['available_Seats'] = $section['remaining_Seats'];
 
 		// Room key identifies the physical room used by the section
 		if ($section['lecture_ID'] !== null) {
 			$section['room_Key'] = 'lecture-' . (int) $section['lecture_ID'];
-			$section['room_Label'] = (string)($section['building_Code'] ?? $section['building_Name'] ?? 'Building') . (string)($section['room_Number'] ?? '');
+			$section['room_Label'] = trim((string)($section['building_Name'] ?? 'Building') . ' ' . (string)($section['room_Number'] ?? ''));
 		} elseif ($section['lab_ID'] !== null) {
 			$section['room_Key'] = 'lab-' . (int) $section['lab_ID'];
-			$section['room_Label'] = (string)($section['building_Code'] ?? $section['building_Name'] ?? 'Building') . (string)($section['room_Number'] ?? '');
+			$section['room_Label'] = trim((string)($section['building_Name'] ?? 'Building') . ' ' . (string)($section['room_Number'] ?? ''));
 		} else {
 			$section['room_Key'] = null;
 			$section['room_Label'] = null;
@@ -159,4 +172,13 @@ function schedule_section_rows(PDO $pdo, int $semesterID): array
 	unset($section);
 
 	return $sections;
+}
+
+/** Shared student-facing enrollment status labels used by every Master Schedule view. */
+function master_schedule_enrollment_status(int $enrolled, int $capacity, bool $cancelled = false): string
+{
+	if ($cancelled) return 'Canceled';
+	if ($enrolled <= 0) return 'Empty';
+	if ($enrolled < 5) return 'Below Minimum';
+	return $enrolled >= $capacity ? 'Full' : 'Open';
 }

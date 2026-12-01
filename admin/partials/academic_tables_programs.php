@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 $programTabLabels = ['majors' => 'Majors', 'minors' => 'Minors', 'create' => 'Create Program', 'requirements' => 'Manage Requirements'];
 $programSortURL = static function (string $type, string $key): string {

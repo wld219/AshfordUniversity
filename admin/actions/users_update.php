@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // User update action. Uses $pdo, $isLockManager, $adminID from the entry
 // point. Redirects on success; on failure sets a flash message and returns.

@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 /** Build one read snapshot used by the prerequisite picker and POST validator. */
 function academic_prerequisite_context(PDO $pdo): array
@@ -41,7 +44,22 @@ function academic_prerequisite_context(PDO $pdo): array
 		'graph' => $graph,
 		'assigned' => $assigned,
 		'curriculum_rules' => $curriculumRules,
+		'review_table_available' => (int) ($reviewTable['total'] ?? 0) > 0,
 	];
+}
+
+/** Required audit write for curriculum decisions; errors must abort the transaction. */
+function academic_prerequisite_audit(PDO $pdo, string $action, string $courseID, string $prerequisiteID, string $details): void
+{
+	$pdo->prepare('INSERT INTO Audit_Log (actor_User_ID,action,entity_Type,entity_ID,details,ip_Address) VALUES (?,?,?,?,?,?)')
+		->execute([
+			$_SESSION['user_id'] ?? null,
+			$action,
+			'Prerequisite_Review',
+			$courseID . '|' . $prerequisiteID,
+			$details,
+			$_SERVER['REMOTE_ADDR'] ?? null,
+		]);
 }
 
 /** Return eligibility and a human-readable explanation for one proposed link. */
@@ -107,6 +125,10 @@ function academic_prerequisite_candidates(array $context, string $courseID): arr
 		$candidates[] = $candidate + [
 			'eligible' => (bool) $check['eligible'],
 			'eligibility_reason' => (string) ($check['reason'] ?? ''),
+			'reviewable' => !(bool) $check['eligible']
+				&& ($context['curriculum_rules'][$courseID][$id] ?? null) !== 'Pending'
+				&& (str_starts_with((string) ($check['reason'] ?? ''), 'Cross-department prerequisites require an Approved curriculum rule')
+					|| str_starts_with((string) ($check['reason'] ?? ''), 'This course is at the same or a later point in the established course sequence.')),
 			'same_department' => (int) ($candidate['dept_ID'] ?? 0) === (int) (($context['course_map'][$courseID]['dept_ID'] ?? -1)),
 			'curriculum_approved' => (bool) ($check['approved'] ?? false),
 		];

@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Filters and section listing for the sections page.
 
@@ -38,7 +41,8 @@ if ($filterDept !== null) {
 }
 
 if ($search !== '') {
-	$whereSql .= ' AND (c.course_ID LIKE ? OR c.course_Name LIKE ? OR CAST(cs.CRN AS CHAR) LIKE ?)';
+	$whereSql .= ' AND (c.course_ID LIKE ? OR c.course_Name LIKE ? OR CAST(cs.CRN AS CHAR) LIKE ? OR CONCAT(u.first_Name, " ", u.last_Name) LIKE ?)';
+	$params[] = '%' . $search . '%';
 	$params[] = '%' . $search . '%';
 	$params[] = '%' . $search . '%';
 	$params[] = '%' . $search . '%';

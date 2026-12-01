@@ -1,4 +1,7 @@
-<?php declare(strict_types=1); ?>
+<?php declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+ ?>
 <section class="users-student-detail" aria-label="Student record">
  <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Student record · Read-only academic views</p><h3><?= e(trim($viewStudent['first_Name'].' '.$viewStudent['last_Name'])) ?> · <?= e($viewStudent['user_ID']) ?></h3></div><a class="btn small light" href="users.php">Close record</a></div>
  <div class="users-record-nav" role="navigation" aria-label="Student record sections">
@@ -8,7 +11,7 @@
  <?php foreach (['user_Email'=>'Email','phone_no'=>'Phone','street'=>'Street','city'=>'City','state'=>'State','zip_Code'=>'ZIP code','gender'=>'Gender'] as $field=>$label): ?><div><strong><?= e($label) ?></strong><?= e((string)($viewStudent[$field] ?? '—')) ?></div><?php endforeach; ?>
  </div></section>
  <section id="student-academic" class="users-record-section"><h4>Academic information</h4><div class="users-detail-grid">
- <div><strong>Academic level</strong><?= e($viewStudent['student_Type'] ?? '—') ?></div><div><strong>Academic year</strong><?= e($viewStudent['student_Year'] ?? '—') ?></div><div><strong>Primary major</strong><?= e($viewStudent['major_Name'] ?? '—') ?></div><div><strong>Minor</strong><?= e($viewStudentMinor['minor_Name'] ?? 'None recorded') ?></div><div><strong>Advisor</strong><?= $viewStudentAdvisor ? e(trim($viewStudentAdvisor['first_Name'].' '.$viewStudentAdvisor['last_Name'])) : 'Not assigned' ?></div>
+ <div><strong>Account status</strong><?= (int)($viewStudent['is_active'] ?? 0) === 1 ? 'Active' : 'Inactive' ?></div><div><strong>Academic level</strong><?= e($viewStudent['student_Type'] ?? '—') ?></div><div><strong>Academic year</strong><?= e($viewStudent['student_Year'] ?? '—') ?></div><div><strong>Primary major</strong><?= e($viewStudentAcademicProgram['major_display'] ?? 'Not available') ?></div><?php if ($viewStudentAdditionalMajors): ?><div><strong>Additional major(s)</strong><?= e(implode(', ', $viewStudentAdditionalMajors)) ?></div><?php endif; ?><?php if (($viewStudent['student_Type'] ?? '') === 'Graduate'): ?><div><strong>Degree program</strong><?= e($viewStudentAcademicProgram['degree_program_display'] ?? 'Not available') ?></div><?php endif; ?><div><strong>Minor</strong><?= e($viewStudentMinor['minor_Name'] ?? 'None declared') ?></div><div><strong>Advisor</strong><?= $viewStudentAdvisor ? e(trim($viewStudentAdvisor['first_Name'].' '.$viewStudentAdvisor['last_Name'])) : 'Not assigned' ?></div>
  <?php foreach ($viewStudentSemesterStatuses as $semesterStatus): ?><div><strong><?= e($semesterStatus['semester_Name']) ?> registered credits</strong><?= e($semesterStatus['registered_credits']) ?></div><div><strong><?= e($semesterStatus['semester_Name']) ?> enrollment status</strong><?= e($semesterStatus['status']) ?><?= $semesterStatus['needs_admin_review'] ? ' · Review unusually high credit total' : '' ?></div><?php endforeach; ?>
  </div></section>
  <section id="student-enrollment" class="users-record-section"><h4>Course enrollment</h4><p class="muted">Current and recorded course registrations; changes are managed in the designated registration workflow.</p>

@@ -90,6 +90,39 @@ function advising_slot_is_in_active_window(PDO $pdo, int $facultyId, int $semest
 	return $row !== null;
 }
 
+/** Confirm a student-selected slot matches the 30-minute choices offered from an active window. */
+function advising_slot_matches_active_window(PDO $pdo, int $facultyId, int $semesterId, DateTimeImmutable $slot): bool
+{
+	$windows = all_rows(
+		$pdo,
+		"SELECT fa.start_Time, fa.end_Time
+		 FROM Faculty_Availability fa
+		 JOIN Day d ON d.day_ID = fa.day_ID
+		 WHERE fa.faculty_ID = ? AND fa.semester_ID = ? AND fa.is_active = 1
+		   AND d.day_Of_Week = ?
+		 ORDER BY fa.start_Time",
+		[$facultyId, $semesterId, $slot->format('l')]
+	);
+	$duration = advising_appointment_duration_minutes();
+	$slotStart = ((int) $slot->format('H') * 60) + (int) $slot->format('i');
+
+	foreach ($windows as $window) {
+		$start = strtotime((string) $window['start_Time']);
+		$end = strtotime((string) $window['end_Time']);
+		if ($start === false || $end === false) {
+			continue;
+		}
+		$windowStart = ((int) date('G', $start) * 60) + (int) date('i', $start);
+		$windowEnd = ((int) date('G', $end) * 60) + (int) date('i', $end);
+		$offset = $slotStart - $windowStart;
+		if ($offset >= 0 && $offset % $duration === 0 && $slotStart + $duration <= $windowEnd) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 /** Return the first non-cancelled teaching assignment overlapping a window. */
 function advising_teaching_conflict(PDO $pdo, int $facultyId, int $semesterId, int $dayId, string $start, string $end): ?array
 {

@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 /** Return department prefixes that are evidenced by existing catalog IDs. */
 function academic_department_prefixes(PDO $pdo): array

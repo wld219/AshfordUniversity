@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Unlock a locked user account. Uses $pdo, $adminID, $error from the entry
 // point. Resets lock_var and no_Of_Tries so the user can log in again.

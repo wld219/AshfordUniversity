@@ -283,7 +283,7 @@ CREATE TABLE Attendance (
     CRN INT NOT NULL,
     course_ID VARCHAR(10) NOT NULL,
     attendance_Date DATE NOT NULL,
-    Present_Absent ENUM('Present', 'Absent') NOT NULL,
+    Present_Absent ENUM('Present', 'Absent', 'Late', 'Excused') NOT NULL,
     PRIMARY KEY (student_ID, CRN, attendance_Date),
     FOREIGN KEY (student_ID) REFERENCES Student(student_ID),
     FOREIGN KEY (CRN) REFERENCES Course_Section(CRN),

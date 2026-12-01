@@ -23,7 +23,7 @@ function csv_export(
 
 	// UTF-8 BOM so Excel opens accented names correctly.
 	fwrite($output, "\xEF\xBB\xBF");
-	fputcsv($output, $headers);
+	fputcsv($output, $headers, ',', '"', '');
 
 	foreach ($rows as $row) {
 		$line = [];
@@ -34,7 +34,7 @@ function csv_export(
 				: json_encode($row[$column] ?? null);
 		}
 
-		fputcsv($output, $line);
+		fputcsv($output, $line, ',', '"', '');
 	}
 
 	fclose($output);

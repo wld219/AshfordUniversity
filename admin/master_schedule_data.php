@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 require_once __DIR__ . '/../includes/functions/faculty_teaching_load.php';
 
@@ -40,6 +43,7 @@ $filterCourse = get_str('q', 100);
 if ($filterCourse === '') $filterCourse = get_str('course', 100);
 $filterRoom = get_str('room', 80);
 $filterStatus = get_str('status', 20);
+$filterEnrollmentStatus = get_str('enrollment_status', 20);
 
 $departments = all_rows($pdo, 'SELECT dept_ID, dept_Name FROM Department ORDER BY dept_Name');
 $facultyList = all_rows($pdo, "SELECT f.faculty_ID, f.faculty_Type, CONCAT(u.first_Name, ' ', u.last_Name) AS name FROM Faculty f JOIN User u ON u.user_ID = f.faculty_ID ORDER BY name");
@@ -48,7 +52,7 @@ $timeSlots = all_rows($pdo, 'SELECT time_Slot_ID FROM Time_Slot ORDER BY time_Sl
 $lectureRooms = all_rows($pdo, 'SELECT l.lecture_ID, r.room_Number, b.Bldg_Name FROM Lecture l JOIN Room r ON r.room_ID = l.lecture_ID JOIN Building b ON b.Bldg_ID = r.Bldg_ID ORDER BY b.Bldg_Name, r.room_Number');
 $labRooms = all_rows($pdo, 'SELECT l.lab_ID, r.room_Number, b.Bldg_Name FROM Lab l JOIN Room r ON r.room_ID = l.lab_ID JOIN Building b ON b.Bldg_ID = r.Bldg_ID ORDER BY b.Bldg_Name, r.room_Number');
 
-$rows = $validation['rows'];
+$rows = master_schedule_display_rows($pdo, $semesterID);
 if ($filterDepartment !== null) $rows = array_values(array_filter($rows, static fn(array $row): bool => (int) $row['dept_ID'] === $filterDepartment));
 if ($filterFaculty !== null) $rows = array_values(array_filter($rows, static fn(array $row): bool => (int) $row['faculty_ID'] === $filterFaculty));
 if ($filterDays !== []) {
@@ -56,15 +60,17 @@ if ($filterDays !== []) {
 }
 if (in_array($filterMode, ['In-Person', 'Hybrid', 'Online'], true)) $rows = array_values(array_filter($rows, static fn(array $row): bool => ($row['instruction_Mode'] ?? 'In-Person') === $filterMode));
 if ($filterPeriod !== '') $rows = array_values(array_filter($rows, static fn(array $row): bool => stripos((string) ($row['start_Time'] ?? ''), $filterPeriod) !== false || stripos((string) ($row['end_Time'] ?? ''), $filterPeriod) !== false));
-if ($filterCourse !== '') $rows = array_values(array_filter($rows, static fn(array $row): bool => stripos((string) $row['course_Name'], $filterCourse) !== false || stripos((string) $row['course_ID'], $filterCourse) !== false || stripos((string) $row['CRN'], $filterCourse) !== false));
+if ($filterCourse !== '') $rows = array_values(array_filter($rows, static fn(array $row): bool => stripos((string) $row['course_Name'], $filterCourse) !== false || stripos((string) $row['course_ID'], $filterCourse) !== false || stripos((string) $row['CRN'], $filterCourse) !== false || stripos((string) $row['faculty_Name'], $filterCourse) !== false));
 if ($filterRoom !== '') $rows = array_values(array_filter($rows, static fn(array $row): bool => ($row['room_Label'] !== null && stripos((string) $row['room_Label'], $filterRoom) !== false) || stripos((string) ($row['building_Name'] ?? ''), $filterRoom) !== false || stripos((string) ($row['building_Abbreviation'] ?? ''), $filterRoom) !== false));
-if (in_array($filterStatus, ['Scheduled', 'Attention'], true)) $rows = array_values(array_filter($rows, static fn(array $row): bool => (count(validate_schedule_row($row)) === 0 ? 'Scheduled' : 'Attention') === $filterStatus));
+if (in_array($filterStatus, ['Scheduled', 'Attention', 'Canceled'], true)) $rows = array_values(array_filter($rows, static fn(array $row): bool => $row['schedule_Status'] === $filterStatus));
+if (in_array($filterEnrollmentStatus, ['Empty', 'Below Minimum', 'Open', 'Full', 'Canceled'], true)) $rows = array_values(array_filter($rows, static fn(array $row): bool => $row['enrollment_Status'] === $filterEnrollmentStatus));
 
 $sortFields = [
     'crn' => 'CRN', 'course_id' => 'course_ID', 'credits' => 'course_Credits', 'course_name' => 'course_Name',
     'section' => 'section_No', 'instructor' => 'faculty_Name', 'room' => null, 'days' => 'days',
-    'time' => 'start_Time', 'minimum' => null, 'capacity' => 'capacity', 'enrolled' => 'enrolled',
-    'mode' => 'instruction_Mode', 'status' => null,
+    'time' => 'start_Time', 'department' => 'dept_Name', 'minimum' => null,
+    'available' => 'available_Seats', 'capacity' => 'maximum_enrollment', 'enrolled' => 'enrolled',
+    'mode' => 'instruction_Mode', 'status' => null, 'enrollment_status' => null,
 ];
 $sort = get_str('sort', 30);
 if (!array_key_exists($sort, $sortFields)) $sort = 'crn';
@@ -72,8 +78,11 @@ $direction = strtolower(get_str('direction', 4)) === 'desc' ? 'desc' : 'asc';
 $field = $sortFields[$sort];
 usort($rows, static function (array $a, array $b) use ($field, $sort, $direction): int {
     if ($sort === 'status') {
-        $left = count(validate_schedule_row($a)) === 0 ? 'Scheduled' : 'Attention';
-        $right = count(validate_schedule_row($b)) === 0 ? 'Scheduled' : 'Attention';
+        $left = $a['schedule_Status'];
+        $right = $b['schedule_Status'];
+    } elseif ($sort === 'enrollment_status') {
+        $left = $a['enrollment_Status'];
+        $right = $b['enrollment_Status'];
     } elseif ($sort === 'room') {
         $left = (string) ($a['building_Abbreviation'] ?? '') . '-' . (string) ($a['room_Number'] ?? '');
         $right = (string) ($b['building_Abbreviation'] ?? '') . '-' . (string) ($b['room_Number'] ?? '');
@@ -89,6 +98,27 @@ usort($rows, static function (array $a, array $b) use ($field, $sort, $direction
     if ($comparison === 0) $comparison = (int) $a['CRN'] <=> (int) $b['CRN'];
     return $direction === 'desc' ? -$comparison : $comparison;
 });
+
+if (get_str('export', 10) === 'csv') {
+	$exportHeaders = [
+		'CRN', 'Course ID', 'Credits', 'Course Name', 'Section ID', 'Instructor', 'Room', 'Days',
+		'Meeting Time', 'Department', 'Minimum Enrollment', 'Available Seats', 'Seat Capacity',
+		'Actual Enrollment', 'Mode', 'Schedule Status', 'Enrollment Status',
+	];
+	$exportRows = array_map(static fn(array $row): array => [
+		'CRN' => $row['CRN'], 'Course ID' => $row['course_ID'], 'Credits' => $row['course_Credits'],
+		'Course Name' => $row['course_Name'], 'Section ID' => str_pad((string)$row['section_No'], 2, '0', STR_PAD_LEFT),
+		'Instructor' => $row['faculty_Name'], 'Room' => $row['room_Label'] ?? 'Unassigned',
+		'Days' => implode(', ', $row['days'] ?? []),
+		'Meeting Time' => format_time_range($row['start_Time'] ?? null, $row['end_Time'] ?? null),
+		'Department' => $row['dept_Name'], 'Minimum Enrollment' => 5,
+		'Available Seats' => $row['remaining_Seats'], 'Seat Capacity' => $row['maximum_enrollment'],
+		'Actual Enrollment' => $row['enrolled'], 'Mode' => $row['instruction_Mode'],
+		'Schedule Status' => $row['schedule_Status'], 'Enrollment Status' => $row['enrollment_Status'],
+	], $rows);
+	$termFile = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string)($semester['semester_Name'] ?? 'selected_term'));
+	csv_export($exportHeaders, $exportRows, 'ashford_master_schedule_' . $termFile);
+}
 
 $perPage = get_int('per_page') ?? 50;
 if (!in_array($perPage, [25, 50, 100], true)) $perPage = 50;

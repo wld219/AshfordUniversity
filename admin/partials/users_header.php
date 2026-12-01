@@ -1,4 +1,7 @@
-<?php declare(strict_types=1); ?>
+<?php declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+ ?>
 <div class="users-directory-header"><h3>University User Directory</h3><p class="muted">Find students, faculty, administrators, and statistics staff.</p></div>
 <form method="get" action="users.php" class="users-directory-search">
  <div class="search-field"><label for="users-search">Search Users</label><input type="search" name="search" id="users-search" value="<?= e($search) ?>" placeholder="User ID, name, or email"></div>

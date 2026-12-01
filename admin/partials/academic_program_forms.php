@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 ?>
 <section class="ac-program-pane" id="ac-program-panel-create" role="tabpanel" aria-labelledby="ac-program-tab-create" data-program-panel="create" <?= $programTab !== 'create' ? 'hidden' : '' ?>>
 	<div class="ac-program-pane-head">

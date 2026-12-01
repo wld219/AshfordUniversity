@@ -31,7 +31,7 @@ declare(strict_types=1);
 					<?php endif; ?>
 				</p>
 
-				<form method="post" style="display: inline-block; margin-right: 8px;">
+					<?php if ((int) $major['major_ID'] !== $primaryMajorID): ?><form method="post" style="display: inline-block; margin-right: 8px;">
 					<?= csrf_field() ?>
 					<input type="hidden" name="action" value="set_primary_major">
 					<input type="hidden" name="major_id" value="<?= e($major['major_ID']) ?>">
@@ -42,8 +42,9 @@ declare(strict_types=1);
 					>
 						Set as primary
 					</button>
-				</form>
+					</form><?php endif; ?>
 
+					<?php if ($major['date_Of_Choice'] !== null): ?>
 				<form method="post" style="display: inline-block;">
 					<?= csrf_field() ?>
 					<input type="hidden" name="action" value="remove_major">
@@ -56,6 +57,7 @@ declare(strict_types=1);
 						Remove
 					</button>
 				</form>
+					<?php endif; ?>
 
 				<hr>
 

@@ -78,6 +78,7 @@ $holdCount = count($holds);
 	font-weight: 750;
 }
 .student-overview .status-pill.neutral { background: #edf1f6; color: #33465e; }
+.student-overview .status-pill.inactive { background: #fff1ef; color: #982b22; }
 .student-overview .courses-card { margin-bottom: 18px; }
 .student-overview .courses-heading {
 	display: flex;
@@ -158,8 +159,6 @@ $holdCount = count($holds);
 				<div class="overview-row"><span class="overview-label"><?= e($studentProgramLabel) ?></span><strong class="overview-value"><?= e($studentProgramDisplay) ?></strong></div>
 				<div class="overview-row"><span class="overview-label">Minor</span><strong class="overview-value"><?= e($studentMinorDisplay) ?></strong></div>
 				<?php if ($studentAdditionalMajors): ?><div class="overview-row"><span class="overview-label">Additional Majors</span><strong class="overview-value"><?= e(implode(', ', $studentAdditionalMajors)) ?></strong></div><?php endif; ?>
-				<?php if ($studentMajorCandidates): ?><div class="overview-row"><span class="overview-label">Major Candidates</span><strong class="overview-value"><?= e(implode(', ', $studentMajorCandidates)) ?></strong></div><?php endif; ?>
-				<?php if ($studentProgramReviewMessage): ?><div class="overview-row"><span class="overview-label">Program Review</span><strong class="overview-value"><?= e($studentProgramReviewMessage) ?></strong></div><?php endif; ?>
 			</div>
 		</section>
 
@@ -167,7 +166,7 @@ $holdCount = count($holds);
 			<h2 class="overview-card-title" id="student-information-title">Student Information</h2>
 			<div class="overview-rows">
 				<div class="overview-row"><span class="overview-label">Student ID</span><strong class="overview-value"><?= e((string) ($student['user_ID'] ?? 'Unavailable')) ?></strong></div>
-				<div class="overview-row"><span class="overview-label">Account Status</span><strong class="overview-value"><span class="status-pill">Logged in</span></strong></div>
+				<div class="overview-row"><span class="overview-label">Account Status</span><strong class="overview-value"><span class="status-pill <?= isset($student['is_active']) && !(int) $student['is_active'] ? 'inactive' : (isset($student['is_active']) ? '' : 'neutral') ?>"><?= !isset($student['is_active']) ? 'Unavailable' : ((int) $student['is_active'] === 1 ? 'Active' : 'Inactive') ?></span></strong></div>
 				<div class="overview-row"><span class="overview-label">Academic Advisor</span><strong class="overview-value"><?= e($advisorName) ?></strong></div>
 				<div class="overview-row"><span class="overview-label">Registration Holds</span><strong class="overview-value"><span class="status-pill <?= $holdCount === 0 ? '' : 'neutral' ?>"><?= e($registrationHoldDisplay) ?></span></strong></div>
 			</div>

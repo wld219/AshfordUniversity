@@ -9,7 +9,8 @@ declare(strict_types=1);
 function registration_check(
 	PDO $pdo,
 	int $studentID,
-	int $crn
+	int $crn,
+	bool $includeSeatCheck = true
 ): array {
 
 	$section = registration_section($pdo, $crn);
@@ -39,13 +40,16 @@ function registration_check(
 		check_already_registered($pdo, $studentID, $crn),
 		check_course_already_passed($pdo, $studentID, $section),
 		check_student_holds($pdo, $studentID),
+		check_prior_section_records($pdo, $studentID, $crn),
 		check_course_level($pdo, $studentID, $section),
 		check_prerequisites($pdo, $studentID, $section),
 		check_credit_limit($pdo, $studentID, $section),
 		check_time_conflict($pdo, $studentID, $section),
 		check_duplicate_course_semester($pdo, $studentID, $section),
-		check_section_seats($section),
 	];
+	if ($includeSeatCheck) {
+		$checks[] = check_section_seats($section);
+	}
 
 	foreach ($checks as $message) {
 

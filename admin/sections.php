@@ -8,7 +8,7 @@ require_once '../includes/functions.php';
 require_once '../includes/helpers.php';
 require_once __DIR__ . '/../includes/functions/faculty_teaching_load.php';
 
-require_role(['Admin', 'StatStaff']);
+require_role(['Admin']);
 
 $adminID = (int) $_SESSION['user_id'];
 
@@ -63,6 +63,7 @@ if ($action === 'create' && $error !== '') {
 		'meeting_days' => post_str('meeting_days', 10),
 		'room_type' => post_str('room_type', 10),
 		'room_id' => post_int('room_id') ?? 0,
+		'manual_crn' => trim((string) ($_POST['manual_crn'] ?? '')),
 	];
 }
 $activeSectionsTab = $action === 'create' && $error !== '' ? 'create' : 'list';

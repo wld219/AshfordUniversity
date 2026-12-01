@@ -28,6 +28,10 @@ declare(strict_types=1);
 const GRADUATE_FULL_TIME_CREDIT_LIMIT = 12;
 const GRADUATE_PART_TIME_CREDIT_LIMIT = 6;
 
+// Semester enrollment classification threshold (separate from registration ceilings).
+// The dashboard classifies graduate students at 9+ credits as full-time.
+const GRADUATE_SEMESTER_FULL_TIME_CREDITS = 9;
+
 // Default credit limits used when a student has no enrollment-status row.
 const DEFAULT_UNDERGRADUATE_CREDIT_LIMIT = 16;
 const DEFAULT_PART_TIME_UNDERGRADUATE_CREDIT_LIMIT = 8;

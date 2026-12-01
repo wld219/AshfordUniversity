@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 require_write_access();
 require_once __DIR__ . '/../sections_helpers.php';
@@ -10,9 +13,14 @@ $facultyID = post_int('faculty_id') ?? 0;
 $timeSlotID = post_int('time_slot_id') ?? 0;
 $semesterID = post_int('semester_id') ?? 0;
 $sectionNo = post_int('section_no') ?? 0;
+$manualCRN = trim((string) ($_POST['manual_crn'] ?? ''));
 $roomType = post_str('room_type', 10);
 $roomID = post_int('room_id') ?? 0;
 
+if ($manualCRN !== '' && !preg_match('/^[1-9][0-9]{4}$/', $manualCRN)) {
+	$error = 'CRN must contain exactly five numeric digits and cannot start with zero.';
+	return;
+}
 if ($courseID === '' || $facultyID <= 0 || $timeSlotID <= 0 || $semesterID <= 0 || $sectionNo <= 0 || $roomID <= 0) {
 	$error = 'Please complete every section field.';
 	return;
@@ -35,6 +43,12 @@ if ((int) ($lock['acquired'] ?? 0) !== 1) {
 
 try {
 	$pdo->beginTransaction();
+	$nextCRN = $manualCRN !== ''
+		? (int) $manualCRN
+		: (int) (one($pdo, 'SELECT COALESCE(MAX(CRN), 10000) AS max_crn FROM Course_Section')['max_crn'] ?? 10000) + 1;
+	if (one($pdo, 'SELECT CRN FROM Course_Section WHERE CRN = ? FOR UPDATE', [$nextCRN])) {
+		throw new DomainException('CRN ' . $manualCRN . ' already exists in another semester or as a canceled section.');
+	}
 	$assignment = [
 		'course_ID' => $courseID,
 		'semester_ID' => $semesterID,
@@ -54,7 +68,6 @@ try {
 		return;
 	}
 
-	$nextCRN = (int) (one($pdo, 'SELECT COALESCE(MAX(CRN), 10000) AS max_crn FROM Course_Section')['max_crn'] ?? 10000) + 1;
 	$lectureID = $roomType === 'lecture' ? $roomID : null;
 	$labID = $roomType === 'lab' ? $roomID : null;
 	$pdo->prepare(
@@ -76,8 +89,8 @@ try {
 	);
 } catch (Throwable $e) {
 	if ($pdo->inTransaction()) $pdo->rollBack();
-	error_log('Section creation failed: ' . $e->getMessage());
-	$error = 'The section could not be created.';
+	if ($e instanceof DomainException) $error = $e->getMessage();
+	else { error_log('Section creation failed: ' . $e->getMessage()); $error = 'The section could not be created.'; }
 } finally {
 	one($pdo, 'SELECT RELEASE_LOCK(?) AS released', [$lockName]);
 }

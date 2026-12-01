@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Data for the academic management page.
 
@@ -83,6 +86,20 @@ $prerequisiteContext = academic_prerequisite_context($pdo);
 $prerequisiteCandidates = $selectedPrereqCourseID !== ''
 	? academic_prerequisite_candidates($prerequisiteContext, $selectedPrereqCourseID)
 	: [];
+$pendingPrerequisiteReviews = [];
+if ($selectedPrereqCourseID !== '' && !empty($prerequisiteContext['review_table_available'])) {
+	$pendingPrerequisiteReviews = all_rows(
+		$pdo,
+		"SELECT r.course_ID,r.prerequisite_course_ID,r.min_Grade_Req,
+		        target.course_Name AS course_Name, prereq.course_Name AS prereq_Name
+		 FROM Prerequisite_Review r
+	 JOIN Course target ON target.course_ID=r.course_ID
+	 JOIN Course prereq ON prereq.course_ID=r.prerequisite_course_ID
+	 WHERE r.course_ID=? AND r.review_Status='Pending'
+	 ORDER BY r.prerequisite_course_ID",
+		[$selectedPrereqCourseID]
+	);
+}
 
 $editCourseID = get_str('edit_course', 10);
 

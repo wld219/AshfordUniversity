@@ -5,7 +5,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/helpers.php';
 
-require_role(['Admin', 'StatStaff']);
+require_role(['Admin']);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 

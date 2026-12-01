@@ -17,7 +17,7 @@ try {
     require_once __DIR__ . '/../../includes/functions.php';
     require_once __DIR__ . '/../../includes/helpers.php';
 
-    require_role(['Admin', 'StatStaff']);
+    require_role(['Admin']);
 
     if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
         lookup_response(405, [

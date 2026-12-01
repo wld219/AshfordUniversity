@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 
 // Semesters view: form and table.
 
@@ -75,6 +78,7 @@ declare(strict_types=1);
 					id="semester_start"
 					name="semester_start"
 					value="<?= e($editSemester['semester_Start'] ?? '') ?>"
+					<?= $isCalendarDeadlineRequired ? 'required' : '' ?>
 				>
 			</div>
 
@@ -85,6 +89,7 @@ declare(strict_types=1);
 					id="registration_start"
 					name="registration_start"
 					value="<?= e($editSemester['registration_Start'] ?? '') ?>"
+					<?= $isCalendarDeadlineRequired ? 'required' : '' ?>
 				>
 			</div>
 
@@ -95,6 +100,7 @@ declare(strict_types=1);
 					id="registration_end"
 					name="registration_end"
 					value="<?= e($editSemester['registration_End'] ?? '') ?>"
+					<?= $isCalendarDeadlineRequired ? 'required' : '' ?>
 				>
 			</div>
 
@@ -105,6 +111,7 @@ declare(strict_types=1);
 					id="drop_deadline"
 					name="drop_deadline"
 					value="<?= e($editSemester['drop_Deadline'] ?? '') ?>"
+					<?= $isCalendarDeadlineRequired ? 'required' : '' ?>
 				>
 			</div>
 
@@ -116,9 +123,10 @@ declare(strict_types=1);
 					name="grade_deadline"
 					value="<?= e(
 						$editSemester !== null && $editSemester['grade_Deadline'] !== null
-							? date('Y-m-d\TH:i', strtotime((string) $editSemester['grade_Deadline']))
+							? (calendar_parse_datetime((string) $editSemester['grade_Deadline'])?->format('Y-m-d\TH:i') ?? '')
 							: ''
 					) ?>"
+					<?= $isCalendarDeadlineRequired ? 'required' : '' ?>
 				>
 			</div>
 

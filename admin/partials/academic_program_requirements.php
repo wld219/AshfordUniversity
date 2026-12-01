@@ -1,5 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
 $availableGrades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
 ?>
 <section class="ac-program-pane" id="ac-program-panel-requirements" role="tabpanel" aria-labelledby="ac-program-tab-requirements" data-program-panel="requirements" <?= $programTab !== 'requirements' ? 'hidden' : '' ?>>

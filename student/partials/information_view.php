@@ -82,8 +82,7 @@ $degreeProgram = (string) $studentAcademicProgram['degree_program_display'];
         <?php if ($academicLevel === 'Graduate'): ?><div class="ai-detail"><dt>Degree Program</dt><dd><?= e($degreeProgram) ?></dd></div><?php endif; ?>
         <div class="ai-detail"><dt>Minor</dt><dd><?= e($minor) ?></dd></div>
         <?php if ($studentAcademicProgram['additional_major_names']): ?><div class="ai-detail"><dt>Additional Majors</dt><dd><?= e(implode(', ', $studentAcademicProgram['additional_major_names'])) ?></dd></div><?php endif; ?>
-        <?php if ($studentAcademicProgram['candidate_major_names']): ?><div class="ai-detail"><dt>Major Candidates</dt><dd><?= e(implode(', ', $studentAcademicProgram['candidate_major_names'])) ?></dd></div><?php endif; ?>
-        <?php if ($studentAcademicProgram['review_message']): ?><div class="ai-detail"><dt>Program Review</dt><dd><?= e($studentAcademicProgram['review_message']) ?></dd></div><?php endif; ?>
+        <div class="ai-detail"><dt>Academic Advisor</dt><dd><?= e($studentAdvisorName) ?></dd></div>
         <div class="ai-detail"><dt>Academic Year</dt><dd><?= e($rawYear !== '' ? $rawYear : 'Not assigned') ?></dd></div>
         <div class="ai-detail"><dt>Account Type</dt><dd>Student</dd></div>
       </dl>

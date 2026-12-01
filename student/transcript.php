@@ -37,24 +37,10 @@ $degreeProgram = $academicLevel === 'Graduate'
 	? (string) $studentAcademicProgram['degree_program_display']
 	: '';
 $additionalMajorNames = $studentAcademicProgram['additional_major_names'];
-$majorCandidates = $studentAcademicProgram['candidate_major_names'];
-$programReviewMessage = $studentAcademicProgram['review_message'];
 
-// Historical transcript rows and GPA continue to use Student_History. This
-// preserves the current grade scale, repeated-attempt behavior, and records
-// whose linked course section has since been canceled.
-$historyRows = all_rows(
-	$pdo,
-	"SELECT sh.CRN, sh.course_ID, sh.semester_ID, sh.Grade,
-			c.course_Name, c.course_Credits,
-			s.semester_Name, s.semester_Start
-	 FROM Student_History sh
-	 JOIN Course c ON c.course_ID = sh.course_ID
-	 JOIN Semester s ON s.semester_ID = sh.semester_ID
-	 WHERE sh.student_ID = ?
-	 ORDER BY s.semester_Start DESC, s.semester_ID DESC, c.course_ID, sh.CRN",
-	[$studentID]
-);
+// Student_History preserves historical attempts; published Overall_Grade
+// supplies current official results and replaces a duplicate CRN history row.
+$historyRows = student_official_grade_records($pdo, $studentID);
 
 $portalSemesters = student_portal_semesters($pdo);
 $targetSemesters = [];
@@ -90,7 +76,7 @@ if ($targetSemesterIDs !== []) {
 	$marks = implode(',', array_fill(0, count($targetSemesterIDs), '?'));
 	$registrationRows = all_rows(
 		$pdo,
-		"SELECT e.CRN, e.semester_ID, e.Grade AS enrollment_Grade,
+		"SELECT e.CRN, e.semester_ID,
 				cs.section_No, c.course_ID, c.course_Name, c.course_Credits,
 				s.semester_Name, s.semester_Start
 		 FROM Enrollment e
@@ -110,9 +96,45 @@ foreach ($registrationRows as $registration) {
 	$registrationsByTermCRN[(int) $registration['semester_ID']][(int) $registration['CRN']] = $registration;
 }
 
+// Show component grades only for the Student portal's current/default term,
+// and only after the faculty member has published each component. Historical
+// transcript rows continue to come from the official Overall/history ledger.
+$transcriptCurrentSemesterID = student_portal_default_semester_id($portalSemesters);
+$transcriptCurrentSemesterName = '';
+$transcriptCurrentSemesterGrades = [];
+foreach ($portalSemesters as $semester) {
+	if ((int) $semester['semester_ID'] === (int) $transcriptCurrentSemesterID) {
+		$transcriptCurrentSemesterName = (string) $semester['semester_Name'];
+		break;
+	}
+}
+if ($transcriptCurrentSemesterID !== null) {
+	$transcriptCurrentSemesterGrades = all_rows(
+		$pdo,
+		"SELECT e.CRN, c.course_ID, c.course_Name, c.course_Credits,
+		        NULLIF(TRIM(mg.midterm_Grade), '') AS published_Midterm,
+		        NULLIF(TRIM(fg.final_Grade), '') AS published_Final,
+		        NULLIF(TRIM(og.overall_Grade), '') AS published_Overall
+		 FROM Enrollment e
+		 JOIN Course_Section cs
+		   ON cs.CRN = e.CRN AND cs.semester_ID = e.semester_ID AND cs.is_Cancelled = 0
+		 JOIN Course c ON c.course_ID = cs.course_ID
+		 LEFT JOIN Midterm_Grade mg
+		   ON mg.student_ID = e.student_ID AND mg.CRN = e.CRN AND mg.is_Published = 1
+		 LEFT JOIN Final_Grade fg
+		   ON fg.student_ID = e.student_ID AND fg.CRN = e.CRN AND fg.is_Published = 1
+		 LEFT JOIN Overall_Grade og
+		   ON og.student_ID = e.student_ID AND og.CRN = e.CRN AND og.is_Published = 1
+		 WHERE e.student_ID = ? AND e.semester_ID = ?
+		 ORDER BY c.course_ID, cs.section_No, e.CRN",
+		[$studentID, $transcriptCurrentSemesterID]
+	);
+}
+
 $historyByTermCRN = [];
 $historyAttemptedCredits = 0;
-$historyEarnedCredits = 0;
+$historyEarnedCredits = student_earned_credits_from_records($historyRows);
+$earnedCourseCreditsSeen = [];
 $cumulativeGradePoints = 0.0;
 $cumulativeGradedCredits = 0;
 foreach ($historyRows as $course) {
@@ -163,8 +185,13 @@ foreach ($historyRows as $course) {
 		$cumulativeGradePoints += $qualityPoints;
 		$cumulativeGradedCredits += $credits;
 		if ($points >= 1.0) {
-			$semesterGroups[$semesterID]['earned'] += $credits;
-			$historyEarnedCredits += $credits;
+			$courseID = (string) $course['course_ID'];
+			// A course can have multiple historical attempts, but its credits are
+			// earned once. Keep every attempt in GPA and transcript history.
+			if (!isset($earnedCourseCreditsSeen[$courseID])) {
+				$earnedCourseCreditsSeen[$courseID] = true;
+				$semesterGroups[$semesterID]['earned'] += $credits;
+			}
 		}
 	}
 }
@@ -182,9 +209,10 @@ foreach ($registrationRows as $registration) {
 
 	$semesterName = (string) $registration['semester_Name'];
 	$credits = (int) $registration['course_Credits'];
-	$grade = $semesterName === 'Spring 2027'
-		? ''
-		: trim((string) ($registration['enrollment_Grade'] ?? ''));
+	// Current-term grades are displayed only from published Overall_Grade in
+	// the dedicated current-grades table below; Enrollment values may be drafts
+	// or legacy values and are not exposed as current official transcript grades.
+	$grade = '';
 	$qualityPoints = null;
 	$rowStatus = student_course_status($grade, $semesterName, true);
 	$points = $grade !== '' ? grade_points($grade) : null;
@@ -358,6 +386,17 @@ page_start('Unofficial Transcript', 'Student', 'transcript.php');
 .transcript-page .course-status-withdrawn { color: #596a7e; font-weight: 700; }
 .transcript-page .course-status-in-progress,
 .transcript-page .course-status-registered { color: #405875; font-style: italic; }
+.transcript-page .visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
 .transcript-page .term-totals {
 	display: flex;
 	flex-wrap: wrap;
@@ -474,11 +513,36 @@ page_start('Unofficial Transcript', 'Student', 'transcript.php');
 			<div class="identity-item"><span class="identity-label">Academic Standing</span><strong class="identity-value"><?= e($academicStanding) ?></strong></div>
 		<?php endif; ?>
 		<?php if ($additionalMajorNames): ?><div class="identity-item"><span class="identity-label">Additional Majors</span><strong class="identity-value"><?= e(implode(', ', $additionalMajorNames)) ?></strong></div><?php endif; ?>
-		<?php if ($majorCandidates): ?><div class="identity-item"><span class="identity-label">Major Candidates</span><strong class="identity-value"><?= e(implode(', ', $majorCandidates)) ?></strong></div><?php endif; ?>
-		<?php if ($programReviewMessage): ?><div class="identity-item"><span class="identity-label">Program Review</span><strong class="identity-value"><?= e($programReviewMessage) ?></strong></div><?php endif; ?>
 	</section>
 
 	<div class="generated-strip"><strong>Transcript Generated:</strong> <time datetime="<?= e(date(DATE_ATOM)) ?>"><?= e($generatedAt) ?></time></div>
+
+	<section class="term-card" aria-labelledby="current-term-grades-title">
+		<h2 class="term-heading" id="current-term-grades-title"><span><?= e($transcriptCurrentSemesterName ?: 'Current Semester') ?> — Current Grades</span><span class="term-badge">Published grades only</span></h2>
+		<?php if ($transcriptCurrentSemesterGrades === []): ?>
+			<p class="term-empty" role="status">No active courses are registered for <?= e($transcriptCurrentSemesterName ?: 'the current semester') ?>.</p>
+		<?php else: ?>
+			<div class="table-wrap" role="region" aria-label="<?= e($transcriptCurrentSemesterName ?: 'Current semester') ?> published grades" tabindex="0">
+				<table class="transcript-table">
+					<caption class="visually-hidden"><?= e($transcriptCurrentSemesterName ?: 'Current semester') ?> published Midterm, Final, and Overall grades</caption>
+					<thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">CRN</th><th scope="col">Credits</th><th scope="col">Midterm</th><th scope="col">Final</th><th scope="col">Overall</th></tr></thead>
+					<tbody>
+					<?php foreach ($transcriptCurrentSemesterGrades as $gradeRow): ?>
+						<tr>
+							<td class="course-code"><?= e((string) $gradeRow['course_ID']) ?></td>
+							<td><?= e((string) $gradeRow['course_Name']) ?></td>
+							<td class="numeric"><?= e((string) $gradeRow['CRN']) ?></td>
+							<td class="numeric"><?= e((string) $gradeRow['course_Credits']) ?></td>
+							<td><?= e((string) ($gradeRow['published_Midterm'] ?? 'Not published')) ?></td>
+							<td><?= e((string) ($gradeRow['published_Final'] ?? 'Not published')) ?></td>
+							<td><?= e((string) ($gradeRow['published_Overall'] ?? 'Pending')) ?></td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		<?php endif; ?>
+	</section>
 
 	<?php if ($historyRows === [] && $registrationRows === []): ?>
 		<section class="term-card" role="status"><p class="term-empty">No academic history or registrations are available for this student.</p></section>
@@ -511,7 +575,7 @@ page_start('Unofficial Transcript', 'Student', 'transcript.php');
 			<?php if ($term['items'] !== []): ?>
 				<div class="table-wrap" role="region" aria-label="<?= e($term['semester_Name']) ?> courses" tabindex="0">
 					<table class="transcript-table">
-						<thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th><th scope="col">Final Grade / Status</th><th scope="col">Quality Points</th></tr></thead>
+						<thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th><th scope="col">Official Overall / Status</th><th scope="col">Quality Points</th></tr></thead>
 						<tbody>
 						<?php foreach ($term['items'] as $item): ?>
 							<tr>

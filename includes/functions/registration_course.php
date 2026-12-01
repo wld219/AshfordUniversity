@@ -4,6 +4,32 @@ declare(strict_types=1);
 
 // Course-side registration checks: level, prerequisites, credits, time.
 
+// An old attendance or grade row keyed to this CRN must not become attached
+// to a newly inserted enrollment. Attendance is rendered by student and CRN,
+// so re-enrolling a student with an orphaned record could expose stale marks
+// as part of the current roster. Leave the protected row untouched and route
+// the case for registrar review.
+function check_prior_section_records(PDO $pdo, int $studentID, int $crn): ?string
+{
+	$record = one(
+		$pdo,
+		"SELECT 1 FROM Attendance WHERE student_ID = ? AND CRN = ?
+		 UNION ALL SELECT 1 FROM Student_History WHERE student_ID = ? AND CRN = ?
+		 UNION ALL SELECT 1 FROM Midterm_Grade WHERE student_ID = ? AND CRN = ?
+		 UNION ALL SELECT 1 FROM Final_Grade WHERE student_ID = ? AND CRN = ?
+		 UNION ALL SELECT 1 FROM Overall_Grade WHERE student_ID = ? AND CRN = ?
+		 UNION ALL SELECT 1 FROM Grade_Exception WHERE student_ID = ? AND CRN = ?
+		 UNION ALL SELECT 1 FROM Final_Grade_Correction_Request WHERE student_ID = ? AND CRN = ?
+		 LIMIT 1",
+		[$studentID, $crn, $studentID, $crn, $studentID, $crn, $studentID, $crn,
+		 $studentID, $crn, $studentID, $crn, $studentID, $crn]
+	);
+
+	return $record
+		? 'Registration blocked: prior attendance or grade records exist for this section and require registrar review.'
+		: null;
+}
+
 // Undergraduate and graduate levels cannot mix.
 function check_course_level(PDO $pdo, int $studentID, array $section): ?string
 {
@@ -36,9 +62,66 @@ function check_course_level(PDO $pdo, int $studentID, array $section): ?string
 	return null;
 }
 
-// Every prerequisite must be completed at the required minimum grade.
+/** Return a sortable key for the university's named academic terms. */
+function registration_term_order_key(?string $semesterName): ?int
+{
+	if (!preg_match('/^(Spring|Fall)\s+(\d{4})$/i', trim((string) $semesterName), $matches)) {
+		return null;
+	}
+	$seasonOrder = strcasecmp($matches[1], 'Spring') === 0 ? 0 : 1;
+	return ((int) $matches[2] * 2) + $seasonOrder;
+}
+
+/** Compare historical completion against a target term without inventing dates. */
+function registration_record_precedes_term(array $record, array $targetSemester): bool
+{
+	$recordKey = registration_term_order_key((string) ($record['semester_Name'] ?? ''));
+	$targetKey = registration_term_order_key((string) ($targetSemester['semester_Name'] ?? ''));
+	if ($recordKey !== null && $targetKey !== null) {
+		return $recordKey < $targetKey;
+	}
+
+	$recordStart = $record['semester_Start'] ?? null;
+	$targetStart = $targetSemester['semester_Start'] ?? null;
+	return $recordStart !== null && $targetStart !== null
+		&& (string) $recordStart < (string) $targetStart;
+}
+
+/** Use the same historical-grade rule in registration and its course list. */
+function student_has_qualifying_prerequisite(
+	array $completedRecords,
+	string $prerequisiteCourseID,
+	string $minimumGrade,
+	array $targetSemester
+): bool {
+	foreach ($completedRecords as $record) {
+		if ((string) ($record['course_ID'] ?? '') !== $prerequisiteCourseID
+			|| !registration_record_precedes_term($record, $targetSemester)) {
+			continue;
+		}
+		if (grade_meets((string) ($record['Grade'] ?? ''), $minimumGrade)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// Every prerequisite must be completed before the target semester at the
+// required minimum grade. Older historical semesters often lack start dates;
+// their canonical Fall/Spring labels still provide an unambiguous order.
 function check_prerequisites(PDO $pdo, int $studentID, array $section): ?string
 {
+	$targetSemester = one(
+		$pdo,
+		'SELECT semester_Start, semester_Name FROM Semester WHERE semester_ID = ?',
+		[(int) ($section['semester_ID'] ?? 0)]
+	);
+	if (!$targetSemester
+		|| (registration_term_order_key((string) ($targetSemester['semester_Name'] ?? '')) === null
+			&& $targetSemester['semester_Start'] === null)) {
+		return 'Registration blocked: the course semester start date is not configured, so prerequisite completion timing cannot be verified.';
+	}
+
 	$prerequisites = all_rows(
 		$pdo,
 		"SELECT prerequisite_course_ID, min_Grade_Req
@@ -47,36 +130,14 @@ function check_prerequisites(PDO $pdo, int $studentID, array $section): ?string
 		[$section['course_ID']]
 	);
 
+	$completedRecords = student_official_grade_records($pdo, $studentID);
 	foreach ($prerequisites as $prerequisite) {
-
-		// Order by grade so the best recorded attempt is compared, not an
-		// arbitrary row from an unordered LIMIT 1.
-		$completed = one(
-			$pdo,
-			"SELECT Grade
-			FROM Student_History
-			WHERE student_ID = ?
-			AND course_ID = ?
-			AND Grade IN (
-				'A', 'A-', 'B+', 'B', 'B-',
-				'C+', 'C', 'C-', 'D+', 'D', 'F'
-			)
-			ORDER BY FIELD(
-				Grade,
-				'A', 'A-', 'B+', 'B', 'B-',
-				'C+', 'C', 'C-', 'D+', 'D', 'F'
-			)
-			LIMIT 1",
-			[$studentID, $prerequisite['prerequisite_course_ID']]
-		);
-
-		if (
-			!$completed ||
-			!grade_meets(
-				$completed['Grade'],
-				(string) $prerequisite['min_Grade_Req']
-			)
-		) {
+		if (!student_has_qualifying_prerequisite(
+			$completedRecords,
+			(string) $prerequisite['prerequisite_course_ID'],
+			(string) $prerequisite['min_Grade_Req'],
+			$targetSemester
+		)) {
 			return 'Registration blocked: prerequisite requirements are not satisfied.';
 		}
 	}
@@ -84,7 +145,9 @@ function check_prerequisites(PDO $pdo, int $studentID, array $section): ?string
 	return null;
 }
 
-// Current credits plus the new course must stay within the credit limit.
+// Current credits plus the new course must stay within the configured
+// institutional cap. Stored subtype-specific caps conflict with the SRS and
+// are reported for policy review rather than silently changing registration.
 function check_credit_limit(PDO $pdo, int $studentID, array $section): ?string
 {
 	$credits = one(
@@ -103,10 +166,7 @@ function check_credit_limit(PDO $pdo, int $studentID, array $section): ?string
 		[$studentID, $section['semester_ID']]
 	);
 
-	$student = one($pdo, 'SELECT student_Type FROM Student WHERE student_ID = ?', [$studentID]);
-	$creditLimit = ($student['student_Type'] ?? '') === 'Undergraduate'
-		? 16
-		: student_credit_limit($pdo, $studentID);
+	$creditLimit = 16;
 
 	$currentCredits = (int) ($credits['total'] ?? 0);
 	$courseCredits = (int) $section['course_Credits'];

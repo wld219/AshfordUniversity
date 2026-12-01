@@ -25,6 +25,7 @@ storage/
 
 # Database exports and backups
 *.sql
+!database/migrations/20261130_attendance_statuses.sql
 *.sql.gz
 *.bak
 *.backup

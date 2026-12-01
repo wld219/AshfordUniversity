@@ -1,5 +1,11 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../internal_access_guard.php';
+admin_block_direct_include(__FILE__);
+
+
+require_once __DIR__ . '/../../includes/auth.php';
+require_write_access();
 
 // Included from admin/users.php after authentication and CSRF verification.
 
