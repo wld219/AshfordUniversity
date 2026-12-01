@@ -26,12 +26,9 @@ $scheduleError = false;
 
 try {
 	// Resolve the two current semester IDs from their names, not seed values.
-	$semesterOptions = all_rows(
+	$semesterOptions = semester_sort_order(
 		$pdo,
-		"SELECT semester_ID, semester_Name
-		 FROM Semester
-		 WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-		 ORDER BY CASE semester_Name WHEN 'Fall 2026' THEN 1 ELSE 2 END"
+		"semester_Name IN ('Fall 2026', 'Spring 2027')"
 	);
 	$fallbackSemesterID = 0;
 	foreach ($semesterOptions as $option) {

@@ -7,9 +7,9 @@ admin_block_direct_include(__FILE__);
 
 // Reference data for the section forms.
 
-$semesters = all_rows(
+$semesters = semester_sort_order(
 	$pdo,
-	'SELECT semester_ID, semester_Name FROM Semester WHERE semester_Name IN (\'Fall 2026\', \'Spring 2027\') ORDER BY semester_ID ASC'
+	"semester_Name IN ('Fall 2026', 'Spring 2027')"
 );
 $fall2026SemesterID = 0;
 $spring2027SemesterID = 0;

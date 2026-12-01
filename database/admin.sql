@@ -21,9 +21,9 @@
 /*!40000 ALTER TABLE `Admin` DISABLE KEYS */;
 INSERT INTO `Admin` VALUES 
     (300005,'Full-Access',1,'Full-Time'),
-    (300006,'Full-Access',0,'Full-Time'),
-    (300007,'Full-Access',0,'Full-Time'),
-    (300008,'Full-Access',0,'Full-Time')
+    (300006,'Full-Access',1,'Full-Time'),
+    (300007,'Full-Access',1,'Full-Time'),
+    (300008,'Full-Access',1,'Full-Time')
 ;
 /*!40000 ALTER TABLE `Admin` ENABLE KEYS */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

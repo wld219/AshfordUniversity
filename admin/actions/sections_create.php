@@ -11,7 +11,8 @@ require_once __DIR__ . '/../sections_helpers.php';
 $courseID = trim(post_str('course_id', 10));
 $facultyID = post_int('faculty_id') ?? 0;
 $timeSlotID = post_int('time_slot_id') ?? 0;
-$semesterID = post_int('semester_id') ?? 0;
+	$timeSlotID2 = post_int('time_slot_id_2') ?? 0;
+	$semesterID = post_int('semester_id') ?? 0;
 $sectionNo = post_int('section_no') ?? 0;
 $manualCRN = trim((string) ($_POST['manual_crn'] ?? ''));
 $roomType = post_str('room_type', 10);
@@ -55,6 +56,7 @@ try {
 		'section_No' => $sectionNo,
 		'faculty_ID' => $facultyID,
 		'time_Slot_ID' => $timeSlotID,
+		'time_Slot_ID_2' => $timeSlotID2,
 		'room_type' => $roomType,
 		'room_ID' => $roomID,
 	];
@@ -72,11 +74,11 @@ try {
 	$labID = $roomType === 'lab' ? $roomID : null;
 	$pdo->prepare(
 		'INSERT INTO Course_Section
-			(CRN, course_ID, section_No, faculty_ID, time_Slot_ID,
+			(CRN, course_ID, section_No, faculty_ID, time_Slot_ID, time_Slot_ID_2,
 			lecture_ID, lab_ID, semester_ID, available_Seats, is_Cancelled)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)'
 	)->execute([
-		$nextCRN, $courseID, $sectionNo, $facultyID, $timeSlotID,
+		$nextCRN, $courseID, $sectionNo, $facultyID, $timeSlotID, $timeSlotID2,
 		$lectureID, $labID, $semesterID, $validation['remaining_seats'],
 	]);
 	audit_log($pdo, 'Create', 'Course_Section', (string) $nextCRN, 'Section created');

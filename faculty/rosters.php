@@ -12,16 +12,11 @@ $facultyID = (int) $_SESSION['user_id'];
 
 // Include the current terms and terms with this faculty member's historical
 // assignments. Historical rosters are displayed read-only below.
-$semesterOptions = all_rows(
+$semesterOptions = semester_sort_order(
     $pdo,
-    "SELECT DISTINCT s.semester_ID, s.semester_Name, s.semester_Start
-     FROM Semester s
-     WHERE s.semester_Name IN ('Fall 2026', 'Spring 2027')
-        OR EXISTS (SELECT 1 FROM Faculty_History fh
-                   WHERE fh.faculty_ID=? AND fh.semester_ID=s.semester_ID)
-     ORDER BY CASE s.semester_Name
-        WHEN 'Fall 2026' THEN 1 WHEN 'Spring 2027' THEN 2 ELSE 3 END,
-        s.semester_Start DESC, s.semester_ID DESC",
+    "semester_Name IN ('Fall 2026', 'Spring 2027')
+     OR EXISTS (SELECT 1 FROM Faculty_History fh
+                WHERE fh.faculty_ID=? AND fh.semester_ID=Semester.semester_ID)",
     [$facultyID]
 );
 $semesterOptionsById = [];

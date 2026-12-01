@@ -20,10 +20,7 @@ require_role(['StatStaff']);
 // Filters
 // ---------------------------------------------------------------------------
 
-$semesters = all_rows(
-	$pdo,
-	'SELECT semester_ID, semester_Name FROM Semester ORDER BY semester_ID DESC'
-);
+$semesters = semester_sort_order($pdo);
 
 $departments = all_rows(
 	$pdo,

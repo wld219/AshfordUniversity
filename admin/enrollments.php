@@ -11,12 +11,9 @@ require_role(['Admin']);
 // Enrollment Management is a read-only lookup. Modification workflows must
 // use Student Registration so every academic rule is applied consistently.
 $adminLevel = ashford_admin_level($pdo, (int) $_SESSION['user_id']);
-$terms = all_rows(
+$terms = semester_sort_order(
 	$pdo,
-	"SELECT semester_ID, semester_Name
-	 FROM Semester
-	 WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-	 ORDER BY CASE semester_Name WHEN 'Fall 2026' THEN 1 WHEN 'Spring 2027' THEN 2 END"
+	"semester_Name IN ('Fall 2026', 'Spring 2027')"
 );
 $validSemesterIDs = array_map(static fn(array $row): int => (int) $row['semester_ID'], $terms);
 $semesterID = filter_var($_GET['semester'] ?? null, FILTER_VALIDATE_INT);

@@ -9,14 +9,9 @@ require_role(['Admin']);
 require_once __DIR__ . '/../includes/admin_security.php';
 $ashfordAdminLevel = ashford_admin_level($pdo, (int) $_SESSION['user_id']);
 
-$students = one($pdo, 'SELECT COUNT(*) AS total FROM Student');
-$faculty = one($pdo, 'SELECT COUNT(*) AS total FROM Faculty');
-$dashboardTerms = all_rows($pdo,
-	"SELECT semester_ID, semester_Name
-	 FROM Semester
-	 WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-	 ORDER BY CASE semester_Name
-		WHEN 'Fall 2026' THEN 1 WHEN 'Spring 2027' THEN 2 END"
+$dashboardTerms = semester_sort_order(
+	$pdo,
+	"semester_Name IN ('Fall 2026', 'Spring 2027')"
 );
 $dashboardSemesterID = filter_input(INPUT_GET, 'semester', FILTER_VALIDATE_INT);
 $validDashboardSemesterIDs = array_map(static fn(array $row): int => (int)$row['semester_ID'], $dashboardTerms);
@@ -40,15 +35,6 @@ $semesterOverviewStats = $term
 		'students' => ['full_time' => 0, 'part_time' => 0],
 		'faculty' => ['full_time' => 0, 'part_time' => 0],
 	];
-$sectionStats = ['active' => 0, 'cancelled' => 0];
-if ($term) {
-	$sectionStats = one($pdo, '
-		SELECT COALESCE(SUM(CASE WHEN is_Cancelled = 0 THEN 1 ELSE 0 END), 0) AS active,
-		       COALESCE(SUM(CASE WHEN is_Cancelled = 1 THEN 1 ELSE 0 END), 0) AS cancelled
-		FROM Course_Section
-		WHERE semester_ID = ?
-	', [(int) $term['semester_ID']]);
-}
 $recentSections = $term ? all_rows($pdo, '
     SELECT cs.CRN, c.course_Name, cs.section_No, cs.is_Cancelled, s.semester_Name,
            cs.available_Seats, COALESCE((
@@ -97,12 +83,12 @@ page_start('University Overview', 'Admin', 'dashboard.php');
     <p class="ao-muted">Academic administration at a glance.</p>
     <span class="ao-tag"><?= e('Security Level ' . $ashfordAdminLevel . ' — ' . ashford_admin_level_name($ashfordAdminLevel)) ?></span>
   </header>
-  <section class="ao-summary" aria-label="University statistics">
-    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 10-5 10 5-10 5L2 8Z"/><path d="M6 10v5c3.7 2.8 8.3 2.8 12 0v-5M22 8v7"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Total Students</span><strong><?= number_format((int)($students['total'] ?? 0)) ?></strong></span></article>
-    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Total Faculty</span><strong><?= number_format((int)($faculty['total'] ?? 0)) ?></strong></span></article>
-    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Active Course Sections</span><strong><?= number_format((int)($sectionStats['active'] ?? 0)) ?></strong></span></article>
-    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6m0-6-6 6"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Canceled Course Sections</span><strong><?= number_format((int)($sectionStats['cancelled'] ?? 0)) ?></strong></span></article>
-  </section>
+<section class="ao-summary" aria-label="University statistics">
+    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 10-5 10 5-10 5L2 8Z"/><path d="M6 10v5c3.7 2.8 8.3 2.8 12 0v-5M22 8v7"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Students Enrolled (<?= e((string) ($term['semester_Name'] ?? 'Selected semester')) ?>)</span><strong><?= number_format((int)($semesterOverviewStats['students']['full_time'] ?? 0) + (int)($semesterOverviewStats['students']['part_time'] ?? 0)) ?></strong></span></article>
+    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Faculty Teaching (<?= e((string) ($term['semester_Name'] ?? 'Selected semester')) ?>)</span><strong><?= number_format((int)($semesterOverviewStats['faculty']['full_time'] ?? 0) + (int)($semesterOverviewStats['faculty']['part_time'] ?? 0)) ?></strong></span></article>
+    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Course Offerings Available</span><strong><?= number_format((int)($semesterOverviewStats['sections']['active'] ?? 0)) ?></strong></span></article>
+    <article class="ao-stat"><span class="ao-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6m0-6-6 6"/></svg></span><span class="ao-stat-copy"><span class="ao-stat-label">Course Offerings Canceled</span><strong><?= number_format((int)($semesterOverviewStats['sections']['cancelled'] ?? 0)) ?></strong></span></article>
+</section>
   <section class="ao-card" aria-labelledby="dashboard-semester-overview-heading">
     <div class="ao-term">
       <div>
@@ -122,8 +108,8 @@ page_start('University Overview', 'Admin', 'dashboard.php');
       <a class="ao-link" href="<?= e(app_base_path() . '/admin/master-schedule.php?semester=' . $dashboardSemesterID) ?>">View Master Schedule</a>
     </div>
     <dl class="ao-overview-metrics" data-overview-stats aria-busy="false">
-      <div class="ao-overview-metric"><dt>Active course sections</dt><dd data-stat="active-sections"><?= number_format($semesterOverviewStats['sections']['active']) ?></dd></div>
-      <div class="ao-overview-metric"><dt>Canceled course sections</dt><dd data-stat="canceled-sections"><?= number_format($semesterOverviewStats['sections']['cancelled']) ?></dd></div>
+      <div class="ao-overview-metric"><dt>Course offerings available</dt><dd data-stat="active-sections"><?= number_format($semesterOverviewStats['sections']['active']) ?></dd></div>
+      <div class="ao-overview-metric"><dt>Course offerings canceled</dt><dd data-stat="canceled-sections"><?= number_format($semesterOverviewStats['sections']['cancelled']) ?></dd></div>
       <div class="ao-overview-metric"><dt>Full-Time students</dt><dd data-stat="full-time-students"><?= number_format($semesterOverviewStats['students']['full_time']) ?></dd></div>
       <div class="ao-overview-metric"><dt>Part-Time students</dt><dd data-stat="part-time-students"><?= number_format($semesterOverviewStats['students']['part_time']) ?></dd></div>
       <div class="ao-overview-metric"><dt>Full-Time faculty</dt><dd data-stat="full-time-faculty"><?= number_format($semesterOverviewStats['faculty']['full_time']) ?></dd></div>

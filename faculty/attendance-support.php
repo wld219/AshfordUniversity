@@ -5,12 +5,9 @@ declare(strict_types=1);
 /** Shared, semester-scoped helpers for Faculty attendance pages and actions. */
 function faculty_attendance_semesters(PDO $pdo): array
 {
-    return all_rows(
+    return semester_sort_order(
         $pdo,
-        "SELECT semester_ID, semester_Name, semester_Start
-         FROM Semester
-         WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-         ORDER BY CASE semester_Name WHEN 'Fall 2026' THEN 1 ELSE 2 END"
+        "semester_Name IN ('Fall 2026', 'Spring 2027')"
     );
 }
 

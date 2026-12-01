@@ -9,12 +9,9 @@ require_once __DIR__ . '/../includes/functions/faculty_teaching_load.php';
 
 // Master schedule reference data and complete result set. Filtering, sorting,
 // and pagination are applied in this order so pages remain stable.
-$semesters = all_rows(
+$semesters = semester_sort_order(
     $pdo,
-    "SELECT s.semester_ID, s.semester_Name
-     FROM Semester s
-     WHERE s.semester_Name IN ('Fall 2026', 'Spring 2027')
-     ORDER BY CASE s.semester_Name WHEN 'Fall 2026' THEN 1 WHEN 'Spring 2027' THEN 2 ELSE 3 END"
+    "semester_Name IN ('Fall 2026', 'Spring 2027')"
 );
 $semesterIDs = array_map(static fn(array $row): int => (int) $row['semester_ID'], $semesters);
 $semesterID = get_int('semester');

@@ -11,12 +11,9 @@ require_once '../includes/advising_appointment_helpers.php';
 require_role(['Faculty']);
 
 $facultyID = (int) $_SESSION['user_id'];
-$semesters = all_rows(
+$semesters = semester_sort_order(
 	$pdo,
-	"SELECT semester_ID, semester_Name, semester_Start
-	 FROM Semester
-	 WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-	 ORDER BY CASE semester_Name WHEN 'Fall 2026' THEN 1 ELSE 2 END"
+	"semester_Name IN ('Fall 2026', 'Spring 2027')"
 );
 $semesterById = [];
 foreach ($semesters as $semesterRow) {

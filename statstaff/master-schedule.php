@@ -8,7 +8,7 @@ require_once '../includes/functions.php';
 require_once '../includes/helpers.php';
 require_role(['StatStaff']);
 
-$semesters = all_rows($pdo, "SELECT semester_ID, semester_Name FROM Semester WHERE semester_Name IN ('Fall 2026','Spring 2027') ORDER BY CASE semester_Name WHEN 'Fall 2026' THEN 1 ELSE 2 END");
+$semesters = semester_sort_order($pdo, "semester_Name IN ('Fall 2026','Spring 2027')");
 $semesterIDs = array_map(static fn(array $term): int => (int)$term['semester_ID'], $semesters);
 $semesterID = get_int('semester');
 if ($semesterID === null || !in_array($semesterID, $semesterIDs, true)) $semesterID = $semesterIDs[0] ?? 0;

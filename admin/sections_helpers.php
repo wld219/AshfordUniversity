@@ -14,6 +14,7 @@ function validate_section_form_assignment(PDO $pdo, array $assignment, ?int $ign
 	$sectionNo = (int) ($assignment['section_No'] ?? 0);
 	$facultyID = (int) ($assignment['faculty_ID'] ?? 0);
 	$slotID = (int) ($assignment['time_Slot_ID'] ?? 0);
+	$slotID2 = (int) ($assignment['time_Slot_ID_2'] ?? 0);
 	$roomType = (string) ($assignment['room_type'] ?? '');
 	$roomID = (int) ($assignment['room_ID'] ?? 0);
 
@@ -70,12 +71,51 @@ function validate_section_form_assignment(PDO $pdo, array $assignment, ?int $ign
 				);
 				$start = $period && $period['start_Time'] !== null ? time_to_minutes((string) $period['start_Time']) : null;
 				$end = $period && $period['end_Time'] !== null ? time_to_minutes((string) $period['end_Time']) : null;
-				if ($start === null || $end === null || $end - $start < 100) {
-					$errors[] = 'Four-credit twice-weekly courses require at least 100 minutes per meeting.';
+if ($start === null || $end === null || $end - $start < 100) {
+				$errors[] = 'Four-credit twice-weekly courses require at least 100 minutes per meeting.';
+			}
+		}
+
+		// Friday double-session validation: Friday courses must meet in two
+		// consecutive 1h40m sessions; each course meets only once per Friday.
+		if ($course && $semester) {
+			$slot1Friday = (int) one($pdo,
+				'SELECT COUNT(*) FROM Time_Slot_Day tsd JOIN Day d ON d.day_ID = tsd.day_ID
+				 WHERE tsd.time_Slot_ID = ? AND d.day_Of_Week = \'Friday\'',
+				[$slotID])['COUNT(*)'] ?? 0;
+			if ($slot1Friday === 1) {
+				if ($slotID2 <= 0) {
+					$errors[] = 'Friday courses require a second consecutive session.';
+				} else {
+					$slot2Friday = (int) one($pdo,
+						'SELECT COUNT(*) FROM Time_Slot_Day tsd JOIN Day d ON d.day_ID = tsd.day_ID
+						 WHERE tsd.time_Slot_ID = ? AND d.day_Of_Week = \'Friday\'',
+						[$slotID2])['COUNT(*)'] ?? 0;
+					if ($slot2Friday !== 1) {
+						$errors[] = 'The second Friday session must also be a Friday time slot.';
+					} elseif (!in_array([$slotID, $slotID2], [[17, 18], [19, 20], [21, 22], [23, 24]], true)) {
+						$errors[] = 'Friday sessions must be consecutive pairs: periods 1+2, 3+4, 5+6, or 7+8.';
+					}
+				}
+			} elseif ($slotID2 > 0) {
+				$errors[] = 'A second session is only allowed for Friday courses.';
+			}
+
+			// Once per week on Friday: a course may have only one Friday section per semester.
+			if ($slot1Friday === 1 && $slotID2 > 0) {
+				$dup = one($pdo,
+					"SELECT cs.CRN FROM Course_Section cs
+					 JOIN Time_Slot_Day tsd1 ON cs.time_Slot_ID = tsd1.time_Slot_ID
+					 JOIN Day d1 ON d1.day_ID = tsd1.day_ID AND d1.day_Of_Week = 'Friday'
+					 WHERE cs.course_ID = ? AND cs.semester_ID = ? AND cs.is_Cancelled = 0 AND cs.CRN <> ?",
+					[$courseID, $semesterID, $ignoreCRN ?? 0]);
+				if ($dup) {
+					$errors[] = 'This course already meets on Fridays this semester. Each class meets only once per week on Fridays.';
 				}
 			}
 		}
 	}
+}
 
 	$faculty = $facultyID > 0
 		? one($pdo, 'SELECT f.faculty_ID FROM Faculty f JOIN User u ON u.user_ID = f.faculty_ID WHERE f.faculty_ID = ? AND u.is_active = 1', [$facultyID])

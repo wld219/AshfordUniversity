@@ -121,19 +121,11 @@ function semester_id(
 /**
  * Semesters available in the Student portal's current/upcoming selectors.
  * IDs are loaded from Semester; transcript history remains unrestricted.
+ * Returned in chronological academic order.
  */
 function student_portal_semesters(PDO $pdo): array
 {
-	return all_rows(
-		$pdo,
-		"SELECT semester_ID, semester_Name
-		 FROM Semester
-		 WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-		 ORDER BY CASE semester_Name
-			 WHEN 'Fall 2026' THEN 1
-			 WHEN 'Spring 2027' THEN 2
-		 END"
-	);
+	return registration_semester_options($pdo);
 }
 
 /** Fall 2026 is the Student portal's default term when it exists. */

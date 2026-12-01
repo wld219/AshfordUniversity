@@ -114,12 +114,9 @@ if ($viewStudent) {
     $sid = (int)$viewStudent['user_ID'];
 	$viewStudentAcademicProgram = resolve_student_academic_program($pdo, $sid);
 	$viewStudentAdditionalMajors = $viewStudentAcademicProgram['additional_major_names'];
-	$statusTerms = all_rows(
+	$statusTerms = semester_sort_order(
 		$pdo,
-		"SELECT semester_ID, semester_Name
-		 FROM Semester
-		 WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-		 ORDER BY semester_Start, semester_ID"
+		"semester_Name IN ('Fall 2026', 'Spring 2027')"
 	);
 	foreach ($statusTerms as $term) {
 		$status = student_semester_enrollment_status($pdo, $sid, (int)$term['semester_ID']);

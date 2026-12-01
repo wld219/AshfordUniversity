@@ -43,10 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	require_once __DIR__ . '/actions/semesters_save.php';
 }
 
-$semesters = all_rows(
-	$pdo,
-	'SELECT * FROM Semester ORDER BY semester_ID DESC'
-);
+$semesters = semester_sort_order($pdo);
 
 $editID = get_int('edit');
 

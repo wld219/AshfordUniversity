@@ -151,28 +151,17 @@ if (!$section) {
 
 		$seats = post_int('seats') ?? (int) $section['available_Seats'];
 
-		$facultyID = post_int('faculty_id') ?? (int) $section['faculty_ID'];
-		$timeSlotID = post_int('time_slot_id') ?? (int) $section['time_Slot_ID'];
-		$courseID = post_str('course_id', 10) ?: (string) $section['course_ID'];
-		$roomType = post_str('room_type', 10);
-		$roomID = post_int('room_id');
+$facultyID = post_int('faculty_id') ?? (int) $section['faculty_ID'];
+	$timeSlotID = post_int('time_slot_id') ?? (int) $section['time_Slot_ID'];
+	$timeSlotID2 = post_int('time_slot_id_2') ?? (int) ($section['time_Slot_ID_2'] ?? 0);
+	$courseID = post_str('course_id', 10) ?: (string) $section['course_ID'];
+	$roomType = post_str('room_type', 10);
+	$roomID = post_int('room_id');
 
 		$lectureID = $roomType === 'lecture' ? $roomID : null;
 		$labID = $roomType === 'lab' ? $roomID : null;
 
-		[$ok, $errors] = validate_section_assignment(
-			$pdo,
-			[
-				'course_ID' => $courseID,
-				'faculty_ID' => $facultyID,
-				'time_Slot_ID' => $timeSlotID,
-				'lecture_ID' => $lectureID,
-				'lab_ID' => $labID,
-				'seats' => $seats,
-				'semester_ID' => (int) $section['semester_ID'],
-			],
-			$crn
-		);
+		['course_ID' => $courseID, 'faculty_ID' => $facultyID, 'time_Slot_ID' => $timeSlotID, 'time_Slot_ID_2' => $timeSlotID2, 'lecture_ID' => $lectureID, 'lab_ID' => $labID, 'seats' => $seats, 'semester_ID' => (int) $section['semester_ID']];
 
 		if (!$ok) {
 
@@ -184,19 +173,20 @@ if (!$section) {
 
 				$pdo->beginTransaction();
 
-				$pdo->prepare(
-					'UPDATE Course_Section
-					SET faculty_ID = ?, time_Slot_ID = ?, lecture_ID = ?, lab_ID = ?,
-						available_Seats = ?
-					WHERE CRN = ?'
-				)->execute([
-					$facultyID,
-					$timeSlotID,
-					$lectureID,
-					$labID,
-					max(0, $seats),
-					$crn
-				]);
+$pdo->prepare(
+		'UPDATE Course_Section
+		 SET faculty_ID = ?, time_Slot_ID = ?, time_Slot_ID_2 = ?, lecture_ID = ?, lab_ID = ?
+			, available_Seats = ?
+ WHERE CRN = ?'
+)->execute([
+		$facultyID,
+		$timeSlotID,
+		$timeSlotID2,
+		$lectureID,
+		$labID,
+		max(0, $seats),
+		$crn
+]);
 
 				$pdo->prepare(
 					'UPDATE Master_Schedule

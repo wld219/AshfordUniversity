@@ -257,11 +257,9 @@ $swapCandidates = all_rows(
 // Workload filters are presentation-only. The unfiltered candidate set above
 // continues to govern the existing official faculty_Type/shared-department
 // eligibility checks and POST authorization.
-$workloadSemesterOptions = all_rows(
+$workloadSemesterOptions = semester_sort_order(
 	$pdo,
-	"SELECT semester_ID, semester_Name FROM Semester
-	 WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-	 ORDER BY CASE semester_Name WHEN 'Fall 2026' THEN 1 WHEN 'Spring 2027' THEN 2 ELSE 3 END"
+	"semester_Name IN ('Fall 2026', 'Spring 2027')"
 );
 $workloadSemesterById = [];
 $fallWorkloadSemesterId = null;

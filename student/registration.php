@@ -11,12 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $crn = (int) ($_POST['crn'] ?? 0);
     require_once __DIR__ . '/registration_actions.php';
 }
-$semesterOptions = all_rows(
+$semesterOptions = semester_sort_order(
     $pdo,
-    "SELECT semester_ID, semester_Name
-     FROM Semester
-     WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-     ORDER BY CASE semester_Name WHEN 'Fall 2026' THEN 1 WHEN 'Spring 2027' THEN 2 END"
+    "semester_Name IN ('Fall 2026', 'Spring 2027')"
 ) ?? [];
 $semesterByName = [];
 foreach ($semesterOptions as $option) {

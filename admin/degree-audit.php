@@ -150,13 +150,9 @@ if ($selectedStudent) {
     }
 
     // Show both planned semesters, even if the student has no courses yet.
-    $terms = all_rows(
+    $terms = semester_sort_order(
         $pdo,
-        "SELECT semester_ID, semester_Name
-         FROM Semester
-         WHERE semester_Name IN ('Fall 2026', 'Spring 2027')
-         ORDER BY semester_Start, semester_ID",
-        []
+        "semester_Name IN ('Fall 2026', 'Spring 2027')"
     );
 
     foreach ($terms as $term) {

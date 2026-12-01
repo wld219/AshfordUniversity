@@ -30,6 +30,7 @@ if ($postedSemesterID !== $semesterID) {
 $courseID = trim(post_str('course_id', 10)) ?: (string) $section['course_ID'];
 $facultyID = post_int('faculty_id') ?? (int) $section['faculty_ID'];
 $timeSlotID = post_int('time_slot_id') ?? (int) $section['time_Slot_ID'];
+$timeSlotID2 = post_int('time_slot_id_2') ?? (int) ($section['time_Slot_ID_2'] ?? 0);
 $sectionNo = post_int('section_no') ?? (int) $section['section_No'];
 $roomType = post_str('room_type', 10) ?: ($section['lecture_ID'] !== null ? 'lecture' : 'lab');
 $roomID = post_int('room_id') ?? (int) ($section['lecture_ID'] ?? $section['lab_ID'] ?? 0);
@@ -38,6 +39,7 @@ $oldRoomID = (int) ($section['lecture_ID'] ?? $section['lab_ID'] ?? 0);
 $scheduleChanged = $courseID !== (string) $section['course_ID']
 	|| $facultyID !== (int) $section['faculty_ID']
 	|| $timeSlotID !== (int) $section['time_Slot_ID']
+	|| $timeSlotID2 !== (int) ($section['time_Slot_ID_2'] ?? 0)
 	|| $sectionNo !== (int) $section['section_No']
 	|| $roomType !== $oldRoomType
 	|| $roomID !== $oldRoomID;
@@ -82,6 +84,7 @@ try {
 	$postedCourse = trim(post_str('course_id', 10)) ?: (string) $current['course_ID'];
 	$postedFaculty = post_int('faculty_id') ?? (int) $current['faculty_ID'];
 	$postedSlot = post_int('time_slot_id') ?? (int) $current['time_Slot_ID'];
+$postedSlot2 = post_int('time_slot_id_2') ?? (int) ($current['time_Slot_ID_2'] ?? 0);
 	$postedSectionNo = post_int('section_no') ?? (int) $current['section_No'];
 	$postedRoomType = post_str('room_type', 10) ?: ($current['lecture_ID'] !== null ? 'lecture' : 'lab');
 	$postedRoomID = post_int('room_id') ?? (int) ($current['lecture_ID'] ?? $current['lab_ID'] ?? 0);
@@ -124,12 +127,13 @@ try {
 		$error = 'The course cannot be changed while actual enrollment records are linked to this CRN.';
 		return;
 	}
-	$assignment = [
+$assignment = [
 		'course_ID' => $postedCourse,
 		'semester_ID' => $semesterID,
 		'section_No' => $postedSectionNo,
 		'faculty_ID' => $postedFaculty,
 		'time_Slot_ID' => $postedSlot,
+		'time_Slot_ID_2' => $postedSlot2,
 		'room_type' => $postedRoomType,
 		'room_ID' => $postedRoomID,
 	];
@@ -143,11 +147,11 @@ try {
 	$lectureID = $postedRoomType === 'lecture' ? $postedRoomID : null;
 	$labID = $postedRoomType === 'lab' ? $postedRoomID : null;
 	$pdo->prepare(
-		'UPDATE Course_Section
-		 SET course_ID = ?, section_No = ?, faculty_ID = ?, time_Slot_ID = ?,
-		     lecture_ID = ?, lab_ID = ?, available_Seats = ?
-		 WHERE CRN = ?'
-	)->execute([$postedCourse, $postedSectionNo, $postedFaculty, $postedSlot, $lectureID, $labID, $validation['remaining_seats'], $crn]);
+'UPDATE Course_Section
+		 SET course_ID = ?, section_No = ?, faculty_ID = ?, time_Slot_ID = ?, time_Slot_ID_2 = ?,
+		 lecture_ID = ?, lab_ID = ?, available_Seats = ?
+ WHERE CRN = ?'
+)->execute([$postedCourse, $postedSectionNo, $postedFaculty, $postedSlot, $postedSlot2, $lectureID, $labID, $validation['remaining_seats'], $crn]);
 	audit_log($pdo, 'Update', 'Course_Section', (string) $crn, 'Section updated');
 	if (master_schedule_get($pdo, $semesterID) !== null) master_schedule_touch($pdo, $semesterID, $adminID);
 	$pdo->commit();

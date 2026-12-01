@@ -6,19 +6,10 @@ require_once __DIR__ . '/layout_public.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 // Only semesters that actually have schedulable sections are offered, so
-// the dropdown reflects real data. Sorted by name, which puts the terms in
-// chronological order (Fall 2020 through Spring 2027); the semester_IDs
+// the dropdown reflects real data. Sorted in chronological academic order
+// (Fall 2020, Spring 2021, Fall 2021, Spring 2022, ...); the semester_IDs
 // themselves are not in chronological order.
-[$semesters, $semestersError] = public_load(static fn(): array => all_rows(
-	$pdo,
-	"SELECT s.semester_ID, s.semester_Name
-	FROM Semester s
-	JOIN Course_Section cs
-		ON cs.semester_ID = s.semester_ID AND cs.is_Cancelled = 0
-	WHERE s.semester_Name IN ('Spring 2026', 'Fall 2026', 'Spring 2027')
-	GROUP BY s.semester_ID, s.semester_Name
-	ORDER BY CASE s.semester_Name WHEN 'Spring 2027' THEN 1 WHEN 'Fall 2026' THEN 2 WHEN 'Spring 2026' THEN 3 ELSE 4 END"
-));
+[$semesters, $semestersError] = public_load(static fn(): array => semester_options_with_sections($pdo));
 
 $semesterIDs = array_map(
 	static fn(array $row): int => (int) $row['semester_ID'],
